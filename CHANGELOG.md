@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-11-30 — gl208-paid-on-traduccion El estado de una factura paga con fecha sale en español
+
+- **Las facturas pagas con fecha de pago dicen «Pago el AAAA-MM-DD»**, en vez de «Paid on AAAA-MM-DD» en inglés. Le pasaba sobre todo a las cobradas por MercadoPago o por débito, que siempre tienen fecha, y hacía parecer que estaban en otro estado que las que dicen «Pago» (it/utopia-crm-ladiaria#208)
+- Es sólo el texto: el estado de la factura no cambia
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-11-27 — gl205-permiso-ver-metricas Nuevo permiso «Puede ver métricas»
 
 - **Nuevo permiso «Puede ver métricas»**, para dar acceso a las métricas a quien no tiene que estar en Finanzas ni en Admins (it/utopia-crm-ladiaria#205)
