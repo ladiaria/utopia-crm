@@ -3775,7 +3775,7 @@ msgstr "Factura"
 #: invoicing/models.py:160
 #, python-brace-format
 msgid "Paid on {}"
-msgstr "Pago en {}"
+msgstr "Pago el {}"
 
 #: invoicing/models.py:170
 msgid "Unspecified payment method"
