@@ -29,6 +29,9 @@
           <h5><i class="icon fas fa-exclamation-triangle"></i> {% trans "Warning" %}</h5>
           <p><strong>{% trans "This action will permanently delete ContactCampaignStatus records." %}</strong></p>
           <p>{% trans "Use this tool to remove contacts from a campaign by uploading a CSV file with contact IDs." %}</p>
+          <p class="mb-0">
+            {% trans "By default, contacts already worked in the campaign are skipped: deleting their status loses what the campaign statistics say about them." %}
+          </p>
         </div>
 
         <!-- Instructions -->
@@ -40,8 +43,9 @@
             <ol>
               <li>{% trans "Prepare a CSV file with contact IDs (one column named 'contact_id', 'id', or similar)" %}</li>
               <li>{% trans "Select the campaign from which you want to remove these contacts" %}</li>
-              <li>{% trans "Upload the CSV file and click 'Delete Campaign Status Records'" %}</li>
-              <li>{% trans "The system will delete all ContactCampaignStatus records matching the contact IDs and selected campaign" %}</li>
+              <li>{% trans "Choose which contacts to remove: only the ones not worked yet, also the worked ones except the successful, or all of them" %}</li>
+              <li>{% trans "Upload the CSV file and click 'Review before deleting'" %}</li>
+              <li>{% trans "Check the summary of what will be deleted and what will be skipped, and confirm. Nothing is deleted before that." %}</li>
             </ol>
 
             <div class="alert alert-info mt-3">
@@ -102,6 +106,24 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label>{{ form.scope.label }}</label>
+            {% for radio in form.scope %}
+              <div class="custom-control custom-radio">
+                {{ radio.tag }}
+                <label class="custom-control-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+              </div>
+            {% endfor %}
+            <small class="form-text text-muted">
+              {% trans "A contact is not worked yet while its status is 'Not yet contacted' and it has no resolution. It is successful when its resolution is a success with promotion or with direct sale." %}
+            </small>
+            {% if form.scope.errors %}
+              <div class="text-danger">
+                {% for error in form.scope.errors %}<small>{{ error }}</small>{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
           {% if form.non_field_errors %}
             <div class="alert alert-danger">
               {% for error in form.non_field_errors %}
@@ -111,8 +133,8 @@
           {% endif %}
 
           <div class="form-group text-right">
-            <button type="submit" class="btn btn-danger">
-              <i class="fas fa-trash"></i> {% trans "Delete Campaign Status Records" %}
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-search"></i> {% trans "Review before deleting" %}
             </button>
           </div>
         </form>

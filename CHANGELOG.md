@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-11-30 — gl209-bulk-delete-campaign-status-levels Borrar estados de campaña ya no se lleva puestos a los contactos trabajados ni a los exitosos
+
+- **Por defecto, «Borrar estados de campaña en masa» sólo saca de la campaña a los contactos que todavía no se trabajaron** (los que siguen en «No se contactó aún» y no tienen resolución). Hasta ahora borraba a todos los del CSV, también a los que ya se habían llamado y a los que terminaron en venta, y con ellos se perdía lo que las estadísticas de la campaña decían de esos contactos (it/utopia-crm-ladiaria#209)
+- **Se puede elegir borrar más**: también los trabajados menos los exitosos, o todos, también los exitosos
+- **Antes de borrar, la pantalla muestra un resumen** de cuántos contactos del CSV se borran, cuántos se saltean y cuántas actividades pendientes se van con ellos, y recién se borra al confirmar. Las actividades pendientes de los contactos salteados quedan
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-11-30 — gl208-paid-on-traduccion El estado de una factura paga con fecha sale en español
 
 - **Las facturas pagas con fecha de pago dicen «Pago el AAAA-MM-DD»**, en vez de «Paid on AAAA-MM-DD» en inglés. Le pasaba sobre todo a las cobradas por MercadoPago o por débito, que siempre tienen fecha, y hacía parecer que estaban en otro estado que las que dicen «Pago» (it/utopia-crm-ladiaria#208)
