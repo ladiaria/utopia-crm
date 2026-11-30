@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from datetime import datetime, time, timedelta
+from html.parser import HTMLParser
 from io import StringIO
 from unittest.mock import patch
 
@@ -540,3 +541,47 @@ class TestContactedExcludesNotFoundShiftSwitch(TestCase):
 
         contacted = set(ContactCampaignStatus.objects.filter(get_contacted_q()).values_list("id", flat=True))
         self.assertEqual(contacted, {ids["moved_by_hand"], ids["contacted_without_action"]})
+
+
+class _ResultButtonsParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.buttons = {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "button":
+            return
+        attr_map = dict(attrs)
+        if "data-result" in attr_map:
+            self.buttons[attr_map["data-result"]] = attr_map
+
+
+class TestSellerConsoleConfirmations(TestCase):
+    """El botón «No llamar» debe pedir confirmación igual que «No contactable»."""
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_superuser(username="vendedor", password="testpass")
+        self.seller = Seller.objects.create(name="Vendedor", user=self.user, internal=True)
+        self.client.login(username="vendedor", password="testpass")
+
+        self.contact = ContactFactory()
+        self.campaign = Campaign.objects.create(name="Campaña test", active=True, priority=3)
+        ContactCampaignStatus.objects.create(
+            contact=self.contact, campaign=self.campaign, status=1, seller=self.seller
+        )
+
+    def test_do_not_call_button_requires_confirmation_like_uncontactable(self):
+        response = self.client.get(reverse("seller_console", args=["new", self.campaign.id]))
+        self.assertEqual(response.status_code, 200)
+
+        parser = _ResultButtonsParser()
+        parser.feed(response.content.decode("utf-8"))
+
+        self.assertIn("do-not-call", parser.buttons)
+        self.assertIn("uncontactable", parser.buttons)
+        self.assertTrue(parser.buttons["do-not-call"].get("data-confirm"))
+        self.assertEqual(
+            parser.buttons["do-not-call"].get("data-confirm"),
+            parser.buttons["uncontactable"].get("data-confirm"),
+        )
