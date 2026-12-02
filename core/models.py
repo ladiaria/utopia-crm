@@ -259,7 +259,8 @@ class Product(models.Model):
         verbose_name=_("Edition frequency"),
         help_text=_(
             "How often it comes out. A one-shot product is billed once and removed from the subscription after that "
-            "invoice. It is not delivered on paper: it never asks for an address, and its invoice goes to the email."
+            "invoice. It asks no address in the subscription: if it has to be delivered, like a magazine, the delivery "
+            "is arranged separately. Its invoice goes to the email."
         ),
     )
     temporary_discount_months = models.PositiveSmallIntegerField(
@@ -366,9 +367,11 @@ class Product(models.Model):
     @property
     def needs_address(self):
         """
-        Whether the product is delivered on paper, so it needs an address to be sold: not digital, which goes to the
-        contact's email, nor one-shot, like a course, which is not delivered. The forms that sell products, the
-        billing data and anything that looks for paper products without an address ask this, not ``digital``.
+        Whether the product needs an address in the subscription, because it is delivered on paper with it: not
+        digital, which goes to the contact's email, nor one-shot. A one-shot product is either not delivered (a
+        course) or delivered once, apart from the subscription's deliveries (a book or a magazine): its address does
+        not go in the subscription product. The forms that sell products, the billing data and anything that looks
+        for paper products without an address ask this, not ``digital``.
         For querysets: ``Product.objects.needs_address()``.
         """
         return not self.digital and self.edition_frequency != PRODUCT_EDITION_FREQUENCY_ONE_SHOT

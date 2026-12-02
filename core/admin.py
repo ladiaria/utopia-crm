@@ -564,7 +564,7 @@ class ProductAdmin(admin.ModelAdmin):
             return _("Yes: delivered on paper")
         if obj.digital:
             return _("No: digital, delivered to the email")
-        return _("No: one-shot, not delivered")
+        return _("Not in the subscription: one-shot. If it is delivered, like a magazine, the address goes separately")
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)

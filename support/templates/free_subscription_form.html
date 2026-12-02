@@ -179,7 +179,7 @@
                 {% if product.digital %}
                   <span class="small text-muted"><i class="fas fa-envelope"></i> {% trans "Delivered by email, needs no address" %}</span>
                 {% elif not product.needs_address %}
-                  <span class="small text-muted"><i class="fas fa-ban"></i> {% trans "Not delivered, needs no address" %}</span>
+                  <span class="small text-muted"><i class="fas fa-ban"></i> {% trans "Needs no address in the subscription" %}</span>
                 {% else %}
                   {# A product the subscription has goes to its own address, even none: then the agent has to pick one #}
                   <label for="address-{{ product.id }}" class="small text-muted mb-1">{% trans "Address" %}</label>
