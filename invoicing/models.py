@@ -177,7 +177,7 @@ class Invoice(models.Model):
             return _("Uncollectible")
         elif self.is_paid:
             if with_date and self.payment_date:
-                return _("Paid on {}".format(self.payment_date))
+                return _("Paid on {}").format(self.payment_date)
             else:
                 return _("Paid")
         elif self.is_overdue:

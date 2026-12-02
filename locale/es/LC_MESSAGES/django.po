@@ -2651,6 +2651,10 @@ msgstr "Puede exportar contactos"
 msgid "Can activate subscriptions in the web"
 msgstr "Puede activar suscripciones en la web"
 
+#: core/models.py:2986
+msgid "Can view metrics"
+msgstr "Puede ver métricas"
+
 #: core/models.py:3706
 msgid "Can upload the do not call list"
 msgstr "Puede subir la lista de no llamar"
@@ -3771,7 +3775,7 @@ msgstr "Factura"
 #: invoicing/models.py:160
 #, python-brace-format
 msgid "Paid on {}"
-msgstr "Pago en {}"
+msgstr "Pago el {}"
 
 #: invoicing/models.py:170
 msgid "Unspecified payment method"
@@ -13203,3 +13207,124 @@ msgstr "Validado el %(date)s"
 #, python-format
 msgid "%(field)s validated (%(source)s)"
 msgstr "%(field)s validado (%(source)s)"
+
+msgid "Only contacts not worked yet in the campaign"
+msgstr "Sólo los contactos que todavía no se trabajaron en la campaña"
+
+msgid "Also contacts already worked, except the successful ones"
+msgstr "También los que ya se trabajaron, menos los exitosos"
+
+msgid "All contacts, also the successful ones"
+msgstr "Todos, también los exitosos"
+
+msgid "Which contacts to remove from the campaign"
+msgstr "Qué contactos sacar de la campaña"
+
+msgid "Invalid contact IDs"
+msgstr "IDs de contacto no válidos"
+
+msgid ""
+"By default, contacts already worked in the campaign are skipped: deleting "
+"their status loses what the campaign statistics say about them."
+msgstr ""
+"Por defecto se saltean los contactos que ya se trabajaron en la campaña: "
+"borrarles el estado pierde lo que las estadísticas de la campaña dicen de "
+"ellos."
+
+msgid ""
+"Choose which contacts to remove: only the ones not worked yet, also the "
+"worked ones except the successful, or all of them"
+msgstr ""
+"Elegí qué contactos sacar: sólo los que todavía no se trabajaron, también "
+"los trabajados menos los exitosos, o todos"
+
+msgid "Upload the CSV file and click 'Review before deleting'"
+msgstr "Subí el archivo CSV y hacé clic en «Revisar antes de borrar»"
+
+msgid ""
+"Check the summary of what will be deleted and what will be skipped, and "
+"confirm. Nothing is deleted before that."
+msgstr ""
+"Revisá el resumen de lo que se va a borrar y lo que se va a saltear, y "
+"confirmá. Hasta entonces no se borra nada."
+
+msgid ""
+"A contact is not worked yet while its status is 'Not yet contacted' and it "
+"has no resolution. It is successful when its resolution is a success with "
+"promotion or with direct sale."
+msgstr ""
+"Un contacto todavía no se trabajó mientras su estado es «No se contactó aún»"
+" y no tiene resolución. Es exitoso cuando su resolución es un éxito con "
+"promoción o con venta directa."
+
+msgid "Review before deleting"
+msgstr "Revisar antes de borrar"
+
+msgid "Confirm the deletion"
+msgstr "Confirmá el borrado"
+
+msgid "Campaign: <strong>%(name)s</strong>"
+msgstr "Campaña: <strong>%(name)s</strong>"
+
+msgid "Contacts to remove: <strong>%(scope_label)s</strong>"
+msgstr "Contactos a sacar: <strong>%(scope_label)s</strong>"
+
+msgid "Contacts of the CSV in the campaign"
+msgstr "Contactos del CSV en la campaña"
+
+msgid "What happens"
+msgstr "Qué pasa"
+
+msgid "Deleted"
+msgstr "Se borran"
+
+msgid "Skipped, they stay in the campaign"
+msgstr "Se saltean, quedan en la campaña"
+
+msgid "Contact IDs in the CSV: %(total)s"
+msgstr "IDs de contacto en el CSV: %(total)s"
+
+msgid "Not in the campaign, nothing to delete: %(not_in_campaign)s"
+msgstr "No están en la campaña, no hay nada que borrar: %(not_in_campaign)s"
+
+msgid ""
+"Open activities (pending or delayed) of the removed contacts in the campaign"
+" that will also be deleted: %(activities_to_delete)s"
+msgstr ""
+"Actividades abiertas (pendientes o demoradas) en la campaña de los contactos"
+" que salen, que también se borran: %(activities_to_delete)s"
+
+msgid "There is nothing to delete with this choice."
+msgstr "Con esta opción no hay nada para borrar."
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Not worked yet"
+msgstr "Todavía no trabajados"
+
+msgid "Already worked, not successful"
+msgstr "Ya trabajados, no exitosos"
+
+msgid "Successful (sale)"
+msgstr "Exitosos (venta)"
+
+msgid "The confirmation was not valid. Please upload the CSV file again."
+msgstr "La confirmación no es válida. Volvé a subir el archivo CSV."
+
+msgid ""
+"{skipped} contact(s) already worked in the campaign were skipped and remain "
+"in it."
+msgstr ""
+"Se saltearon {skipped} contacto(s) que ya se trabajaron en la campaña: "
+"siguen en ella."
+
+msgid "%(counter)s campaign status will be permanently deleted."
+msgid_plural "%(counter)s campaign statuses will be permanently deleted."
+msgstr[0] "Se va a borrar para siempre %(counter)s estado de campaña."
+msgstr[1] "Se van a borrar para siempre %(counter)s estados de campaña."
+
+msgid "%(counter)s contact is skipped."
+msgid_plural "%(counter)s contacts are skipped."
+msgstr[0] "Se saltea %(counter)s contacto."
+msgstr[1] "Se saltean %(counter)s contactos."

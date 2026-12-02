@@ -30,7 +30,7 @@ from core.choices import ADDRESS_TYPE_CHOICES, get_activity_types
 from core.signals import alphanumeric
 
 from .models import Seller, Issue, IssueStatus, IssueSubcategory, SalesRecord
-from .choices import get_issue_categories
+from .choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE, get_issue_categories
 
 
 def get_blocking_not_delivered_issue(contact, category):
@@ -1094,7 +1094,8 @@ class FreeSubscriptionForm(EmailValidationForm):
 class BulkDeleteCampaignStatusForm(forms.Form):
     """
     Form for bulk deleting ContactCampaignStatus records.
-    Allows uploading a CSV file with contact IDs and selecting a campaign.
+    Allows uploading a CSV file with contact IDs and selecting a campaign. Submitting it only shows a summary: the
+    records are deleted by BulkDeleteCampaignStatusConfirmForm.
     """
 
     csv_file = forms.FileField(
@@ -1108,6 +1109,12 @@ class BulkDeleteCampaignStatusForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-control select2', 'style': 'width: 100%;'}),
         help_text=_('Select the campaign to delete status records from'),
     )
+    scope = forms.ChoiceField(
+        label=_('Which contacts to remove from the campaign'),
+        choices=BULK_DELETE_CAMPAIGN_STATUS_SCOPE.choices,
+        initial=BULK_DELETE_CAMPAIGN_STATUS_SCOPE.NOT_WORKED,
+        widget=forms.RadioSelect(attrs={'class': 'custom-control-input'}),
+    )
 
     def clean_csv_file(self):
         """Validate that the uploaded file is a CSV."""
@@ -1115,6 +1122,20 @@ class BulkDeleteCampaignStatusForm(forms.Form):
         if not file.name.endswith('.csv'):
             raise forms.ValidationError(_('File must be a CSV file'))
         return file
+
+
+class BulkDeleteCampaignStatusConfirmForm(forms.Form):
+    """Second step of the bulk delete: carries what the first step read, as hidden fields, to delete it."""
+
+    campaign = forms.ModelChoiceField(queryset=Campaign.objects.filter(active=True), widget=forms.HiddenInput)
+    scope = forms.ChoiceField(choices=BULK_DELETE_CAMPAIGN_STATUS_SCOPE.choices, widget=forms.HiddenInput)
+    contact_ids = forms.CharField(widget=forms.HiddenInput)
+
+    def clean_contact_ids(self):
+        try:
+            return [int(contact_id) for contact_id in self.cleaned_data['contact_ids'].split(',')]
+        except ValueError:
+            raise forms.ValidationError(_('Invalid contact IDs'))
 
 
 class AffiliateSubscriptionForm(forms.ModelForm):

@@ -77,7 +77,9 @@ class BulkDeleteCampaignStatusTestCase(CsvUploadTestCase):
         campaign = CampaignFactory()
         status = ContactCampaignStatus.objects.create(contact=self.ana, campaign=campaign)
         url = reverse("bulk_delete_campaign_status")
-        response = self.client.post(url, {"csv_file": file, "campaign": campaign.id}, follow=True)
+        response = self.client.post(url, {"csv_file": file, "campaign": campaign.id, "scope": "not_worked"})
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(url, {**response.context["confirm_form"].initial, "confirm": "1"}, follow=True)
         self.assertEqual(response.status_code, 200)
         return ContactCampaignStatus.objects.filter(pk=status.pk).exists()
 

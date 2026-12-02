@@ -2,12 +2,34 @@
 
 ## v0.5.1
 
-## 2026-11-27 — gl197-papel-sin-direccion La retención pide la dirección de los productos en papel que se agregan
+## 2026-12-02 — gl197-papel-sin-direccion La retención pide la dirección de los productos en papel que se agregan
 
 - **Al agregar un producto en papel desde la retención, se elige su dirección en el mismo formulario**, como en Agregar producto y Cambio de productos. Antes se creaba sin dirección y había que cargarla en la edición de la suscripción: si nadie lo hacía, el producto no entraba en ningún recorrido (it/utopia-crm-ladiaria#197)
 - El selector sugiere la dirección a la que ya va un producto en papel de la suscripción, y si no la dirección por defecto del contacto. Sin dirección, o con la de otro contacto, el formulario vuelve con el error y no se guarda nada. Los productos digitales no la piden
 - Cuando el formulario vuelve por una fecha de inicio inválida, sigue mostrando los productos para agregar
 - Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-11-30 — gl209-bulk-delete-campaign-status-levels Borrar estados de campaña ya no se lleva puestos a los contactos trabajados ni a los exitosos
+
+- **Por defecto, «Borrar estados de campaña en masa» sólo saca de la campaña a los contactos que todavía no se trabajaron** (los que siguen en «No se contactó aún» y no tienen resolución). Hasta ahora borraba a todos los del CSV, también a los que ya se habían llamado y a los que terminaron en venta, y con ellos se perdía lo que las estadísticas de la campaña decían de esos contactos (it/utopia-crm-ladiaria#209)
+- **Se puede elegir borrar más**: también los trabajados menos los exitosos, o todos, también los exitosos
+- **Antes de borrar, la pantalla muestra un resumen** de cuántos contactos del CSV se borran, cuántos se saltean y cuántas actividades pendientes se van con ellos, y recién se borra al confirmar. Las actividades pendientes de los contactos salteados quedan
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-11-30 — gl208-paid-on-traduccion El estado de una factura paga con fecha sale en español
+
+- **Las facturas pagas con fecha de pago dicen «Pago el AAAA-MM-DD»**, en vez de «Paid on AAAA-MM-DD» en inglés. Le pasaba sobre todo a las cobradas por MercadoPago o por débito, que siempre tienen fecha, y hacía parecer que estaban en otro estado que las que dicen «Pago» (it/utopia-crm-ladiaria#208)
+- Es sólo el texto: el estado de la factura no cambia
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-11-27 — gl205-permiso-ver-metricas Nuevo permiso «Puede ver métricas»
+
+- **Nuevo permiso «Puede ver métricas»**, para dar acceso a las métricas a quien no tiene que estar en Finanzas ni en Admins (it/utopia-crm-ladiaria#205)
+- El repo base sólo lo declara: lo usa el paquete de customización para su menú de Métricas. Se asigna en el admin, a un grupo o a una persona
+- Deployment: se requieren migraciones (no cambian las tablas)
 - **Author:** Tanya Tree + Claude Opus 5.5
 
 ## 2026-11-26 — gl192-incidencias-sin-cascada Borrar una suscripción ya no borra sus incidencias
