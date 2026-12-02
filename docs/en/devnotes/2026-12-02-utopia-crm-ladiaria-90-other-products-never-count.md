@@ -35,8 +35,8 @@ in its pool still counts it.
 **Files:** `core/models.py`, `core/migrations/0135_product_type_help_text.py`, `locale/es/LC_MESSAGES/django.po`
 
 - **Type:** an "Other" product is never counted toward discounts for several products.
-- **Excluded from general discounts:** no longer asks to check it on one-shot products; it says that "Other" products
-  behave like this already, checked or not.
+- **Excluded from general discounts:** asks to check it on one-shot *subscription* products, like a course, which
+  still count unless checked; it says that "Other" products behave like this already, checked or not.
 
 ## 📁 Files Modified
 

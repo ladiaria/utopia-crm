@@ -303,10 +303,11 @@ class Product(models.Model):
         default=False,
         verbose_name=_("Excluded from general discounts"),
         help_text=_(
-            "Check it when the price already includes its own discount. The product does not count toward "
-            'quantity discounts (price rules in "Pool OR Any" mode) and does not receive percentage discounts '
-            "without a target product. It still receives the discounts that target it and the discount for billing "
-            'several months at once. "Other" products behave like this already, checked or not.'
+            "Check it when the price already includes its own discount, and on one-shot subscription products, like a "
+            'course. The product does not count toward quantity discounts (price rules in "Pool OR Any" mode) and '
+            "does not receive percentage discounts without a target product. It still receives the discounts that "
+            'target it and the discount for billing several months at once. "Other" products behave like this '
+            "already, checked or not."
         ),
     )
     billing_priority = models.PositiveSmallIntegerField(

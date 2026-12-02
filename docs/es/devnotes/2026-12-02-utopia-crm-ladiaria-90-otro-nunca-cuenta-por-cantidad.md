@@ -35,8 +35,8 @@ su pool lo sigue contando.
 **Archivos:** `core/models.py`, `core/migrations/0135_product_type_help_text.py`, `locale/es/LC_MESSAGES/django.po`
 
 - **Tipo:** un producto «Otro» nunca cuenta para los descuentos por varios productos.
-- **Fuera de los descuentos generales:** ya no pide tildarlo en los productos de única vez; dice que los productos
-  «Otro» ya funcionan así, tengan o no el tilde.
+- **Fuera de los descuentos generales:** pide tildarlo en los productos de *suscripción* de única vez, como un curso,
+  que siguen contando si no lo tienen; dice que los productos «Otro» ya funcionan así, tengan o no el tilde.
 
 ## 📁 Archivos Modificados
 
