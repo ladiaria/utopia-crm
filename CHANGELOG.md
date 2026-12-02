@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-02 — utopia-crm-ladiaria-227-texto-unica-vez Los textos de «Única vez» ya no dicen que el producto no se entrega
+
+- **Un producto de «Única vez» no pide dirección en la suscripción, pero puede entregarse**: un libro o una revista se entregan una vez, aparte de las entregas de la suscripción. «Pide dirección» en la ficha del producto, la ayuda de «Periodicidad de edición» y la suscripción gratis decían «no se entrega», que sólo vale para un curso (it/utopia-crm-ladiaria#227)
+- Ahora dicen que no pide dirección en la suscripción y que, si hay que entregarlo, la entrega se coordina aparte. El CRM se comporta igual que antes
+- Deployment: se requieren migraciones (sólo el texto de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — utopia-crm-ladiaria-227-digital-en-la-ficha La ficha del producto muestra «Digital» y si el producto pide dirección
 
 - **«Digital» aparece en la ficha del producto**, en «Información», con su texto de ayuda, y como filtro en la lista de productos. Hasta ahora no estaba en la pantalla: no se podía marcar un producto como digital desde el admin (it/utopia-crm-ladiaria#227)

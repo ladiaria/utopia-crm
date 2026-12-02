@@ -39,7 +39,10 @@ class TestProductAdminNeedsAddress(TestCase):
     def test_needs_address_says_why(self):
         self.assertContains(self.change_page(self.paper), "Yes: delivered on paper")
         self.assertContains(self.change_page(self.digital), "No: digital, delivered to the email")
-        self.assertContains(self.change_page(self.course), "No: one-shot, not delivered")
+        self.assertContains(
+            self.change_page(self.course),
+            "Not in the subscription: one-shot. If it is delivered, like a magazine, the address goes separately",
+        )
 
     def test_a_new_product_is_calculated_when_saved(self):
         with translation.override("en"):
