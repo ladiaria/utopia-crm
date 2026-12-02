@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-02 — utopia-crm-ladiaria-226-ayuda-ficha-producto La ficha del producto explica cada campo
+
+- **Cada campo de la ficha del producto tiene su texto de ayuda**: qué decide y qué pasa si se cambia en un producto que ya se vende. Por ejemplo, que cambiar el precio vale desde la próxima factura de todas las suscripciones que lo tienen, que «Activo» no saca al producto de las facturas, y que la factura toma la dirección y la ruta del producto con la prioridad más baja (it/utopia-crm-ladiaria#226)
+- **«Tiene un descuento implícito» pasa a llamarse «Fuera de los descuentos generales»**, que es lo que hace: el producto no cuenta para el descuento por cantidad ni recibe los descuentos porcentuales sin producto objetivo. Se tilda en los productos que ya traen su descuento en el precio y en los de única vez (it/utopia-crm-ladiaria#90)
+- Los campos que el CRM no usa (frecuencia de facturación, tipo de renovación, período de suscripción, código interno) dicen que son informativos, y se corrigen las ayudas de «Se puede ofrecer», «Producto objetivo», «Tipo de suscripción del CMS» y «Categoría del descuento»
+- Deployment: se requieren migraciones (sólo los textos, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — utopia-crm-ladiaria-227-texto-unica-vez Los textos de «Única vez» ya no dicen que el producto no se entrega
 
 - **Un producto de «Única vez» no pide dirección en la suscripción, pero puede entregarse**: un libro o una revista se entregan una vez, aparte de las entregas de la suscripción. «Pide dirección» en la ficha del producto, la ayuda de «Periodicidad de edición» y la suscripción gratis decían «no se entrega», que sólo vale para un curso (it/utopia-crm-ladiaria#227)

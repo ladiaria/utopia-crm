@@ -224,25 +224,99 @@ class Product(models.Model):
         STAFF = "S", _("Staff")
         OTHER = "O", _("Other")
 
-    name = models.CharField(max_length=100, verbose_name=_("Name"), unique=True, db_index=True)
-    slug = AutoSlugField(populate_from="name", max_length=100, unique=True, editable=True)
-    active = models.BooleanField(
-        default=getattr(settings, "CORE_PRODUCT_ACTIVE_DEFAULT", False), verbose_name=_("Active")
+    name = models.CharField(
+        max_length=100,
+        verbose_name=_("Name"),
+        unique=True,
+        db_index=True,
+        help_text=_(
+            "Shown on invoices and in the CRM lists. Changing it does not change the invoices already issued: each "
+            "one keeps the name the product had."
+        ),
     )
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0, verbose_name=_("Price"))
+    slug = AutoSlugField(
+        populate_from="name",
+        max_length=100,
+        unique=True,
+        editable=True,
+        help_text=_(
+            "Internal name. The code and other systems find the product by its slug: changing it on a product that "
+            "is already sold disconnects it from everything that names it."
+        ),
+    )
+    active = models.BooleanField(
+        default=getattr(settings, "CORE_PRODUCT_ACTIVE_DEFAULT", False),
+        verbose_name=_("Active"),
+        help_text=_(
+            "Some screens only show active products. It does not take the product off invoices: the subscriptions "
+            'that already have it keep billing it. To stop offering it in subscriptions, uncheck "Allow offer".'
+        ),
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name=_("Price"),
+        help_text=_(
+            'In a subscription product, the price per month: with the "Per frequency" billing mode it is '
+            'multiplied by the months billed together. In an "Other" product, the price per copy, with no '
+            "discounts. A change applies from the next invoice of every subscription with this product; the "
+            "invoices already issued do not change."
+        ),
+    )
     type = models.CharField(
-        max_length=1, default="O", choices=ProductTypeChoices.choices, db_index=True, verbose_name=_("Type")
+        max_length=1,
+        default="O",
+        choices=ProductTypeChoices.choices,
+        db_index=True,
+        verbose_name=_("Type"),
+        help_text=_(
+            "Subscription: what the contact receives every period. Other: anything else (a book, a donation), "
+            "charged per copy with no discounts. Discount and Percentage discount subtract an amount or a "
+            "percentage. Advanced discounts are not applied by billing."
+        ),
     )
     weekday = models.IntegerField(
-        default=None, choices=PRODUCT_WEEKDAYS, null=True, blank=True, verbose_name=_("Weekday")
+        default=None,
+        choices=PRODUCT_WEEKDAYS,
+        null=True,
+        blank=True,
+        verbose_name=_("Weekday"),
+        help_text=_(
+            "The day it comes out, for products delivered on given days. Logistics uses it to list each day's "
+            "deliveries."
+        ),
     )
     offerable = models.BooleanField(
         default=False,
         verbose_name=_("Allow offer"),
-        help_text=_("Allow product to be shown in the new subscription forms"),
+        help_text=_(
+            "Shown in the product lists when creating or editing a subscription and when adding or changing "
+            'products, and counted in the sales statistics. It does not depend on "Active": uncheck it to stop '
+            "offering the product."
+        ),
     )
-    has_implicit_discount = models.BooleanField(default=False, verbose_name=_("Has implicit discount"))
-    billing_priority = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name=_("Billing priority"))
+    # The field name says something else than what it does: it is shown as "Excluded from general discounts"
+    # (it/utopia-crm-ladiaria#90). Renaming the column is a separate, costlier step.
+    has_implicit_discount = models.BooleanField(
+        default=False,
+        verbose_name=_("Excluded from general discounts"),
+        help_text=_(
+            "Check it when the price already includes its own discount, and on one-shot products (books, "
+            'donations). The product does not count toward quantity discounts (price rules in "Pool OR Any" '
+            "mode) and does not receive percentage discounts without a target product. It still receives the "
+            "discounts that target it and the discount for billing several months at once."
+        ),
+    )
+    billing_priority = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Billing priority"),
+        help_text=_(
+            "Orders the products of a subscription for billing: the invoice takes its address and route from the "
+            "product with the lowest number. Two active Subscription or Other products cannot have the same number."
+        ),
+    )
     digital = models.BooleanField(
         default=getattr(settings, "CORE_PRODUCT_DIGITAL_DEFAULT", False),
         verbose_name=_("Digital"),
@@ -264,7 +338,13 @@ class Product(models.Model):
         ),
     )
     temporary_discount_months = models.PositiveSmallIntegerField(
-        null=True, blank=True, verbose_name=_("Temporary discount months")
+        null=True,
+        blank=True,
+        verbose_name=_("Temporary discount months"),
+        help_text=_(
+            "The product is removed from the subscription by itself once it has been billed this many months. "
+            "Empty: it stays."
+        ),
     )
     target_product = models.ForeignKey(
         "self",
@@ -273,7 +353,11 @@ class Product(models.Model):
         on_delete=models.SET_NULL,
         limit_choices_to={"active": True, "type": "S"},
         verbose_name=_("Target product"),
-        help_text=_("The subscription product this discount applies to. Only active subscription products are shown."),
+        help_text=_(
+            "The subscription product this discount applies to. Only active subscription products are shown. "
+            "Without one, a percentage discount applies to the whole subscription, except the products excluded "
+            "from general discounts."
+        ),
     )
     cms_subscription_type = models.SlugField(
         max_length=100,
@@ -282,18 +366,27 @@ class Product(models.Model):
         null=True,
         verbose_name=_("CMS subscription type"),
         help_text=_(
-            "The subscription type of the SubscriptionPrice object in utopia-cms, used for synchronization with this "
-            "Product. Also used by the CMS front-end to build the related subscription form page URL and for traffic "
-            "tracking tools."
+            "The name of the equivalent plan on the website (utopia-cms). In the CRM, only the MercadoPago product "
+            "sync reads it."
         ),
     )
-    internal_code = models.CharField(max_length=50, blank=True, null=True, verbose_name=_("Internal code"))
+    internal_code = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        verbose_name=_("Internal code"),
+        help_text=_("A code for your own use. It can be searched in the product list; nothing else reads it."),
+    )
     billing_days = models.PositiveSmallIntegerField(
         default=30,
         verbose_name=_("Billing frequency"),
         choices=PRODUCT_BILLING_FREQUENCY_CHOICES,
         null=True,
         blank=True,
+        help_text=_(
+            "Informative: how many months are billed together comes from the subscription's frequency, not from "
+            "this field."
+        ),
     )
     renewal_type = models.CharField(
         max_length=1,
@@ -302,12 +395,17 @@ class Product(models.Model):
         verbose_name=_("Renewal type"),
         null=True,
         blank=True,
+        help_text=_("Informative: the renewal type that counts is the subscription's."),
     )
     duration_months = models.PositiveSmallIntegerField(
         default=1,
         verbose_name=_("Duration in months"),
         null=True,
         blank=True,
+        help_text=_(
+            "In corporate subscriptions, proposes each affiliate's end date (start date plus these months). With "
+            "the MercadoPago product sync, it is also the plan's billing frequency."
+        ),
     )
     subscription_period = models.ForeignKey(
         ProductSubscriptionPeriod,
@@ -315,6 +413,7 @@ class Product(models.Model):
         null=True,
         blank=True,
         verbose_name=_("Subscription Period"),
+        help_text=_("Informative: groups products by duration, for instance in the product list filter."),
     )
     terms_and_conditions = models.ManyToManyField(
         "core.TermsAndConditions",
@@ -351,7 +450,10 @@ class Product(models.Model):
         verbose_name=_("Discount category"),
         null=True,
         blank=True,
-        help_text=_("Category of the discount. Mandatory if the product type is discount.")
+        help_text=_(
+            "Category of the discount. Mandatory if the product type is discount. The retention screen offers the "
+            'active "Retention" discounts.'
+        ),
     )
     objects = ProductManager()
 

@@ -2197,15 +2197,6 @@ msgstr "Día de semana"
 msgid "Allow offer"
 msgstr "Se puede ofrecer"
 
-#: core/models.py:233
-msgid "Allow product to be shown in the new subscription forms"
-msgstr ""
-"Permitir que este producto se muestre en los formularios de nueva suscripción"
-
-#: core/models.py:235
-msgid "Has implicit discount"
-msgstr "Tiene un descuento implícito"
-
 #: core/models.py:236
 msgid "Billing priority"
 msgstr "Prioridad de facturación"
@@ -2249,6 +2240,182 @@ msgstr ""
 "suscripción: si hay que entregarlo, como una revista, la entrega se coordina "
 "aparte. Su factura va al email."
 
+#: core/models.py
+msgid ""
+"Shown on invoices and in the CRM lists. Changing it does not change the "
+"invoices already issued: each one keeps the name the product had."
+msgstr ""
+"Sale en las facturas y en las listas del CRM. Cambiarlo no cambia las "
+"facturas ya hechas: cada una guarda el nombre que tenía el producto."
+
+#: core/models.py
+msgid ""
+"Internal name. The code and other systems find the product by its slug: "
+"changing it on a product that is already sold disconnects it from everything"
+" that names it."
+msgstr ""
+"El nombre interno. El código y los otros sistemas encuentran el producto por"
+" su slug: cambiárselo a un producto que ya se vende lo desconecta de todo lo"
+" que lo nombra."
+
+#: core/models.py
+msgid ""
+"Some screens only show active products. It does not take the product off "
+"invoices: the subscriptions that already have it keep billing it. To stop "
+"offering it in subscriptions, uncheck \"Allow offer\"."
+msgstr ""
+"Algunas pantallas muestran sólo los productos activos. No saca al producto "
+"de las facturas: las suscripciones que ya lo tienen lo siguen facturando. "
+"Para que no se ofrezca más en las suscripciones, destildá «Se puede "
+"ofrecer»."
+
+#: core/models.py
+msgid ""
+"In a subscription product, the price per month: with the \"Per frequency\" "
+"billing mode it is multiplied by the months billed together. In an \"Other\""
+" product, the price per copy, with no discounts. A change applies from the "
+"next invoice of every subscription with this product; the invoices already "
+"issued do not change."
+msgstr ""
+"En un producto de suscripción, el precio por mes: con el modo de facturación"
+" «Por Periodicidad» se multiplica por los meses que se facturan juntos. En "
+"un producto «Otro», el precio por ejemplar, sin descuentos. Un cambio vale "
+"desde la próxima factura de todas las suscripciones que tienen el producto; "
+"las facturas ya hechas no cambian."
+
+#: core/models.py
+msgid ""
+"Subscription: what the contact receives every period. Other: anything else "
+"(a book, a donation), charged per copy with no discounts. Discount and "
+"Percentage discount subtract an amount or a percentage. Advanced discounts "
+"are not applied by billing."
+msgstr ""
+"Suscripción: lo que el contacto recibe cada período. Otro: cualquier otra "
+"cosa (un libro, una colaboración), que se cobra por ejemplar y sin "
+"descuentos. Descuento y Descuento por porcentaje restan un monto o un "
+"porcentaje. Los descuentos avanzados no los aplica la facturación."
+
+#: core/models.py
+msgid ""
+"The day it comes out, for products delivered on given days. Logistics uses "
+"it to list each day's deliveries."
+msgstr ""
+"El día que sale, en los productos que se entregan ciertos días. Logística lo"
+" usa para armar las entregas de cada día."
+
+#: core/models.py
+msgid ""
+"Shown in the product lists when creating or editing a subscription and when "
+"adding or changing products, and counted in the sales statistics. It does "
+"not depend on \"Active\": uncheck it to stop offering the product."
+msgstr ""
+"Aparece en las listas de productos al crear o editar una suscripción y al "
+"agregar o cambiar productos, y cuenta en las estadísticas de ventas. No "
+"depende de «Activo»: destildalo para dejar de ofrecer el producto."
+
+#: core/models.py
+msgid ""
+"Check it when the price already includes its own discount, and on one-shot "
+"products (books, donations). The product does not count toward quantity "
+"discounts (price rules in \"Pool OR Any\" mode) and does not receive "
+"percentage discounts without a target product. It still receives the "
+"discounts that target it and the discount for billing several months at "
+"once."
+msgstr ""
+"Tildalo si el precio ya trae su propio descuento, y en los productos de "
+"única vez (libros, colaboraciones). El producto no cuenta para el descuento "
+"por cantidad (reglas de precio en modo «Pool OR cualquiera») ni recibe los "
+"descuentos porcentuales sin producto objetivo. Sí recibe los descuentos que "
+"lo nombran como objetivo y el de facturar varios meses juntos."
+
+#: core/models.py
+msgid ""
+"Orders the products of a subscription for billing: the invoice takes its "
+"address and route from the product with the lowest number. Two active "
+"Subscription or Other products cannot have the same number."
+msgstr ""
+"Ordena los productos de una suscripción para facturar: la factura toma la "
+"dirección y la ruta del producto con el número más bajo. Dos productos "
+"activos de tipo Suscripción u Otro no pueden tener el mismo número."
+
+#: core/models.py
+msgid ""
+"The product is removed from the subscription by itself once it has been "
+"billed this many months. Empty: it stays."
+msgstr ""
+"El producto se saca solo de la suscripción después de facturarse esa "
+"cantidad de meses. Vacío: queda."
+
+#: core/models.py
+msgid ""
+"The subscription product this discount applies to. Only active subscription "
+"products are shown. Without one, a percentage discount applies to the whole "
+"subscription, except the products excluded from general discounts."
+msgstr ""
+"El producto de suscripción al que se aplica este descuento. Sólo se muestran"
+" los productos de suscripción activos. Sin producto objetivo, un descuento "
+"porcentual se aplica a toda la suscripción, salvo a los productos fuera de "
+"los descuentos generales."
+
+#: core/models.py
+msgid ""
+"The name of the equivalent plan on the website (utopia-cms). In the CRM, "
+"only the MercadoPago product sync reads it."
+msgstr ""
+"El nombre del plan equivalente en la web (utopia-cms). En el CRM, sólo lo "
+"lee la sincronización de productos con MercadoPago."
+
+#: core/models.py
+msgid ""
+"A code for your own use. It can be searched in the product list; nothing "
+"else reads it."
+msgstr ""
+"Un código para uso propio. Se puede buscar en la lista de productos; nada "
+"más lo lee."
+
+#: core/models.py
+msgid ""
+"Informative: how many months are billed together comes from the "
+"subscription's frequency, not from this field."
+msgstr ""
+"Informativo: cuántos meses se facturan juntos lo dice la frecuencia de la "
+"suscripción, no este campo."
+
+#: core/models.py
+msgid "Informative: the renewal type that counts is the subscription's."
+msgstr ""
+"Informativo: el tipo de renovación que cuenta es el de la suscripción."
+
+#: core/models.py
+msgid ""
+"In corporate subscriptions, proposes each affiliate's end date (start date "
+"plus these months). With the MercadoPago product sync, it is also the plan's"
+" billing frequency."
+msgstr ""
+"En las suscripciones corporativas, propone la fecha de fin de cada afiliado "
+"(inicio más estos meses). Con la sincronización de productos con "
+"MercadoPago, también es la frecuencia de cobro del plan."
+
+#: core/models.py
+msgid ""
+"Informative: groups products by duration, for instance in the product list "
+"filter."
+msgstr ""
+"Informativo: agrupa los productos por duración, por ejemplo en el filtro de "
+"la lista de productos."
+
+#: core/models.py
+msgid ""
+"Category of the discount. Mandatory if the product type is discount. The "
+"retention screen offers the active \"Retention\" discounts."
+msgstr ""
+"Categoría del descuento. Obligatoria si el producto es un descuento. La "
+"pantalla de retención ofrece los descuentos activos de «Retención»."
+
+#: core/models.py
+msgid "Excluded from general discounts"
+msgstr "Fuera de los descuentos generales"
+
 #: core/models.py:244
 msgid "Temporary discount months"
 msgstr "Meses de descuento temporales"
@@ -2257,27 +2424,9 @@ msgstr "Meses de descuento temporales"
 msgid "Target product"
 msgstr "Producto que será descontado"
 
-#: core/models.py:253
-msgid ""
-"The subscription product this discount applies to. Only active subscription "
-"products are shown."
-msgstr ""
-"El producto de tipo “suscripción” al que se aplica este descuento. Solo se "
-"muestran productos de tipo “suscripción” activos."
-
 #: core/models.py:260
 msgid "CMS subscription type"
 msgstr "Tipo de suscripción de CMS"
-
-#: core/models.py:262
-msgid ""
-"The subscription type of the SubscriptionPrice object in utopia-cms, used "
-"for synchronization with this Product. Also used by the CMS front-end to "
-"build the related subscription form page URL and for traffic tracking tools."
-msgstr ""
-"Indica el tipo de suscripción vinculado a este producto (desde utopia-cms). "
-"Se usa para sincronizar datos con el CMS y para generar la página del "
-"formulario de suscripción y medir el tráfico."
 
 #: core/models.py:267
 msgid "Internal code"
@@ -2343,10 +2492,6 @@ msgstr ""
 #: core/models.py:328
 msgid "Discount category"
 msgstr "Categoría de descuento"
-
-#: core/models.py:331
-msgid "Category of the discount. Mandatory if the product type is discount."
-msgstr "Categoría del descuento. Obligatorio si el producto es un descuento."
 
 #: core/models.py:374
 msgid "product"
