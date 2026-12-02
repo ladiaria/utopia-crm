@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-02 — utopia-crm-ladiaria-90-otro-no-cuenta-por-cantidad Los productos «Otro» nunca cuentan para el descuento por cantidad
+
+- **Un producto «Otro» (un libro, una colaboración) ya no cuenta para el descuento por cantidad, tenga o no tildado «Fuera de los descuentos generales»** (it/utopia-crm-ladiaria#90). Antes, uno agregado sin el tilde hacía que una suscripción de un solo producto contara como de dos, y le daba el descuento. Dependía de que quien cargaba el producto se acordara del tilde
+- Las ayudas de «Tipo» y de «Fuera de los descuentos generales» lo dicen
+- Una suscripción que ya tenía el descuento sólo por un producto «Otro» sin el tilde deja de tenerlo desde su próxima factura
+- Deployment: se requieren migraciones (sólo los textos de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — utopia-crm-ladiaria-226-ayuda-ficha-producto La ficha del producto explica cada campo
 
 - **Cada campo de la ficha del producto tiene su texto de ayuda**: qué decide y qué pasa si se cambia en un producto que ya se vende. Por ejemplo, que cambiar el precio vale desde la próxima factura de todas las suscripciones que lo tienen, que «Activo» no saca al producto de las facturas, y que la factura toma la dirección y la ruta del producto con la prioridad más baja (it/utopia-crm-ladiaria#226)

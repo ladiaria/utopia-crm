@@ -272,8 +272,9 @@ class Product(models.Model):
         verbose_name=_("Type"),
         help_text=_(
             "Subscription: what the contact receives every period. Other: anything else (a book, a donation), "
-            "charged per copy with no discounts. Discount and Percentage discount subtract an amount or a "
-            "percentage. Advanced discounts are not applied by billing."
+            "charged per copy with no discounts, and never counted toward discounts for several products. Discount "
+            "and Percentage discount subtract an amount or a percentage. Advanced discounts are not applied by "
+            "billing."
         ),
     )
     weekday = models.IntegerField(
@@ -302,10 +303,11 @@ class Product(models.Model):
         default=False,
         verbose_name=_("Excluded from general discounts"),
         help_text=_(
-            "Check it when the price already includes its own discount, and on one-shot products (books, "
-            'donations). The product does not count toward quantity discounts (price rules in "Pool OR Any" '
-            "mode) and does not receive percentage discounts without a target product. It still receives the "
-            "discounts that target it and the discount for billing several months at once."
+            "Check it when the price already includes its own discount, and on one-shot subscription products, like a "
+            'course. The product does not count toward quantity discounts (price rules in "Pool OR Any" mode) and '
+            "does not receive percentage discounts without a target product. It still receives the discounts that "
+            'target it and the discount for billing several months at once. "Other" products behave like this '
+            "already, checked or not."
         ),
     )
     billing_priority = models.PositiveSmallIntegerField(
