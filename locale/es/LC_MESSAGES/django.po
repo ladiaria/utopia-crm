@@ -12206,6 +12206,26 @@ msgstr "Se entrega por correo electrónico, no necesita dirección"
 msgid "Not delivered, needs no address"
 msgstr "No se entrega, no necesita dirección"
 
+#: core/admin.py
+msgid "Needs an address"
+msgstr "Pide dirección"
+
+#: core/admin.py
+msgid "Calculated when the product is saved"
+msgstr "Se calcula al guardar el producto"
+
+#: core/admin.py
+msgid "Yes: delivered on paper"
+msgstr "Sí: se entrega en papel"
+
+#: core/admin.py
+msgid "No: digital, delivered to the email"
+msgstr "No: es digital, se entrega al email"
+
+#: core/admin.py
+msgid "No: one-shot, not delivered"
+msgstr "No: es de «Única vez», no se entrega"
+
 #: support/templates/free_subscription_form.html:355
 msgid ""
 "The products delivered on paper need an address. Add one to the contact and "
