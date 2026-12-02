@@ -519,11 +519,11 @@ class ProductAdmin(admin.ModelAdmin):
         "offerable",
         "target_product",
     ]
-    list_filter = ("active", "type", "renewal_type", "offerable", "subscription_period", "duration_months")
-    readonly_fields = ("mercadopago_id",)
+    list_filter = ("active", "type", "digital", "renewal_type", "offerable", "subscription_period", "duration_months")
+    readonly_fields = ("mercadopago_id", "needs_address_display")
     raw_id_fields = ("target_product",)  # Makes it easier to see and set the value
     fieldsets = (
-        (_("Information"), {"fields": ("name", "slug", "type")}),
+        (_("Information"), {"fields": ("name", "slug", "type", "digital", "needs_address_display")}),
         (
             _("Pricing & Discounts"),
             {
@@ -551,6 +551,20 @@ class ProductAdmin(admin.ModelAdmin):
     no_mp_sync_msg_prefix = _("The product could not be updated in MercadoPago") + ": "
     actions = None
     list_display_links = ("id",)
+
+    @admin.display(description=_("Needs an address"))
+    def needs_address_display(self, obj):
+        """
+        Product.needs_address with its reason, so the rule can be read on the product itself. It shows what is saved:
+        changing "Digital" or "Edition frequency" updates it after saving.
+        """
+        if obj is None or obj.pk is None:
+            return _("Calculated when the product is saved")
+        if obj.needs_address:
+            return _("Yes: delivered on paper")
+        if obj.digital:
+            return _("No: digital, delivered to the email")
+        return _("No: one-shot, not delivered")
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)

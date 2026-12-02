@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-02 — utopia-crm-ladiaria-227-digital-en-la-ficha La ficha del producto muestra «Digital» y si el producto pide dirección
+
+- **«Digital» aparece en la ficha del producto**, en «Información», con su texto de ayuda, y como filtro en la lista de productos. Hasta ahora no estaba en la pantalla: no se podía marcar un producto como digital desde el admin (it/utopia-crm-ladiaria#227)
+- **Un dato nuevo, «Pide dirección», dice si el producto pide dirección al venderlo y por qué**: «Sí: se entrega en papel», «No: es digital, se entrega al email» o «No: es de "Única vez", no se entrega». Muestra lo guardado: cambia al guardar el producto
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — utopia-crm-ladiaria-224-cursos-sin-direccion Los cursos y demás productos de «Única vez» ya no piden dirección
 
 - **Un producto de suscripción con periodicidad «Única vez», como un curso, ya no pide dirección** al venderlo: Agregar producto, Cambio de productos, la retención y la suscripción gratis lo tratan como a un digital (it/utopia-crm-ladiaria#224). No se entrega, y su factura ya iba al email
