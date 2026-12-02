@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-02 — gl197-papel-sin-direccion La retención pide la dirección de los productos en papel que se agregan
+
+- **Al agregar un producto en papel desde la retención, se elige su dirección en el mismo formulario**, como en Agregar producto y Cambio de productos. Antes se creaba sin dirección y había que cargarla en la edición de la suscripción: si nadie lo hacía, el producto no entraba en ningún recorrido (it/utopia-crm-ladiaria#197)
+- El selector sugiere la dirección a la que ya va un producto en papel de la suscripción, y si no la dirección por defecto del contacto. Sin dirección, o con la de otro contacto, el formulario vuelve con el error y no se guarda nada. Los productos digitales no la piden
+- Cuando el formulario vuelve por una fecha de inicio inválida, sigue mostrando los productos para agregar
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-11-30 — gl209-bulk-delete-campaign-status-levels Borrar estados de campaña ya no se lleva puestos a los contactos trabajados ni a los exitosos
 
 - **Por defecto, «Borrar estados de campaña en masa» sólo saca de la campaña a los contactos que todavía no se trabajaron** (los que siguen en «No se contactó aún» y no tienen resolución). Hasta ahora borraba a todos los del CSV, también a los que ya se habían llamado y a los que terminaron en venta, y con ellos se perdía lo que las estadísticas de la campaña decían de esos contactos (it/utopia-crm-ladiaria#209)
