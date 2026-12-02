@@ -2227,6 +2227,26 @@ msgstr ""
 msgid "Edition frequency"
 msgstr "Periodicidad de edición"
 
+#: core/models.py
+msgid ""
+"Delivered to the contact's email address, not on paper: it never asks for an "
+"address. When it is the subscription's first product by billing priority, "
+"the invoice goes to the email."
+msgstr ""
+"Se entrega al email del contacto, no en papel: nunca pide dirección. Si es "
+"el primer producto de la suscripción por prioridad de facturación, la "
+"factura va al email."
+
+#: core/models.py
+msgid ""
+"How often it comes out. A one-shot product is billed once and removed from "
+"the subscription after that invoice. It is not delivered on paper: it never "
+"asks for an address, and its invoice goes to the email."
+msgstr ""
+"Cada cuánto sale. Un producto de «Única vez» se factura una sola vez y se "
+"saca solo de la suscripción después de esa factura. No se entrega en papel: "
+"nunca pide dirección, y su factura va al email."
+
 #: core/models.py:244
 msgid "Temporary discount months"
 msgstr "Meses de descuento temporales"
@@ -12181,6 +12201,10 @@ msgstr "Estos productos se entregan en papel y necesitan una dirección: %(produ
 #: support/templates/free_subscription_form.html:316
 msgid "Delivered by email, needs no address"
 msgstr "Se entrega por correo electrónico, no necesita dirección"
+
+#: support/templates/free_subscription_form.html
+msgid "Not delivered, needs no address"
+msgstr "No se entrega, no necesita dirección"
 
 #: support/templates/free_subscription_form.html:355
 msgid ""

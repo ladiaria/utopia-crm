@@ -33,10 +33,10 @@
         disable = true; // Can't submit without a product
       }
 
-      // A digital product is delivered to the contact's email address and has no address selector
-      // at all, so a digital-only selection is valid for a contact with no addresses. Only the
-      // products delivered on paper need one.
-      var paperChecked = $(".product_checkbox:checked").not(".digital_product");
+      // A product not delivered on paper (digital, or one-shot like a course) has no address selector
+      // at all, so such a selection is valid for a contact with no addresses. Only the products
+      // delivered on paper need one.
+      var paperChecked = $(".product_checkbox:checked").not(".no_address_product");
       var paperWithoutAddress = paperChecked.filter(function () {
         return !$("#address-" + $(this).val()).val();
       });
@@ -170,7 +170,7 @@
                          {% if sp %}checked="checked"{% endif %}
                          type="checkbox"
                          name="check-{{ product.id }}"
-                         class="form-check-input product_checkbox{% if product.digital %} digital_product{% endif %}"
+                         class="form-check-input product_checkbox{% if not product.needs_address %} no_address_product{% endif %}"
                          id="check-{{ product.id }}">
                   <label class="form-check-label font-weight-bold" for="check-{{ product.id }}">{{ product.name }}</label>
                 </div>
@@ -178,6 +178,8 @@
               <div class="col-md-4">
                 {% if product.digital %}
                   <span class="small text-muted"><i class="fas fa-envelope"></i> {% trans "Delivered by email, needs no address" %}</span>
+                {% elif not product.needs_address %}
+                  <span class="small text-muted"><i class="fas fa-ban"></i> {% trans "Not delivered, needs no address" %}</span>
                 {% else %}
                   {# A product the subscription has goes to its own address, even none: then the agent has to pick one #}
                   <label for="address-{{ product.id }}" class="small text-muted mb-1">{% trans "Address" %}</label>

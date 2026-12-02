@@ -240,6 +240,8 @@ PRODUCT_EDITION_FREQUENCY = (
     (4, _("One-shot")),
     (5, _("Others")),
 )
+# Billed once and removed from the subscription after its invoice. Never delivered on paper: see Product.needs_address
+PRODUCT_EDITION_FREQUENCY_ONE_SHOT = 4
 
 PRICERULE_MODE_CHOICES = (
     (1, _("Replace all")),

@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-02 — utopia-crm-ladiaria-224-cursos-sin-direccion Los cursos y demás productos de «Única vez» ya no piden dirección
+
+- **Un producto de suscripción con periodicidad «Única vez», como un curso, ya no pide dirección** al venderlo: Agregar producto, Cambio de productos, la retención y la suscripción gratis lo tratan como a un digital (it/utopia-crm-ladiaria#224). No se entrega, y su factura ya iba al email
+- **Qué productos se entregan en papel lo decide una sola regla**: ni digitales ni de «Única vez». La usan los formularios que piden dirección y la facturación, que antes repetían cada uno su versión
+- **En la ficha del producto, «Digital» y «Periodicidad de edición» explican qué deciden**: que el producto no pide dirección y que su factura va al email, y que uno de «Única vez» se saca solo de la suscripción después de facturarse
+- Deployment: se requieren migraciones (sólo los textos de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — gl197-papel-sin-direccion La retención pide la dirección de los productos en papel que se agregan
 
 - **Al agregar un producto en papel desde la retención, se elige su dirección en el mismo formulario**, como en Agregar producto y Cambio de productos. Antes se creaba sin dirección y había que cargarla en la edición de la suscripción: si nadie lo hacía, el producto no entraba en ningún recorrido (it/utopia-crm-ladiaria#197)
