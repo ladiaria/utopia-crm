@@ -1,11 +1,11 @@
 {% load i18n %}
 {% comment %}
   Address selector for a product booked onto an existing subscription (product change, additional product).
-  A digital product is delivered to the contact's email address and gets none. A paper product has to be
+  A product not delivered on paper (digital, or one-shot: Product.needs_address) gets none. A paper product has to be
   delivered somewhere: it starts on the suggested address, or on nothing when there is no obvious choice, and
   the form can't be sent until one is chosen. Shown only while the product is checked.
 {% endcomment %}
-{% if not product.digital %}
+{% if product.needs_address %}
   <div class="new_product_address ml-4 mb-2 d-none"
        id="new_product_address-{{ product.id }}">
     <label for="address-{{ product.id }}" class="small text-muted mb-1">{% trans "Address" %}</label>

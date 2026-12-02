@@ -27,6 +27,7 @@ class TestRetentionNewProductAddress(TestCase):
         cls.current = Product.objects.create(name="Current paper", type="S", price=100, offerable=True)
         cls.paper = Product.objects.create(name="New paper", type="S", price=200, offerable=True)
         cls.online = Product.objects.create(name="Online edition", type="S", price=150, offerable=True, digital=True)
+        cls.course = Product.objects.create(name="Course", type="S", price=300, offerable=True, edition_frequency=4)
 
     def setUp(self):
         self.subscription = SubscriptionFactory(
@@ -63,3 +64,10 @@ class TestRetentionNewProductAddress(TestCase):
         self.assertEqual(response.status_code, 302)
         new_subscription = Subscription.objects.get(updated_from=self.subscription)
         self.assertIsNone(SubscriptionProduct.objects.get(subscription=new_subscription, product=self.online).address)
+
+    def test_one_shot_product_needs_no_address(self):
+        # A course is not digital, but it is not delivered either (it/utopia-crm-ladiaria#224)
+        response = self._post({f"activateproduct-{self.course.id}": "on"})
+        self.assertEqual(response.status_code, 302)
+        new_subscription = Subscription.objects.get(updated_from=self.subscription)
+        self.assertIsNone(SubscriptionProduct.objects.get(subscription=new_subscription, product=self.course).address)

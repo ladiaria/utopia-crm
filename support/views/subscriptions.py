@@ -959,11 +959,12 @@ def new_products_from_post(request, form, contact):
     Read the products booked onto an existing subscription (``activateproduct-<id>``), each with the address it has to
     be delivered to (``address-<id>``), out of the product change and additional product forms.
 
-    A digital product is delivered to the contact's email address and needs no address. A paper product does: without
-    one it would be created with no address and end up in no delivery route. In that case the error is added to the
-    form and None is returned, so the caller can render the form again before creating anything.
+    A product that is not delivered on paper (digital, or one-shot like a course: see Product.needs_address) needs
+    no address. A paper product does: without one it would be created with no address and end up in no delivery
+    route. In that case the error is added to the form and None is returned, so the caller can render the form again
+    before creating anything.
 
-    Returns a list of (product, address) tuples, address being None for the digital products.
+    Returns a list of (product, address) tuples, address being None for the products not delivered on paper.
     """
     new_products, missing_address = [], []
     for key in request.POST.keys():
@@ -971,7 +972,7 @@ def new_products_from_post(request, form, contact):
             continue
         product = Product.objects.get(pk=key.split("-")[1])
         address = None
-        if not product.digital:
+        if product.needs_address:
             address_id = request.POST.get("address-{}".format(product.id), "")
             if address_id.isdigit():
                 address = Address.objects.filter(pk=address_id, contact=contact).first()
@@ -2054,9 +2055,9 @@ class FreeSubscriptionMixin(UserPassesTestMixin):
         """
         Read the products selected in the form, each with the address it has to be delivered to.
 
-        A digital product needs no address: it is delivered to the contact's email address, so it is
-        valid to sell one to a contact with no addresses at all. Anything delivered on paper does
-        need one, and when it is missing the form comes back with an error instead of creating a
+        A product not delivered on paper (digital, or one-shot like a course: see Product.needs_address)
+        needs no address, so it is valid to sell one to a contact with no addresses at all. Anything
+        delivered on paper does need one, and when it is missing the form comes back with an error instead of creating a
         subscription product nobody could deliver.
 
         Returns the list of products to add, or None when a physical product has no address, in
@@ -2074,10 +2075,10 @@ class FreeSubscriptionMixin(UserPassesTestMixin):
             address_id = self.request.POST.get("address-{}".format(product_id), "")
             address = (
                 self.contact_addresses.filter(pk=address_id).first()
-                if address_id.isdigit() and not product.digital
+                if address_id.isdigit() and product.needs_address
                 else None
             )
-            if address is None and not product.digital:
+            if address is None and product.needs_address:
                 missing_address.append(product.name)
                 continue
             copies = self.request.POST.get("copies-{}".format(product_id), "")

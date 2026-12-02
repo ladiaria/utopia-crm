@@ -440,6 +440,10 @@ class TestFreeSubscriptionAddresses(TestCase):
             name="Premium online", slug="premium-online", type="S", offerable=True, digital=True
         )
         self.paper = Product.objects.create(name="Paper product", slug="paper-product", type="S", offerable=True)
+        # Not digital, but one-shot: a course is not delivered either
+        self.course = Product.objects.create(
+            name="A course", slug="a-course", type="S", offerable=True, edition_frequency=4
+        )
 
     def post(self, products):
         data = {
@@ -498,3 +502,16 @@ class TestFreeSubscriptionAddresses(TestCase):
         # Having addresses is no reason to file a digital product under one of them.
         self.assertNotContains(response, 'id="address-{}"'.format(self.digital.id))
         self.assertContains(response, 'id="address-{}"'.format(self.paper.id))
+
+    def test_a_one_shot_product_is_saved_without_an_address(self):
+        response = self.post([(self.course, None)])
+        self.assertEqual(response.status_code, 302)
+
+        subscription = Subscription.objects.get(contact=self.contact, type="F")
+        self.assertIsNone(subscription.subscriptionproduct_set.get(product=self.course).address)
+
+    def test_the_form_offers_no_address_selector_for_a_one_shot_product(self):
+        Address.objects.create(contact=self.contact, address_1="Street 1")
+        response = self.client.get(reverse("create_free_subscription", args=[self.contact.id]))
+
+        self.assertNotContains(response, 'id="address-{}"'.format(self.course.id))

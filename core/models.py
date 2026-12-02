@@ -52,6 +52,7 @@ from .choices import (
     PRIORITY_CHOICES,
     PRODUCT_BILLING_FREQUENCY_CHOICES,
     PRODUCT_EDITION_FREQUENCY,
+    PRODUCT_EDITION_FREQUENCY_ONE_SHOT,
     PRODUCT_WEEKDAYS,
     PRODUCTHISTORY_CHOICES,
     SALE_RESOLUTIONS,
@@ -243,10 +244,23 @@ class Product(models.Model):
     has_implicit_discount = models.BooleanField(default=False, verbose_name=_("Has implicit discount"))
     billing_priority = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name=_("Billing priority"))
     digital = models.BooleanField(
-        default=getattr(settings, "CORE_PRODUCT_DIGITAL_DEFAULT", False), verbose_name=_("Digital")
+        default=getattr(settings, "CORE_PRODUCT_DIGITAL_DEFAULT", False),
+        verbose_name=_("Digital"),
+        help_text=_(
+            "Delivered to the contact's email address, not on paper: it never asks for an address. When it is the "
+            "subscription's first product by billing priority, the invoice goes to the email."
+        ),
     )
     edition_frequency = models.IntegerField(
-        default=None, choices=PRODUCT_EDITION_FREQUENCY, null=True, blank=True, verbose_name=_("Edition frequency")
+        default=None,
+        choices=PRODUCT_EDITION_FREQUENCY,
+        null=True,
+        blank=True,
+        verbose_name=_("Edition frequency"),
+        help_text=_(
+            "How often it comes out. A one-shot product is billed once and removed from the subscription after that "
+            "invoice. It is not delivered on paper: it never asks for an address, and its invoice goes to the email."
+        ),
     )
     temporary_discount_months = models.PositiveSmallIntegerField(
         null=True, blank=True, verbose_name=_("Temporary discount months")
@@ -348,6 +362,16 @@ class Product(models.Model):
 
     def natural_key(self):
         return (self.slug,)
+
+    @property
+    def needs_address(self):
+        """
+        Whether the product is delivered on paper, so it needs an address to be sold: not digital, which goes to the
+        contact's email, nor one-shot, like a course, which is not delivered. The forms that sell products, the
+        billing data and anything that looks for paper products without an address ask this, not ``digital``.
+        For querysets: ``Product.objects.needs_address()``.
+        """
+        return not self.digital and self.edition_frequency != PRODUCT_EDITION_FREQUENCY_ONE_SHOT
 
     @staticmethod
     def billing_priority_order(prefix=""):
@@ -2403,11 +2427,11 @@ class Subscription(models.Model):
         if product:
             result.update({"name": self.get_billing_name()})
             sp = self.subscriptionproduct_set.filter(product=product).first()
-            # TODO: Remove or at least explain why a hardcoded frequency of "4" has an special treatment on next line
             # TODO: "56" route should be turned into a feature and its id should not be used in a hardcoded way
             default_state = getattr(settings, "DEFAULT_STATE", None)
             default_city = getattr(settings, "DEFAULT_CITY", None)
-            if (sp.product.edition_frequency == 4 or sp.product.digital) and self.contact.email:
+            # A product that is not delivered on paper (digital or one-shot) is billed to the contact's email
+            if not sp.product.needs_address and self.contact.email:
                 route, address, state, city = 56, self.contact.email, default_state, default_city
             elif sp.address and sp.address.address_1:
                 route, address, state, city = sp.route_id, sp.address.address_1, sp.address.state_name, sp.address.city
