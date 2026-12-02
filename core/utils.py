@@ -513,7 +513,11 @@ def process_products(input_product_dict: dict) -> dict:
         temporary_exclude_list = []
         for input_product in input_products_list:
             if pricerule.wildcard_mode == "pool_or_any":
-                if not input_product.has_implicit_discount:
+                # "Any product" counts the subscription's products for quantity discounts. An "Other" product (a book,
+                # a donation) never counts, checked or not: it is charged apart, with no discounts
+                # (it/utopia-crm-ladiaria#90). The other modes, which count the products in the rule's pool, are
+                # unchanged.
+                if not input_product.has_implicit_discount and input_product.type != Product.ProductTypeChoices.OTHER:
                     if input_product.type in "DP" and input_product.target_product:
                         temporary_exclude_list.append(input_product.target_product)
                     else:
