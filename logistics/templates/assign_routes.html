@@ -1,90 +1,287 @@
 {% extends "adminlte/base.html" %}
 {% load static i18n %}
-
 {% block extra_js %}
-<script type="text/javascript">
-$(function(){
-  $("#product_select").change(function() {
-    var optionValue = $(this).val();
-    var url = window.location.href.split("?")[0];
-    window.location = url + "?product_id=" + optionValue;
-  });
-});
-</script>
-{% endblock %}
+  <script src="{% static 'js/digits_only.js' %}"></script>
+  {{ special_routes_list|json_script:"special-routes" }}
+  {{ issue_notes|json_script:"issue-notes" }}
+  <script type="text/javascript">
+    $(function() {
+      $("#product_select").change(function() {
+        var optionValue = $(this).val();
+        var url = window.location.href.split("?")[0];
+        window.location = url + "?product_id=" + optionValue;
+      });
 
+      // Rows going to a special route need a reason, asked in a modal that is part of the same form: the routes,
+      // the reasons and the issues are saved in one submit, or nothing is saved.
+      var specialRoutes = JSON.parse($("#special-routes").text()).map(Number);
+      var notes = JSON.parse($("#issue-notes").text());
+      var $form = $("#assign-routes-form");
+      var $modal = $("#special-routes-modal");
+      var $list = $("#special-routes-list");
+      var confirmed = false;
+
+      function specialSubscriptions() {
+        var subscriptions = {}, order = [];
+        $form.find("input.route-input").each(function() {
+          var route = Number($(this).val());
+          if (!$(this).val() || specialRoutes.indexOf(route) === -1) {
+            return;
+          }
+          var $row = $(this).closest("tr");
+          var id = String($row.data("subscription-id"));
+          if (!subscriptions[id]) {
+            subscriptions[id] = {contact: $row.data("contact-name"), products: [], routes: []};
+            order.push(id);
+          }
+          subscriptions[id].products.push($row.data("product-name"));
+          if (subscriptions[id].routes.indexOf(route) === -1) {
+            subscriptions[id].routes.push(route);
+          }
+        });
+        return order.map(function(id) {
+          return $.extend({id: id}, subscriptions[id]);
+        });
+      }
+
+      function buildReasons() {
+        // Keep what was already typed, then rebuild: a hidden required field left behind would block the submit
+        $list.find("textarea").each(function() {
+          notes[$(this).data("subscription-id")] = $(this).val();
+        });
+        $list.empty();
+        var subscriptions = specialSubscriptions();
+        $.each(subscriptions, function(i, subscription) {
+          var $item = $($("#special-route-item").html().trim());
+          $item.find(".contact-name").text(subscription.contact);
+          $item.find(".routes").text(subscription.routes.sort(function(a, b) { return a - b; }).join(", "));
+          $item.find(".products").text(subscription.products.join(", "));
+          $item.find("textarea")
+            .attr("name", "issue-notes-" + subscription.id)
+            .attr("id", "issue-notes-" + subscription.id)
+            .data("subscription-id", subscription.id)
+            .val(notes[subscription.id] || "");
+          $item.find("label").attr("for", "issue-notes-" + subscription.id);
+          $list.append($item);
+        });
+        $("#special-routes-count").text(subscriptions.length);
+        return subscriptions.length;
+      }
+
+      $form.on("submit", function(e) {
+        if (confirmed) {
+          return true;
+        }
+        if (buildReasons()) {
+          e.preventDefault();
+          $modal.modal("show");
+        }
+      });
+
+      $("#special-routes-confirm").on("click", function() {
+        if (!$form[0].checkValidity()) {
+          $form[0].reportValidity();
+          return;
+        }
+        confirmed = true;
+        $(this).prop("disabled", true);
+        $form.submit();
+      });
+
+      $("#special-routes-copy-reason").on("click", function() {
+        var reason = $("#special-routes-same-reason").val().trim();
+        if (reason) {
+          $list.find("textarea").filter(function() { return !$(this).val().trim(); }).val(reason);
+        }
+      });
+
+      $modal.on("shown.bs.modal", function() {
+        $list.find("textarea").filter(function() { return !$(this).val(); }).first().trigger("focus");
+      });
+
+      {% if has_errors %}
+        // Nothing was saved: if there are special routes, reopen the reasons with what was typed
+        if (buildReasons()) {
+          $modal.modal("show");
+        }
+      {% endif %}
+    });
+  </script>
+{% endblock %}
 {% block no_heading %}
-<h1>{% trans "Logistics" %} > {% trans "Assign routes" %}</h1>
+  <h1>{% trans "Logistics" %} > {% trans "Assign routes" %}</h1>
 {% endblock %}
-
 {% block title %}
-{% trans "Assign routes" %}
+  {% trans "Assign routes" %}
 {% endblock title %}
-
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <h1 class="card-title">{% trans "Assign route to subscription products" %} {% if product %} - {% trans "Product" %}: {{ product.name }}{% endif %}</h1>
-  </div>
-  <div class="card-body">
-    <div class="card card-outline card-primary">
-      <div class="card-header">
-        <h3 class="card-title">{% trans "Filter by product" %}</h3>
-        <div class="card-tools">
-          <button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-minus"></i>
-          </button>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="form-group">
-          <select id="product_select" class="form-control">
-            <option value="all">{% trans "All" %}</option>
-            {% for p in product_list %}
-            <option value="{{ p.id }}" {% if product.id == p.id %}selected{% endif %}>{{ p.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-      </div>
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title">
+        {% trans "Assign route to subscription products" %}
+        {% if product %}
+          - {% trans "Product" %}: {{ product.name }}
+        {% endif %}
+      </h1>
     </div>
-
-    <form action="" method="post" >
-      {% csrf_token %}
-      <div>
-        <table class="table table-hover table-head-fixed">
-          <thead>
-            <tr>
-              <th>{% trans "Name" %}</th>
-              {% if not product %}<th>{% trans "Product" %}</th>{% endif %}
-              <th>{% trans "Address" %}</th>
-              <th>{% trans "Complement" %}</th>
-              <th>{% trans "City" %}</th>
-              <th>{% trans "Department" %}</th>
-              <th>{% trans "Message" %}</th>
-              <th>{% trans "Instructions" %}</th>
-              <th>{% trans "Route" %}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for sp in subscription_products %}
-            <tr class="{% cycle 'row1' 'row2' %}">
-              <td><a href="{% url 'contact_detail' sp.subscription.contact.id %}">{{ sp.subscription.contact.get_full_name }}</a></td>
-              {% if not product %}<td>{{ sp.product.name }}</td>{% endif %}
-              <td style="max-width:130px">{{ sp.address.address_1|default_if_none:'' }}</td>
-              <td>{{ sp.address.address_2|default_if_none:'' }}</td>
-              <td>{{ sp.address.city }}</td>
-              <td>{{ sp.address.state }}</td>
-              <td><input class="form-control" maxlength="40" type="text" name="message-{{ sp.id }}" value="{{ sp.label_message|default_if_none:'' }}" /></td>
-              <td><input class="form-control" type="text" name="instructions-{{ sp.id }}" value="{{ sp.special_instructions|default_if_none:'' }}" /></td>
-              <td><input type="number" class="form-control" name="sp-{{ sp.id }}" value="{{ sp.route|default_if_none:'' }}" tabindex="{{ forloop.counter }}" style="min-width:65px"/></td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <div class="card-body">
+      <div class="card card-outline card-primary">
+        <div class="card-header">
+          <h3 class="card-title">{% trans "Filter by product" %}</h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <select id="product_select" class="form-control">
+              <option value="all">{% trans "All" %}</option>
+              {% for p in product_list %}
+                <option value="{{ p.id }}" {% if product.id == p.id %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="text-right">
-        <input type="submit" value="{% trans "Send" %}" class="btn btn-gradient btn-primary"/>
-      </div>
-    </form>
+      {% if special_routes_list %}
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          {% trans "Assigning a special route" %} ({{ special_routes_list|join:", " }}) {% trans "creates a “not delivered” issue for the subscription. Before saving, you will be asked for the reason." %}
+        </div>
+      {% endif %}
+      <form action="" method="post" id="assign-routes-form">
+        {% csrf_token %}
+        <div>
+          <table class="table table-hover table-head-fixed">
+            <thead>
+              <tr>
+                <th>{% trans "Name" %}</th>
+                {% if not product %}
+                  <th>{% trans "Product" %}</th>
+                {% endif %}
+                <th>{% trans "Address" %}</th>
+                <th>{% trans "Complement" %}</th>
+                <th>{% trans "City" %}</th>
+                <th>{% trans "Department" %}</th>
+                <th>{% trans "Message" %}</th>
+                <th>{% trans "Instructions" %}</th>
+                <th>{% trans "Route" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sp in subscription_products %}
+                <tr class="{% cycle 'row1' 'row2' %}"
+                    data-subscription-id="{{ sp.subscription_id }}"
+                    data-contact-name="{{ sp.subscription.contact.get_full_name }}"
+                    data-product-name="{{ sp.product.name }}">
+                  <td>
+                    <a href="{% url 'contact_detail' sp.subscription.contact.id %}">{{ sp.subscription.contact.get_full_name }}</a>
+                  </td>
+                  {% if not product %}<td>{{ sp.product.name }}</td>{% endif %}
+                  <td style="max-width:130px">{{ sp.address.address_1|default_if_none:'' }}</td>
+                  <td>{{ sp.address.address_2|default_if_none:'' }}</td>
+                  <td>{{ sp.address.city }}</td>
+                  <td>{{ sp.address.state }}</td>
+                  <td>
+                    <input class="form-control"
+                           maxlength="40"
+                           type="text"
+                           name="message-{{ sp.id }}"
+                           value="{{ sp.form_message }}" />
+                  </td>
+                  <td>
+                    <input class="form-control"
+                           type="text"
+                           name="instructions-{{ sp.id }}"
+                           value="{{ sp.form_instructions }}" />
+                  </td>
+                  <td>
+                    <input type="text"
+                           inputmode="numeric"
+                           pattern="[0-9]*"
+                           title="{% trans 'Only whole numbers, without commas, dots or signs' %}"
+                           autocomplete="off"
+                           class="form-control route-input digits-only"
+                           name="sp-{{ sp.id }}"
+                           value="{{ sp.form_route }}"
+                           tabindex="{{ forloop.counter }}"
+                           style="min-width:65px" />
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-right">
+          <input type="submit"
+                 value="{% trans "Send" %}"
+                 class="btn btn-gradient btn-primary" />
+        </div>
+        <div class="modal fade"
+             id="special-routes-modal"
+             tabindex="-1"
+             role="dialog"
+             aria-labelledby="special-routes-modal-title"
+             aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+              <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="special-routes-modal-title">
+                  <i class="fas fa-exclamation-triangle"></i> {% trans "Subscriptions going to a special route" %} (<span id="special-routes-count"></span>)
+                </h5>
+                <button type="button"
+                        class="close"
+                        data-dismiss="modal"
+                        aria-label="{% trans "Close" %}">
+                  <span aria-hidden="true">&times;</span>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p>
+                  {% trans "A “not delivered” issue will be created for each of these subscriptions. Write the reason: it will be the issue's notes." %}
+                </p>
+                <p class="text-muted">
+                  {% trans "Nothing is saved until you confirm. If you close this window, no route or issue is saved." %}
+                </p>
+                <div class="input-group mb-3">
+                  <input type="text"
+                         class="form-control"
+                         id="special-routes-same-reason"
+                         placeholder="{% trans 'Same reason for all of them' %}" />
+                  <div class="input-group-append">
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="special-routes-copy-reason">
+                      <i class="fas fa-copy"></i> {% trans "Copy to the empty ones" %}
+                    </button>
+                  </div>
+                </div>
+                <div id="special-routes-list"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">{% trans "Back" %}</button>
+                <button type="button" class="btn btn-primary" id="special-routes-confirm">
+                  <i class="fas fa-save"></i> {% trans "Confirm and save" %}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+      <template id="special-route-item">
+        <div class="form-group border-bottom pb-3">
+          <label>
+            <span class="contact-name"></span> — {% trans "route" %} <span class="routes"></span>
+          </label>
+          <p class="text-muted small mb-1 products"></p>
+          <textarea class="form-control"
+                    rows="2"
+                    required
+                    placeholder="{% trans 'Reason for the special route (required)' %}"></textarea>
+        </div>
+      </template>
+    </div>
   </div>
-</div>
 {% endblock %}
