@@ -558,13 +558,6 @@ def process_products(input_product_dict: dict) -> dict:
                         and not pricerule_resulting_product.has_implicit_discount
                     ):
                         non_discount_added += 1
-                elif pricerule.mode == 2:
-                    # This is if we only need to change one product into another. WIP.
-                    output_dict[pricerule.choose_one_product.id] = products_in_list_and_pool[0][1]
-                    # We're only going to replace the chosen product from the mix.
-                    input_products_list = [
-                        product for product in input_products_list if product != pricerule.choose_one_product
-                    ]
                 elif pricerule.mode == 3:
                     # We just add an extra product to the list. We're not going to remove them from input products.
                     # Again we take the copies from the first product on the list. This might be dangerous, and might

@@ -247,8 +247,7 @@ PRODUCT_EDITION_FREQUENCY_ONE_SHOT = 4
 # Price rules: how they work, with diagrams and examples, is in docs/en/price_rules.md (it/utopia-crm-ladiaria#230).
 PRICERULE_MODE_CHOICES = (
     (1, _("Replace them with the resulting product")),
-    # Fails when the rule applies: process_products indexes a Product as if it were a tuple.
-    (2, _("Replace one (does not work)")),
+    # 2 was "Replace one": it never worked and was removed (it/utopia-crm-ladiaria#231). Do not reuse the value.
     (3, _("Add the resulting product")),
 )
 

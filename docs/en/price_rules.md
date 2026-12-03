@@ -45,7 +45,6 @@ flowchart TD
     cmp -- yes --> mode{"'What it does'"}
     mode -- "Replace them" --> replace["Take out every product it looks for,<br/>put the resulting product instead"] --> loop
     mode -- "Add" --> add
-    mode -- "Replace one" --> crash["Error: the price<br/>cannot be calculated"]
 ```
 
 Step by step, for each active rule in ascending `priority` (rules with no priority go last: PostgreSQL sorts `NULL`
@@ -78,8 +77,9 @@ last):
      takes **every** product of `products_pool` out of the remaining products, so later rules do not see them.
    - **3, "Add"**: puts `resulting_product` in the output, with the copies of the first product the subscription
      carries. Nothing is taken out.
-   - **2, "Replace one"**: **broken.** It indexes a `Product` as if it were a tuple (`products_in_list_and_pool[0][1]`)
-     and raises `TypeError` as soon as such a rule matches. Do not use it.
+
+   Mode 2, "Replace one", never worked (it raised `TypeError` as soon as such a rule matched) and was removed in
+   it/utopia-crm-ladiaria#231, with its `choose_one_product` field. Its value is not reused.
 6. After the last rule, every remaining product is appended to the output.
 
 The output is a dict: if two rules make the same resulting product, it is there once.
@@ -101,15 +101,14 @@ its own untargeted percentage discount, that one wins and the quantity discount 
 | `products_pool` | Products it looks for | What is counted when "What it counts" is empty; ignored with `pool_or_any` |
 | `amount_to_pick_condition` | Comparison | `eq` (Exactly) or `gt` (More than) |
 | `amount_to_pick` | How many | The number compared against |
-| `mode` | What it does | 1 Replace them, 3 Add; 2 Replace one is broken |
+| `mode` | What it does | 1 Replace them, 3 Add |
 | `resulting_product` | Resulting product | What the rule makes. Required for modes 1 and 3: without it, `process_products` fails |
 | `products_not_pool` | Products that block it | Step 1 |
 | `ignore_product_bundle` | Bundles that skip it | Step 2 |
-| `choose_one_product` | Product to replace | Only for mode 2, which is broken |
 
 ## Example: a newspaper's rules
 
-The rules la diaria runs (six, all active). Weekday products are `mon` … `fri`; the bundles are `2-days`, `3-days`
+The rules la diaria runs (five active). Weekday products are `mon` … `fri`; the bundles are `2-days`, `3-days`
 and `5-days`; the quantity discounts are `qty-2` (8 %) and `qty-3+` (10 %).
 
 | Order | What it counts | Products it looks for | Condition | What it does | Resulting product |
@@ -117,11 +116,12 @@ and `5-days`; the quantity discounts are `qty-2` (8 %) and `qty-3+` (10 %).
 | 1 | Empty | `mon` … `fri` | Exactly 5 | Replace them | `5-days` |
 | 2 | Empty | `mon` … `fri` | Exactly 3 | Replace them | `3-days` |
 | 3 | Empty | `mon` … `fri` | Exactly 2 | Replace them | `2-days` |
-| 4 | Every product | (none) | More than 3 | Add | `qty-3+` |
-| 5 | Every product | (decorative) | Exactly 2 | Add | `qty-2` |
-| 6 | Every product | (decorative) | More than 2 | Add | `qty-3+` |
+| 5 | Every product | (none) | Exactly 2 | Add | `qty-2` |
+| 6 | Every product | (none) | More than 2 | Add | `qty-3+` |
 
-Rule 4 is redundant: whenever it matches (4 or more), rule 6 (3 or more) matches too and adds the same product.
+A sixth rule, order 4 ("More than 3", `qty-3+`), was deactivated on 2026-12-03: whenever it matched, rule 6 matched
+too and added the same product (it/utopia-crm-ladiaria#231). Rules 5 and 6 had the weekdays in their list, which
+"Every product" ignores; the lists were emptied the same day.
 
 ```mermaid
 flowchart LR
@@ -132,7 +132,7 @@ flowchart LR
     subgraph bundle["Rules 1–3: bundle the weekdays"]
         five["5-days"]
     end
-    subgraph qty["Rules 4–6: count products"]
+    subgraph qty["Rules 5–6: count products"]
         c["5-days + digital<br/>= 2 products"]
     end
     mon & tue & wed & thu & fri --> five
@@ -149,10 +149,10 @@ Worked examples, checked by running `process_products` on these rules:
 | `mon`, `wed`, `fri` | 2 | `3-days` |
 | `mon` … `fri` | 1 | `5-days` |
 | `thu` | none (1 weekday) | `thu` at its own price |
-| `mon` … `thu` | none of 1–3 (4 weekdays); 4 and 6 count 4 products | each weekday at its own price, plus `qty-3+` |
+| `mon` … `thu` | none of 1–3 (4 weekdays); 6 counts 4 products | each weekday at its own price, plus `qty-3+` |
 | `digital` | none | `digital` |
 | `digital`, `weekend` | 5 | both, plus `qty-2` |
-| `mon` … `fri`, `digital`, `slow-journalism` | 1, then 6 (3 products: not more than 3, so 4 does not) | `5-days`, both, plus `qty-3+` |
+| `mon` … `fri`, `digital`, `slow-journalism` | 1, then 6 (3 products) | `5-days`, both, plus `qty-3+` |
 | `digital`, `weekend`, discount targeting `digital` | none: `digital` does not count, 1 product | both, plus the discount |
 | `mon` … `fri`, `digital`, discount targeting `5-days` | 1; `5-days` does not count, 1 product | `5-days`, `digital`, the discount |
 | `digital`, a product excluded from general discounts | none: 1 product | both |
@@ -169,6 +169,5 @@ A single weekday, or four, matches no bundling rule: each weekday is priced on i
 - **Copies.** The resulting product takes the copies of one product (the first counted, or the first carried), not a
   sum.
 - **`resulting_product` is nullable but required in practice** for modes 1 and 3.
-- **Unused in la diaria** (counted in production, 2026-12-03): mode 2, `pool_and_any`, `choose_one_product`,
-  `products_not_pool` and `ignore_product_bundle`. They are documented here as the code behaves, not as recommended
-  options.
+- **Unused in la diaria** (counted in production, 2026-12-03): `pool_and_any`, `products_not_pool` and
+  `ignore_product_bundle`. They are documented here as the code behaves.

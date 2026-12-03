@@ -13478,10 +13478,6 @@ msgid "Replace them with the resulting product"
 msgstr "Los reemplaza por el producto resultante"
 
 #: core/choices.py
-msgid "Replace one (does not work)"
-msgstr "Reemplaza uno (no funciona)"
-
-#: core/choices.py
 msgid "Add the resulting product"
 msgstr "Agrega el producto resultante"
 
@@ -13574,15 +13570,13 @@ msgid ""
 "\"Replace them\": takes every product it looks for out of the subscription "
 "and puts the resulting product in their place, as the five weekdays become "
 "one five-day product. Later rules no longer see them. \"Add\": adds the "
-"resulting product and leaves the rest, as a quantity discount. \"Replace "
-"one\" does not work: the price cannot be calculated when such a rule applies."
+"resulting product and leaves the rest, as a quantity discount."
 msgstr ""
 "«Los reemplaza»: saca de la suscripción todos los productos que busca y pone "
 "el producto resultante en su lugar, como los cinco días de semana pasan a ser"
 " un producto de cinco días. Las reglas siguientes ya no los ven. «Agrega»: "
 "agrega el producto resultante y deja el resto, como un descuento por "
-"cantidad. «Reemplaza uno» no funciona: cuando una regla así se aplica, el "
-"precio no se puede calcular."
+"cantidad."
 
 #: core/models.py
 msgid "What it counts"
@@ -13607,14 +13601,6 @@ msgstr ""
 "uno. «Uno de los que busca, más cualquier otro producto»: agrega el producto "
 "resultante cuando la suscripción tiene más de un producto y al menos uno de "
 "la lista; no mira «Cuántos» ni «Qué hace»."
-
-#: core/models.py
-msgid "Product to replace"
-msgstr "Producto a reemplazar"
-
-#: core/models.py
-msgid "Only for \"Replace one\", which does not work. Leave it empty."
-msgstr "Sólo para «Reemplaza uno», que no funciona. Dejalo vacío."
 
 #: core/models.py
 msgid "Resulting product"
@@ -13689,7 +13675,3 @@ msgstr "Qué busca"
 #: core/admin.py
 msgid "When it is skipped"
 msgstr "Cuándo se saltea"
-
-#: core/admin.py
-msgid "Not in use"
-msgstr "Sin uso"

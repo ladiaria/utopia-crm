@@ -3566,8 +3566,7 @@ class PriceRule(models.Model):
         help_text=_(
             '"Replace them": takes every product it looks for out of the subscription and puts the resulting product '
             "in their place, as the five weekdays become one five-day product. Later rules no longer see them. "
-            '"Add": adds the resulting product and leaves the rest, as a quantity discount. "Replace one" does not '
-            "work: the price cannot be calculated when such a rule applies."
+            '"Add": adds the resulting product and leaves the rest, as a quantity discount.'
         ),
     )
 
@@ -3585,17 +3584,6 @@ class PriceRule(models.Model):
             '"One it looks for, plus any other product": adds the resulting product when the subscription has more '
             'than one product and at least one from the list; it ignores "How many" and "What it does".'
         ),
-    )
-
-    choose_one_product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name="chosen_product",
-        limit_choices_to={"offerable": True, "type": "S"},
-        verbose_name=_("Product to replace"),
-        help_text=_('Only for "Replace one", which does not work. Leave it empty.'),
     )
 
     resulting_product = models.ForeignKey(

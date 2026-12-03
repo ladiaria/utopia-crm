@@ -45,7 +45,6 @@ flowchart TD
     cmp -- sí --> mode{"«Qué hace»"}
     mode -- "Los reemplaza" --> replace["Sacar todos los productos que busca,<br/>poner el producto resultante"] --> loop
     mode -- "Agrega" --> add
-    mode -- "Reemplaza uno" --> crash["Error: el precio<br/>no se puede calcular"]
 ```
 
 Paso a paso, para cada regla activa por `priority` ascendente (las que no tienen van al final: PostgreSQL ordena los
@@ -78,8 +77,9 @@ Paso a paso, para cada regla activa por `priority` ascendente (las que no tienen
      saca **todos** los productos de `products_pool` de los que quedan, así las reglas siguientes no los ven.
    - **3, «Agrega»**: pone `resulting_product` en la salida, con los ejemplares del primer producto que lleva la
      suscripción. No saca nada.
-   - **2, «Reemplaza uno»**: **no funciona.** Indexa un `Product` como si fuera una tupla
-     (`products_in_list_and_pool[0][1]`) y tira `TypeError` apenas una regla así se cumple. No usarlo.
+
+   El modo 2, «Reemplaza uno», nunca funcionó (tiraba `TypeError` apenas una regla así se cumplía) y se sacó en
+   it/utopia-crm-ladiaria#231, junto con su campo `choose_one_product`. Su valor no se reusa.
 6. Después de la última regla, se agregan a la salida todos los productos que quedan.
 
 La salida es un diccionario: si dos reglas arman el mismo producto resultante, aparece una sola vez.
@@ -102,15 +102,14 @@ agregó una regla no se aplica.
 | `products_pool` | Productos que busca | Lo que se cuenta cuando «Qué cuenta» está vacío; no se usa con `pool_or_any` |
 | `amount_to_pick_condition` | Comparación | `eq` (Exactamente) o `gt` (Más de) |
 | `amount_to_pick` | Cuántos | El número contra el que se compara |
-| `mode` | Qué hace | 1 Los reemplaza, 3 Agrega; 2 Reemplaza uno no funciona |
+| `mode` | Qué hace | 1 Los reemplaza, 3 Agrega |
 | `resulting_product` | Producto resultante | Lo que arma la regla. Obligatorio en los modos 1 y 3: sin él, `process_products` falla |
 | `products_not_pool` | Productos que la frenan | Paso 1 |
 | `ignore_product_bundle` | Paquetes que la saltean | Paso 2 |
-| `choose_one_product` | Producto a reemplazar | Sólo para el modo 2, que no funciona |
 
 ## Ejemplo: las reglas de un diario
 
-Las reglas que usa la diaria (seis, todas activas). Los productos de cada día son `lun` … `vie`; los que los juntan,
+Las reglas que usa la diaria (cinco activas). Los productos de cada día son `lun` … `vie`; los que los juntan,
 `2-dias`, `3-dias` y `5-dias`; los descuentos por cantidad, `cant-2` (8 %) y `cant-3+` (10 %).
 
 | Orden | Qué cuenta | Productos que busca | Condición | Qué hace | Producto resultante |
@@ -118,11 +117,12 @@ Las reglas que usa la diaria (seis, todas activas). Los productos de cada día s
 | 1 | Vacío | `lun` … `vie` | Exactamente 5 | Los reemplaza | `5-dias` |
 | 2 | Vacío | `lun` … `vie` | Exactamente 3 | Los reemplaza | `3-dias` |
 | 3 | Vacío | `lun` … `vie` | Exactamente 2 | Los reemplaza | `2-dias` |
-| 4 | Todos los productos | (ninguno) | Más de 3 | Agrega | `cant-3+` |
-| 5 | Todos los productos | (decorativa) | Exactamente 2 | Agrega | `cant-2` |
-| 6 | Todos los productos | (decorativa) | Más de 2 | Agrega | `cant-3+` |
+| 5 | Todos los productos | (ninguno) | Exactamente 2 | Agrega | `cant-2` |
+| 6 | Todos los productos | (ninguno) | Más de 2 | Agrega | `cant-3+` |
 
-La regla 4 sobra: cada vez que se cumple (4 o más), también se cumple la 6 (3 o más), que agrega el mismo producto.
+Una sexta regla, la de orden 4 («Más de 3», `cant-3+`), se desactivó el 2026-12-03: cada vez que se cumplía, también
+se cumplía la 6, que agrega el mismo producto (it/utopia-crm-ladiaria#231). La 5 y la 6 tenían los días en su lista,
+que «Todos los productos» no mira; las listas se vaciaron ese mismo día.
 
 ```mermaid
 flowchart LR
@@ -133,7 +133,7 @@ flowchart LR
     subgraph bundle["Reglas 1–3: juntan los días"]
         five["5-dias"]
     end
-    subgraph qty["Reglas 4–6: cuentan productos"]
+    subgraph qty["Reglas 5–6: cuentan productos"]
         c["5-dias + digital<br/>= 2 productos"]
     end
     lun & mar & mie & jue & vie --> five
@@ -150,10 +150,10 @@ Ejemplos, verificados corriendo `process_products` con estas reglas:
 | `lun`, `mie`, `vie` | 2 | `3-dias` |
 | `lun` … `vie` | 1 | `5-dias` |
 | `jue` | ninguna (1 día) | `jue` a su propio precio |
-| `lun` … `jue` | ninguna de 1–3 (4 días); 4 y 6 cuentan 4 productos | cada día a su propio precio, más `cant-3+` |
+| `lun` … `jue` | ninguna de 1–3 (4 días); la 6 cuenta 4 productos | cada día a su propio precio, más `cant-3+` |
 | `digital` | ninguna | `digital` |
 | `digital`, `fin-de-semana` | 5 | los dos, más `cant-2` |
-| `lun` … `vie`, `digital`, `lento` | 1, después 6 (3 productos: no son más de 3, así que la 4 no) | `5-dias`, los dos, más `cant-3+` |
+| `lun` … `vie`, `digital`, `lento` | 1, después 6 (3 productos) | `5-dias`, los dos, más `cant-3+` |
 | `digital`, `fin-de-semana`, descuento con objetivo `digital` | ninguna: `digital` no cuenta, queda 1 producto | los dos, más el descuento |
 | `lun` … `vie`, `digital`, descuento con objetivo `5-dias` | 1; `5-dias` no cuenta, queda 1 producto | `5-dias`, `digital`, el descuento |
 | `digital`, un producto fuera de los descuentos generales | ninguna: 1 producto | los dos |
@@ -171,6 +171,5 @@ que el precio de cada día importa.
 - **Ejemplares.** El producto resultante lleva los ejemplares de un producto (el primero contado, o el primero que
   lleva la suscripción), no una suma.
 - **`resulting_product` admite vacío, pero en la práctica es obligatorio** en los modos 1 y 3.
-- **Sin uso en la diaria** (contado en producción el 2026-12-03): el modo 2, `pool_and_any`, `choose_one_product`,
-  `products_not_pool` e `ignore_product_bundle`. Están documentados tal como se comporta el código, no como opciones
-  recomendadas.
+- **Sin uso en la diaria** (contado en producción el 2026-12-03): `pool_and_any`, `products_not_pool` e
+  `ignore_product_bundle`. Están documentados tal como se comporta el código.
