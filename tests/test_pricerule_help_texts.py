@@ -48,3 +48,8 @@ class TestPriceRuleHelpTexts(TestCase):
         response = self.client.get(reverse("admin:core_pricerule_add"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="https://example.com/price-rules"')
+
+    def test_replace_one_is_gone(self):
+        # "Replace one" never worked and was removed (it/utopia-crm-ladiaria#231)
+        self.assertNotIn(2, [value for value, _label in PriceRule._meta.get_field("mode").choices])
+        self.assertNotIn("choose_one_product", [field.name for field in PriceRule._meta.get_fields()])

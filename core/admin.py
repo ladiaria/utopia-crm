@@ -701,7 +701,6 @@ class PriceRuleAdmin(SimpleHistoryAdmin):
                 _("When it is skipped"),
                 {"classes": ("collapse",), "fields": ("products_not_pool", "ignore_product_bundle")},
             ),
-            (_("Not in use"), {"classes": ("collapse",), "fields": ("choose_one_product",)}),
         )
 
 

@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-03 — utopia-crm-ladiaria-231-sacar-reemplaza-uno Se saca la opción «Reemplaza uno» de las reglas de precio, que nunca funcionó
+
+- **Las reglas de precio ya no tienen la opción «Reemplaza uno» ni el campo «Producto a reemplazar»** (it/utopia-crm-ladiaria#231). Quedó a medio hacer: si una regla con esa opción se cumplía, el CRM no podía calcular el precio. Ninguna regla la usaba
+- Las reglas que «Los reemplaza» y las que «Agrega» funcionan igual que antes: ningún precio cambia
+- **Nota para actualizar otra instalación:** la migración se frena, sin borrar nada, si encuentra reglas con esa opción o con un producto a reemplazar. Hay que cambiarlas o borrarlas antes de migrar
+- Deployment: se requieren migraciones (borra la columna del producto a reemplazar, vacía en la diaria)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-03 — utopia-crm-ladiaria-230-ayuda-reglas-de-precio La ficha de una regla de precio explica qué hace
 
 - **Cada campo de la ficha de una regla de precio tiene un nombre que dice lo que hace y su texto de ayuda** (it/utopia-crm-ladiaria#230). Por ejemplo, «Qué cuenta», «Productos que busca» y «Qué hace», en vez de los nombres internos. Las opciones también cambian de nombre: «Pool OR cualquiera» pasa a ser «Todos los productos de la suscripción (no mira la lista)»
