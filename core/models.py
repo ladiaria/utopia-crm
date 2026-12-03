@@ -59,8 +59,6 @@ from .choices import (
     SUBSCRIPTION_STATUS_CHOICES,
     SUBSCRIPTION_TYPE_CHOICES,
     VARIABLE_TYPES,
-    DISCOUNT_PRODUCT_MODE_CHOICES,
-    DISCOUNT_VALUE_MODE_CHOICES,
     EMAIL_REPLACEMENT_STATUS_CHOICES,
     EMAIL_BOUNCE_ACTIONLOG_CHOICES,
     EMAIL_BOUNCE_ACTION_MAXREACH,
@@ -205,7 +203,6 @@ class Product(models.Model):
         NEWSLETTER = "N", _("Newsletter")
         DISCOUNT = "D", _("Discount")
         PERCENTAGE_DISCOUNT = "P", _("Percentage discount")
-        ADVANCED_DISCOUNT = "A", _("Advanced discount")
         OTHER = "O", _("Other")
 
     # The types that billing takes the address and route of the invoice from (get_first_product_by_priority)
@@ -273,8 +270,7 @@ class Product(models.Model):
         help_text=_(
             "Subscription: what the contact receives every period. Other: anything else (a book, a donation), "
             "charged per copy with no discounts, and never counted toward discounts for several products. Discount "
-            "and Percentage discount subtract an amount or a percentage. Advanced discounts are not applied by "
-            "billing."
+            "and Percentage discount subtract an amount or a percentage."
         ),
     )
     weekday = models.IntegerField(
@@ -3519,7 +3515,7 @@ class PriceRule(models.Model):
     # that are still being checked for the rule are present, then the current check is discarded.
     products_not_pool = models.ManyToManyField(
         Product,
-        limit_choices_to={"type__in": "DSAP"},
+        limit_choices_to={"type__in": "DSP"},
         related_name="not_pool",
         blank=True,
     )
@@ -3726,26 +3722,6 @@ class ProductBundle(models.Model):
             else:
                 return_str += "{}".format(product.name)
         return return_str
-
-
-class AdvancedDiscount(models.Model):
-    # TODO: analize if "limit choices" should be set in fk and m2m fields
-    discount_product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="discount", null=True)
-    find_products = models.ManyToManyField(Product, related_name="find_products_discount")
-    products_mode = models.PositiveSmallIntegerField(choices=DISCOUNT_PRODUCT_MODE_CHOICES)
-    value_mode = models.PositiveSmallIntegerField(choices=DISCOUNT_VALUE_MODE_CHOICES)
-    value = models.PositiveSmallIntegerField(default=0)
-
-    def __str__(self):
-        if self.value_mode == 2:
-            value = "{}%".format(self.value)
-        else:
-            value = "${}".format(self.value)
-        return "{} ({})".format(self.discount_product.name, value)
-
-    class Meta:
-        verbose_name = _("Advanced Discount")
-        verbose_name_plural = _("Advanced Discounts")
 
 
 class DoNotCallNumber(models.Model):

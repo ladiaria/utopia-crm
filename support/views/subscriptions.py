@@ -1251,12 +1251,12 @@ def add_retention_discount(request, subscription_id):
 
     # Get existing retention discounts to exclude (only show discounts not already applied)
     existing_discount_ids = old_subscription.products.filter(
-        type__in=["D", "P", "A"], discount_category="R"
+        type__in=["D", "P"], discount_category="R"
     ).values_list("id", flat=True)
 
     # Get all available retention products (no target_product filtering)
     retention_products = (
-        Product.objects.filter(type__in=["D", "P", "A"], discount_category="R", active=True)
+        Product.objects.filter(type__in=["D", "P"], discount_category="R", active=True)
         .exclude(id__in=existing_discount_ids)
     )
 

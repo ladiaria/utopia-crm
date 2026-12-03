@@ -163,11 +163,11 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
         if product_id in products
     }
 
-    subscription_product_list, discount_product_list, other_product_list, advanced_discount_list = [], [], [], []
+    subscription_product_list, discount_product_list, other_product_list = [], [], []
 
     # 1. partition the input by discount products / non discount products
     for product, copies in product_data.values():
-        if product.type in ('D', 'P', 'A'):  # Discount, Percentage and Advanced discounts
+        if product.type in ('D', 'P'):  # Discount and Percentage discounts
             discount_product_list.append(product)
         elif product.type == "S":  # Subscription products
             subscription_product_list.append(product)
@@ -178,7 +178,6 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
         print("Discount products:", discount_product_list)
         print("Subscription products:", subscription_product_list)
         print("Other products:", other_product_list)
-        print("Advanced discount products:", advanced_discount_list)
     # 2. obtain 2 total cost amounts: affectable/non-affectable by discounts
     total_affectable, total_non_affectable = 0, 0
     for product in subscription_product_list:
@@ -295,8 +294,6 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
             total_non_affectable -= discount_amount
         elif product.type == 'P':
             percentage_discount = product  # only one percentage discount product (the last one found in the list).
-        elif product.type == 'A':
-            advanced_discount_list.append(product)
 
     if debug:
         print(
