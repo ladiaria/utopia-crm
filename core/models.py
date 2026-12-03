@@ -300,7 +300,7 @@ class Product(models.Model):
         verbose_name=_("Excluded from general discounts"),
         help_text=_(
             "Check it when the price already includes its own discount, and on one-shot subscription products, like a "
-            'course. The product does not count toward quantity discounts (price rules in "Pool OR Any" mode) and '
+            'course. The product does not count toward quantity discounts (price rules that count every product) and '
             "does not receive percentage discounts without a target product. It still receives the discounts that "
             'target it and the discount for billing several months at once. "Other" products behave like this '
             "already, checked or not."
@@ -3499,45 +3499,94 @@ class ContactCampaignStatus(models.Model):
 
 class PriceRule(models.Model):
     """
-    Controls the price rules for bundled products and for different combinations of products, transforming one or more
-    products into another at the moment of billing or defining what are the subscriptions product
+    Turns a subscription's products into what gets priced and invoiced: for instance, the weekday products into one
+    bundled product with its own price, or a quantity discount added to the subscription. core.utils.process_products
+    applies the active rules in order of priority. How it works, with diagrams and examples: docs/en/price_rules.md
+    (it/utopia-crm-ladiaria#230). Every field has a help text: keep them in step with process_products.
     """
 
-    # Controls if the rule is active.
-    active = models.BooleanField(default=False)
-
-    # Used so the function that checks the rules can check if the products exist.
-    products_pool = models.ManyToManyField(
-        Product, limit_choices_to={"offerable": True, "type__in": "DS"}, related_name="pool"
+    active = models.BooleanField(
+        default=False,
+        verbose_name=_("Active"),
+        help_text=_(
+            "Only active rules are applied. Checking or unchecking it changes, from the next invoice, the price of "
+            "every subscription the rule applies to, and the prices shown when selling."
+        ),
     )
 
-    # If any of the resulting products of the previous rules (by priority) or any of the products on the input products
-    # that are still being checked for the rule are present, then the current check is discarded.
+    products_pool = models.ManyToManyField(
+        Product,
+        limit_choices_to={"offerable": True, "type__in": "DS"},
+        related_name="pool",
+        verbose_name=_("Products it looks for"),
+        help_text=_(
+            'The rule counts how many of these products the subscription has. Ignored when "What it counts" is '
+            '"Every product of the subscription": then the list is decorative. Only offerable subscription and '
+            "discount products can be chosen."
+        ),
+    )
+
+    # Checked against the subscription's products and against what earlier rules produced.
     products_not_pool = models.ManyToManyField(
         Product,
         limit_choices_to={"type__in": "DSP"},
         related_name="not_pool",
         blank=True,
+        verbose_name=_("Products that block it"),
+        help_text=_(
+            "If the subscription has any of these products, or an earlier rule already produced one of them, this "
+            "rule is skipped."
+        ),
     )
 
-    # How many of the products of the pool have to be in it for the rule to apply.
-    amount_to_pick = models.PositiveSmallIntegerField(default=0)
+    amount_to_pick = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name=_("How many"),
+        help_text=_(
+            'How many counted products the rule needs, compared as "Comparison" says. Ignored when "What it counts" is '
+            '"One it looks for, plus any other product".'
+        ),
+    )
 
-    # How to compare the amount of products in the pool against amount_to_pick.
     amount_to_pick_condition = models.CharField(
-        max_length=2, choices=PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES, default="eq"
+        max_length=2,
+        choices=PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES,
+        default="eq",
+        verbose_name=_("Comparison"),
+        help_text=_(
+            '"Exactly": the rule applies when it counts exactly "How many". "More than": when it counts more (with 2, '
+            "three or more)."
+        ),
     )
 
-    # 'What' are we going to do in the rule. Right now the choices are replacing all products foo, the pool, replacing
-    # one product from the pool or adding one product to the output.
-    mode = models.PositiveSmallIntegerField(default=1, choices=PRICERULE_MODE_CHOICES)
+    mode = models.PositiveSmallIntegerField(
+        default=1,
+        choices=PRICERULE_MODE_CHOICES,
+        verbose_name=_("What it does"),
+        help_text=_(
+            '"Replace them": takes every product it looks for out of the subscription and puts the resulting product '
+            "in their place, as the five weekdays become one five-day product. Later rules no longer see them. "
+            '"Add": adds the resulting product and leaves the rest, as a quantity discount. "Replace one" does not '
+            "work: the price cannot be calculated when such a rule applies."
+        ),
+    )
 
-    # - Pool AND ANY: The rule will check for the product on the pool plus at least one more of ANY product.
-    # - Pool OR ANY: The rule will check for the product on the pool OR ANY product. (An empty pool can also succed).
-    # If it succeeds, then the rule will be applied.
-    wildcard_mode = models.CharField(max_length=12, choices=PRICERULE_WILDCARD_MODE_CHOICES, blank=True, null=True)
+    wildcard_mode = models.CharField(
+        max_length=12,
+        choices=PRICERULE_WILDCARD_MODE_CHOICES,
+        blank=True,
+        null=True,
+        verbose_name=_("What it counts"),
+        help_text=_(
+            "Empty: only the products it looks for. "
+            '"Every product of the subscription": ignores the list and counts every product, for quantity discounts. '
+            'It does not count products excluded from general discounts, "Other" products, nor a product that has a '
+            "discount targeting it. A product made by an earlier rule, like the five-day product, counts as one. "
+            '"One it looks for, plus any other product": adds the resulting product when the subscription has more '
+            'than one product and at least one from the list; it ignores "How many" and "What it does".'
+        ),
+    )
 
-    # Select one product from the pool that will be replaced. This is only used in the 'replace one' mode.
     choose_one_product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -3545,14 +3594,10 @@ class PriceRule(models.Model):
         blank=True,
         related_name="chosen_product",
         limit_choices_to={"offerable": True, "type": "S"},
+        verbose_name=_("Product to replace"),
+        help_text=_('Only for "Replace one", which does not work. Leave it empty.'),
     )
 
-    # When the rule is applied, instead of modifying prices, it will result into a different product that will be
-    # added to the output. The product can modify one, or even be added. What can be added can be a normal product or
-    # even a discount, depending on what you need.
-    # This is especially used when you have bundled products (packages of many products) that might have a different
-    # price when selected together, or to add a discount instead of changing those products. Combine this with the
-    # not_pool so you make sure you add the specific product you want.
     resulting_product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -3560,19 +3605,45 @@ class PriceRule(models.Model):
         blank=True,
         related_name="resulting_product",
         limit_choices_to={"offerable": False},
+        verbose_name=_("Resulting product"),
+        help_text=_(
+            "What the rule makes, and what gets priced and invoiced: a product with its own price, like the five-day "
+            "product, or a discount, like a quantity discount. It takes the copies of one of the subscription's "
+            "products. Required: without it the price cannot be calculated. Only products that cannot be offered can "
+            "be chosen, since no subscription carries them."
+        ),
     )
 
-    # A field for leaving notes on this rule.
-    notes = models.TextField(blank=True, null=True)
+    notes = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name=_("Notes"),
+        help_text=_("For people: why the rule exists, who asked for it. The CRM does not read them."),
+    )
 
-    # This is the order in which every rule will be checked, from lower to higher. This will probably be renamed to
-    # something like "order" in the future.
-    priority = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Will probably be renamed to "order": it is not a billing priority.
+    priority = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Order"),
+        help_text=_(
+            "Rules are checked from the lowest number to the highest, and each one sees what the earlier ones left. "
+            "The rules that bundle products go first, so a bundle counts as one product for the quantity discounts "
+            "that come after. Empty goes last."
+        ),
+    )
 
-    # TODO: describe this field
-    ignore_product_bundle = models.ManyToManyField("core.ProductBundle", blank=True)
+    ignore_product_bundle = models.ManyToManyField(
+        "core.ProductBundle",
+        blank=True,
+        verbose_name=_("Bundles that skip it"),
+        help_text=_(
+            "If the subscription's products are exactly those of one of these bundles, no more and no fewer, this rule "
+            "is skipped."
+        ),
+    )
 
-    # TODO: describe this field
+    # Every change to a rule, with who made it and when (the History button on the admin form).
     history = HistoricalRecords()
 
     class Meta:

@@ -1641,34 +1641,6 @@ msgstr "Semanal"
 msgid "Others"
 msgstr "Otros"
 
-#: core/choices.py:224
-msgid "Replace all"
-msgstr "Remplazar todos"
-
-#: core/choices.py:225
-msgid "Replace one"
-msgstr "Remplazar uno"
-
-#: core/choices.py:226
-msgid "Add new"
-msgstr "Agregar nuevo"
-
-#: core/choices.py:229
-msgid "Pool AND Any"
-msgstr "Pool AND cualquiera"
-
-#: core/choices.py:229
-msgid "Pool OR Any"
-msgstr "Pool OR cualquiera"
-
-#: core/choices.py:231
-msgid "Equal than"
-msgstr "Igual que"
-
-#: core/choices.py:231
-msgid "Greater than"
-msgstr "Más grande que"
-
 #: core/choices.py:234
 msgid "At least one of the products"
 msgstr "Al menos uno de los productos"
@@ -2301,17 +2273,17 @@ msgstr ""
 msgid ""
 "Check it when the price already includes its own discount, and on one-shot "
 "subscription products, like a course. The product does not count toward "
-"quantity discounts (price rules in \"Pool OR Any\" mode) and does not "
-"receive percentage discounts without a target product. It still receives the"
-" discounts that target it and the discount for billing several months at "
-"once. \"Other\" products behave like this already, checked or not."
+"quantity discounts (price rules that count every product) and does not "
+"receive percentage discounts without a target product. It still receives the "
+"discounts that target it and the discount for billing several months at once."
+" \"Other\" products behave like this already, checked or not."
 msgstr ""
 "Tildalo si el precio ya trae su propio descuento, y en los productos de "
 "suscripción de única vez, como un curso. El producto no cuenta para el "
-"descuento por cantidad (reglas de precio en modo «Pool OR cualquiera») ni "
-"recibe los descuentos porcentuales sin producto objetivo. Sí recibe los "
-"descuentos que lo nombran como objetivo y el de facturar varios meses "
-"juntos. Los productos «Otro» ya funcionan así, tengan o no el tilde."
+"descuento por cantidad (las reglas de precio que cuentan todos los productos)"
+" ni recibe los descuentos porcentuales sin producto objetivo. Sí recibe los "
+"descuentos que lo nombran como objetivo y el de facturar varios meses juntos."
+" Los productos «Otro» ya funcionan así, tengan o no el tilde."
 
 #: core/models.py
 msgid ""
@@ -13500,3 +13472,224 @@ msgid "%(counter)s contact is skipped."
 msgid_plural "%(counter)s contacts are skipped."
 msgstr[0] "Se saltea %(counter)s contacto."
 msgstr[1] "Se saltean %(counter)s contactos."
+
+#: core/choices.py
+msgid "Replace them with the resulting product"
+msgstr "Los reemplaza por el producto resultante"
+
+#: core/choices.py
+msgid "Replace one (does not work)"
+msgstr "Reemplaza uno (no funciona)"
+
+#: core/choices.py
+msgid "Add the resulting product"
+msgstr "Agrega el producto resultante"
+
+#: core/choices.py
+msgid "One it looks for, plus any other product"
+msgstr "Uno de los que busca, más cualquier otro producto"
+
+#: core/choices.py
+msgid "Every product of the subscription (ignores the list)"
+msgstr "Todos los productos de la suscripción (no mira la lista)"
+
+#: core/choices.py
+msgid "Exactly"
+msgstr "Exactamente"
+
+#: core/choices.py
+msgid "More than"
+msgstr "Más de"
+
+#: core/models.py
+msgid ""
+"Only active rules are applied. Checking or unchecking it changes, from the "
+"next invoice, the price of every subscription the rule applies to, and the "
+"prices shown when selling."
+msgstr ""
+"Sólo se aplican las reglas activas. Tildarla o destildarla cambia, desde la "
+"próxima factura, el precio de todas las suscripciones a las que se aplica la "
+"regla, y los precios que se muestran al vender."
+
+#: core/models.py
+msgid "Products it looks for"
+msgstr "Productos que busca"
+
+#: core/models.py
+msgid ""
+"The rule counts how many of these products the subscription has. Ignored when"
+" \"What it counts\" is \"Every product of the subscription\": then the list "
+"is decorative. Only offerable subscription and discount products can be "
+"chosen."
+msgstr ""
+"La regla cuenta cuántos de estos productos tiene la suscripción. No se usa "
+"cuando «Qué cuenta» es «Todos los productos de la suscripción»: ahí la lista "
+"es decorativa. Sólo se pueden elegir productos de suscripción y descuentos "
+"que se pueden ofrecer."
+
+#: core/models.py
+msgid "Products that block it"
+msgstr "Productos que la frenan"
+
+#: core/models.py
+msgid ""
+"If the subscription has any of these products, or an earlier rule already "
+"produced one of them, this rule is skipped."
+msgstr ""
+"Si la suscripción tiene alguno de estos productos, o una regla anterior ya "
+"armó uno de ellos, esta regla se saltea."
+
+#: core/models.py
+msgid "How many"
+msgstr "Cuántos"
+
+#: core/models.py
+msgid ""
+"How many counted products the rule needs, compared as \"Comparison\" says. "
+"Ignored when \"What it counts\" is \"One it looks for, plus any other "
+"product\"."
+msgstr ""
+"Cuántos productos contados necesita la regla, comparados como dice "
+"«Comparación». No se usa cuando «Qué cuenta» es «Uno de los que busca, más "
+"cualquier otro producto»."
+
+#: core/models.py
+msgid "Comparison"
+msgstr "Comparación"
+
+#: core/models.py
+msgid ""
+"\"Exactly\": the rule applies when it counts exactly \"How many\". \"More "
+"than\": when it counts more (with 2, three or more)."
+msgstr ""
+"«Exactamente»: la regla se aplica cuando cuenta exactamente «Cuántos». «Más "
+"de»: cuando cuenta más (con 2, tres o más)."
+
+#: core/models.py
+msgid "What it does"
+msgstr "Qué hace"
+
+#: core/models.py
+msgid ""
+"\"Replace them\": takes every product it looks for out of the subscription "
+"and puts the resulting product in their place, as the five weekdays become "
+"one five-day product. Later rules no longer see them. \"Add\": adds the "
+"resulting product and leaves the rest, as a quantity discount. \"Replace "
+"one\" does not work: the price cannot be calculated when such a rule applies."
+msgstr ""
+"«Los reemplaza»: saca de la suscripción todos los productos que busca y pone "
+"el producto resultante en su lugar, como los cinco días de semana pasan a ser"
+" un producto de cinco días. Las reglas siguientes ya no los ven. «Agrega»: "
+"agrega el producto resultante y deja el resto, como un descuento por "
+"cantidad. «Reemplaza uno» no funciona: cuando una regla así se aplica, el "
+"precio no se puede calcular."
+
+#: core/models.py
+msgid "What it counts"
+msgstr "Qué cuenta"
+
+#: core/models.py
+msgid ""
+"Empty: only the products it looks for. \"Every product of the subscription\":"
+" ignores the list and counts every product, for quantity discounts. It does "
+"not count products excluded from general discounts, \"Other\" products, nor a"
+" product that has a discount targeting it. A product made by an earlier rule,"
+" like the five-day product, counts as one. \"One it looks for, plus any other"
+" product\": adds the resulting product when the subscription has more than "
+"one product and at least one from the list; it ignores \"How many\" and "
+"\"What it does\"."
+msgstr ""
+"Vacío: sólo los productos que busca. «Todos los productos de la suscripción»:"
+" no mira la lista y cuenta todos los productos, para los descuentos por "
+"cantidad. No cuenta los productos fuera de los descuentos generales, los "
+"productos «Otro» ni un producto que tiene un descuento que lo nombra. Un "
+"producto armado por una regla anterior, como el de cinco días, cuenta como "
+"uno. «Uno de los que busca, más cualquier otro producto»: agrega el producto "
+"resultante cuando la suscripción tiene más de un producto y al menos uno de "
+"la lista; no mira «Cuántos» ni «Qué hace»."
+
+#: core/models.py
+msgid "Product to replace"
+msgstr "Producto a reemplazar"
+
+#: core/models.py
+msgid "Only for \"Replace one\", which does not work. Leave it empty."
+msgstr "Sólo para «Reemplaza uno», que no funciona. Dejalo vacío."
+
+#: core/models.py
+msgid "Resulting product"
+msgstr "Producto resultante"
+
+#: core/models.py
+msgid ""
+"What the rule makes, and what gets priced and invoiced: a product with its "
+"own price, like the five-day product, or a discount, like a quantity "
+"discount. It takes the copies of one of the subscription's products. "
+"Required: without it the price cannot be calculated. Only products that "
+"cannot be offered can be chosen, since no subscription carries them."
+msgstr ""
+"Lo que arma la regla, y lo que se cobra y se factura: un producto con su "
+"propio precio, como el de cinco días, o un descuento, como el descuento por "
+"cantidad. Lleva los ejemplares de uno de los productos de la suscripción. Es "
+"obligatorio: sin él, el precio no se puede calcular. Sólo se pueden elegir "
+"productos que no se pueden ofrecer, porque ninguna suscripción los lleva."
+
+#: core/models.py
+msgid ""
+"For people: why the rule exists, who asked for it. The CRM does not read "
+"them."
+msgstr ""
+"Para las personas: por qué existe la regla, quién la pidió. El CRM no las "
+"lee."
+
+#: core/models.py
+msgid ""
+"Rules are checked from the lowest number to the highest, and each one sees "
+"what the earlier ones left. The rules that bundle products go first, so a "
+"bundle counts as one product for the quantity discounts that come after. "
+"Empty goes last."
+msgstr ""
+"Las reglas se revisan del número más bajo al más alto, y cada una ve lo que "
+"dejaron las anteriores. Las reglas que juntan productos van primero, para que"
+" el paquete cuente como un solo producto en los descuentos por cantidad que "
+"vienen después. Vacío va al final."
+
+#: core/models.py
+msgid "Bundles that skip it"
+msgstr "Paquetes que la saltean"
+
+#: core/models.py
+msgid ""
+"If the subscription's products are exactly those of one of these bundles, no "
+"more and no fewer, this rule is skipped."
+msgstr ""
+"Si los productos de la suscripción son exactamente los de uno de estos "
+"paquetes, ni más ni menos, esta regla se saltea."
+
+#: core/admin.py
+msgid ""
+"Price rules turn a subscription's products into what gets priced and "
+"invoiced. They are checked in order, and each one sees what the earlier ones "
+"left. A change applies from the next invoice of every subscription the rule "
+"applies to."
+msgstr ""
+"Las reglas de precio convierten los productos de una suscripción en lo que se"
+" cobra y se factura. Se revisan en orden, y cada una ve lo que dejaron las "
+"anteriores. Un cambio vale desde la próxima factura de todas las "
+"suscripciones a las que se aplica la regla."
+
+#: core/admin.py
+msgid "How price rules work, with examples"
+msgstr "Cómo funcionan las reglas de precio, con ejemplos"
+
+#: core/admin.py
+msgid "What it looks for"
+msgstr "Qué busca"
+
+#: core/admin.py
+msgid "When it is skipped"
+msgstr "Cuándo se saltea"
+
+#: core/admin.py
+msgid "Not in use"
+msgstr "Sin uso"

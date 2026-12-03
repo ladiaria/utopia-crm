@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-03 — utopia-crm-ladiaria-230-ayuda-reglas-de-precio La ficha de una regla de precio explica qué hace
+
+- **Cada campo de la ficha de una regla de precio tiene un nombre que dice lo que hace y su texto de ayuda** (it/utopia-crm-ladiaria#230). Por ejemplo, «Qué cuenta», «Productos que busca» y «Qué hace», en vez de los nombres internos. Las opciones también cambian de nombre: «Pool OR cualquiera» pasa a ser «Todos los productos de la suscripción (no mira la lista)»
+- **La ficha está en secciones** (qué busca, qué hace, cuándo se saltea) y arriba explica en dos líneas qué es una regla de precio, con un enlace a cómo funcionan, con diagramas y ejemplos. Cada instalación puede apuntar ese enlace a su propio manual
+- La opción «Reemplaza uno» dice que no funciona: una regla con esa opción, si se cumple, impide calcular el precio
+- Las reglas funcionan igual que antes: ningún precio cambia
+- Deployment: se requieren migraciones (sólo los textos, sin cambiar las tablas) y compilar las traducciones. Opcional: el setting del enlace a la ayuda
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-03 — utopia-crm-ladiaria-229-sacar-descuentos-avanzados Se sacan los «Descuentos avanzados», que nunca funcionaron
 
 - **El tipo de producto «Descuento avanzado» y la pantalla «Descuentos avanzados» del admin dejan de existir** (it/utopia-crm-ladiaria#229). Quedaron a medio hacer en 2022: la facturación nunca los aplicó, así que un producto de ese tipo no descontaba nada

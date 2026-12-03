@@ -8,6 +8,7 @@ from django.conf import settings
 from django.db.models.deletion import Collector
 from django.http import HttpResponseRedirect
 from django.contrib.admin import SimpleListFilter
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.contrib import admin
 from django.contrib.messages import constants as messages
@@ -665,9 +666,43 @@ class ContactCampaignStatusAdmin(admin.ModelAdmin):
 
 @admin.register(PriceRule)
 class PriceRuleAdmin(SimpleHistoryAdmin):
-    list_display = ("id", "active", "priority", "amount_to_pick", "mode", "resulting_product")
+    list_display = (
+        "id",
+        "active",
+        "priority",
+        "wildcard_mode",
+        "amount_to_pick_condition",
+        "amount_to_pick",
+        "mode",
+        "resulting_product",
+    )
     list_editable = ("active", "priority")
     ordering = ("priority",)
+
+    def get_fieldsets(self, request, obj=None):
+        description = format_html(
+            "{} <a href=\"{}\" target=\"_blank\" rel=\"noopener\">{}</a>",
+            _(
+                "Price rules turn a subscription's products into what gets priced and invoiced. They are checked in "
+                "order, and each one sees what the earlier ones left. A change applies from the next invoice of every "
+                "subscription the rule applies to."
+            ),
+            settings.PRICE_RULES_HELP_URL,
+            _("How price rules work, with examples"),
+        )
+        return (
+            (None, {"description": description, "fields": ("active", "priority", "notes")}),
+            (
+                _("What it looks for"),
+                {"fields": ("wildcard_mode", "products_pool", "amount_to_pick_condition", "amount_to_pick")},
+            ),
+            (_("What it does"), {"fields": ("mode", "resulting_product")}),
+            (
+                _("When it is skipped"),
+                {"classes": ("collapse",), "fields": ("products_not_pool", "ignore_product_bundle")},
+            ),
+            (_("Not in use"), {"classes": ("collapse",), "fields": ("choose_one_product",)}),
+        )
 
 
 @admin.register(EmailReplacement)
