@@ -13738,3 +13738,13 @@ msgstr "Mismo motivo para todas"
 #: logistics/templates/assign_routes.html
 msgid "Copy to the empty ones"
 msgstr "Copiar en las vacías"
+
+#: logistics/views.py
+#, python-brace-format
+msgid "Contact {} - Product {}: '{}' is not valid, use only whole numbers"
+msgstr "Contacto {} - Producto {}: «{}» no es válido, usá sólo números enteros"
+
+#: logistics/templates/assign_routes.html logistics/templates/change_route.html
+#: logistics/templates/order_route.html
+msgid "Only whole numbers, without commas, dots or signs"
+msgstr "Sólo números enteros, sin comas, puntos ni signos"

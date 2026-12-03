@@ -1,6 +1,7 @@
 {% extends "adminlte/base.html" %}
 {% load static i18n %}
 {% block extra_js %}
+  <script src="{% static 'js/digits_only.js' %}"></script>
   {{ special_routes_list|json_script:"special-routes" }}
   {{ issue_notes|json_script:"issue-notes" }}
   <script type="text/javascript">
@@ -197,8 +198,12 @@
                            value="{{ sp.form_instructions }}" />
                   </td>
                   <td>
-                    <input type="number"
-                           class="form-control route-input"
+                    <input type="text"
+                           inputmode="numeric"
+                           pattern="[0-9]*"
+                           title="{% trans 'Only whole numbers, without commas, dots or signs' %}"
+                           autocomplete="off"
+                           class="form-control route-input digits-only"
                            name="sp-{{ sp.id }}"
                            value="{{ sp.form_route }}"
                            tabindex="{{ forloop.counter }}"

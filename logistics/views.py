@@ -36,6 +36,13 @@ from .filters import OrderRouteFilter, AddressGeorefFilter
 from .utils import create_issue_for_special_route
 
 
+def _not_a_whole_number(sp, value):
+    """The error for a route or order typed with something that is not a digit (a comma, a dot, a minus sign)."""
+    return _("Contact {} - Product {}: '{}' is not valid, use only whole numbers").format(
+        sp.subscription.contact.get_full_name(), sp.product.name, value
+    )
+
+
 class _SpecialRouteIssueNotCreated(Exception):
     """create_issue_for_special_route returned no issue (its subcategory or status is missing)."""
 
@@ -65,7 +72,10 @@ def _save_assigned_routes(request):
         sp = sps.get(sp_id)
         if sp is None:
             continue
-        route = routes.get(int(value)) if value.isdigit() else None
+        if not value.isdigit():
+            errors.append(_not_a_whole_number(sp, value))
+            continue
+        route = routes.get(int(value))
         if route is None:
             errors.append(
                 _("Contact {} - Product {}: Route {} does not exist").format(
@@ -264,6 +274,9 @@ def order_route(request, route_id=1):
                 sp_id = name.replace("sp-order-", "")
                 # Next we get the SubscriptionProject object from the DB
                 sp = SubscriptionProduct.objects.get(pk=sp_id)
+                if not value.isdigit():
+                    messages.error(request, _not_a_whole_number(sp, value))
+                    continue
                 # Finally we set the value of whatever route we set, and then save the sp
                 if sp.order != int(value):
                     sp.order = int(value)
@@ -371,6 +384,11 @@ def change_route(request, route_id=1):
     if request.POST:
         issues_created = []
         for name, value in list(request.POST.items()):
+            if name.startswith("sp-") and value and not value.isdigit():
+                sp = SubscriptionProduct.objects.filter(pk=name.replace("sp-", "")).first()
+                if sp:
+                    messages.error(request, _not_a_whole_number(sp, value))
+                continue
             if name.startswith("sp-") and value and int(value) != route_object.number:
                 try:
                     # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
@@ -1905,6 +1923,9 @@ def change_subscription_routes(request, subscription_id):
                     # Get the subscription product ID
                     sp_id = name.replace("sp-", "")
                     sp = SubscriptionProduct.objects.get(pk=sp_id)
+                    if not value.isdigit():
+                        messages.error(request, _not_a_whole_number(sp, value))
+                        continue
 
                     # Get the new route
                     new_route = Route.objects.get(number=int(value))
