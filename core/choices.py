@@ -270,16 +270,6 @@ DEBTOR_CONCACTS_CHOICES = (
     (2, _("Only debtors")),
 )
 
-DISCOUNT_VALUE_MODE_CHOICES = (
-    (1, _("Integer")),
-    (2, _("Percentage")),
-)
-
-DISCOUNT_PRODUCT_MODE_CHOICES = (
-    (1, _("Find at least one product")),
-    (2, _("Find all products")),
-)
-
 EMAIL_REPLACEMENT_STATUS_CHOICES = (
     ("suggested", _("Suggested")),
     ("requested", _("Requested")),

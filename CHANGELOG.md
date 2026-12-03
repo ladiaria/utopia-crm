@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-03 — utopia-crm-ladiaria-229-sacar-descuentos-avanzados Se sacan los «Descuentos avanzados», que nunca funcionaron
+
+- **El tipo de producto «Descuento avanzado» y la pantalla «Descuentos avanzados» del admin dejan de existir** (it/utopia-crm-ladiaria#229). Quedaron a medio hacer en 2022: la facturación nunca los aplicó, así que un producto de ese tipo no descontaba nada
+- **Los descuentos por porcentaje se ven con el ícono de descuento** en la ficha del contacto y en las pantallas del registro de ventas. Hasta ahora aparecían como «Producto en papel»
+- **Nota para actualizar otra instalación:** la migración se frena, sin borrar nada, si encuentra productos de tipo «Descuento avanzado» o filas de descuentos avanzados. Hay que cambiarles el tipo a esos productos y borrar esas filas antes de migrar
+- Deployment: se requieren migraciones (borra las dos tablas de los descuentos avanzados, vacías) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-02 — utopia-crm-ladiaria-90-otro-no-cuenta-por-cantidad Los productos «Otro» nunca cuentan para el descuento por cantidad
 
 - **Un producto «Otro» (un libro, una colaboración) ya no cuenta para el descuento por cantidad, tenga o no tildado «Fuera de los descuentos generales»** (it/utopia-crm-ladiaria#90). Antes, uno agregado sin el tilde hacía que una suscripción de un solo producto contara como de dos, y le daba el descuento. Dependía de que quien cargaba el producto se acordara del tilde

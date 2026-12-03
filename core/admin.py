@@ -37,7 +37,6 @@ from .models import (
     SubscriptionNewsletter,
     DynamicContactFilter,
     ProductBundle,
-    AdvancedDiscount,
     DoNotCallNumber,
     EmailReplacement,
     EmailBounceActionLog,
@@ -759,7 +758,6 @@ class ActivityResponseAdmin(admin.ModelAdmin):
 
 admin.site.register(DynamicContactFilter)
 admin.site.register(ProductBundle)
-admin.site.register(AdvancedDiscount)
 admin.site.register(DoNotCallNumber)
 admin.site.register(MailtrainList)
 admin.site.register(IdDocumentType)
