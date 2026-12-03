@@ -9,6 +9,7 @@ from django.shortcuts import render, reverse, get_object_or_404
 from django.http import HttpResponseRedirect, HttpResponse, HttpResponseNotFound
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
+from django.db import transaction
 from django.db.models import Sum, Exists, OuterRef
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, permission_required
@@ -35,55 +36,141 @@ from .filters import OrderRouteFilter, AddressGeorefFilter
 from .utils import create_issue_for_special_route
 
 
-@login_required
-def assign_routes(request):
-    """
-    Assigns routes to contacts that have no route. The assignation is per SubscriptionProduct.
-    """
-    product_list = Product.objects.filter(type="S", offerable=True)
-    product_id, product = "all", None
-    if request.POST:
-        for name, value in list(request.POST.items()):
-            if name.startswith("sp") and value:
-                try:
-                    # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
-                    sp_id = name.replace("sp-", "")
-                    # Next we get the SubscriptionProject object from the DB
-                    sp = SubscriptionProduct.objects.get(pk=sp_id)
-                    # Finally we set the value of whatever route we set, and then save the sp
-                    route = Route.objects.get(number=int(value))
-                    sp.route = route
-                    sp.order = None
-                    sp.special_instructions = request.POST.get("instructions-{}".format(sp_id), None)
-                    sp.label_message = request.POST.get("message-{}".format(sp_id), None)
-                    sp.save()
-                except Route.DoesNotExist:
-                    messages.error(
-                        request,
-                        _(
-                            "Contact {} - Product {}: Route {} does not exist".format(
-                                sp.subscription.contact.get_full_name(), sp.product.name, value
-                            )
-                        ),
-                    )
-        return HttpResponseRedirect(reverse("assign_routes"))
+class _SpecialRouteIssueNotCreated(Exception):
+    """create_issue_for_special_route returned no issue (its subcategory or status is missing)."""
 
-    subscription_products = (
-        SubscriptionProduct.objects.filter(
-            subscription__active=True, route__isnull=True, product__type="S", product__offerable=True
-        )
-        .exclude(product__digital=True)
-        .select_related("subscription__contact", "address")
-        .order_by("subscription__contact")
-    )
-    if request.GET:
-        product_id = request.GET.get("product_id", "all")
-        if product_id != "all":
-            product = Product.objects.get(pk=product_id)
-            subscription_products = subscription_products.filter(product=product)
-        exclude = request.GET.get("exclude", None)
-        if exclude:
-            subscription_products = subscription_products.exclude(product_id=exclude)
+
+def _save_assigned_routes(request):
+    """
+    Saves the routes typed in assign_routes / assign_routes_future, all or nothing.
+
+    Each row is a SubscriptionProduct (`sp-<id>` holds the route number). A subscription with rows going to a special
+    route (SPECIAL_ROUTES_FOR_SELLERS_LIST) gets a single "not delivered" issue, like when rerouting, with the reason
+    typed in the confirmation modal (`issue-notes-<subscription id>`), which is required. If any row fails (a route
+    that does not exist, a special route without a reason, an issue that can't be created), nothing is saved.
+
+    Returns the list of errors (empty when it saved) and the special route numbers that got an issue.
+    """
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    typed_routes = {}
+    for name, value in request.POST.items():
+        if name.startswith("sp-") and value.strip():
+            typed_routes[name.replace("sp-", "")] = value.strip()
+    sps = SubscriptionProduct.objects.filter(pk__in=[sp_id for sp_id in typed_routes if sp_id.isdigit()])
+    sps = {str(sp.pk): sp for sp in sps.select_related("subscription__contact", "product")}
+    routes = {route.number: route for route in Route.objects.all()}
+
+    errors, assignments, special_by_subscription = [], [], defaultdict(list)
+    for sp_id, value in typed_routes.items():
+        sp = sps.get(sp_id)
+        if sp is None:
+            continue
+        route = routes.get(int(value)) if value.isdigit() else None
+        if route is None:
+            errors.append(
+                _("Contact {} - Product {}: Route {} does not exist").format(
+                    sp.subscription.contact.get_full_name(), sp.product.name, value
+                )
+            )
+            continue
+        assignments.append((sp, route))
+        if route.number in special_routes_list:
+            special_by_subscription[sp.subscription].append(route.number)
+
+    notes_by_subscription = {}
+    for subscription, route_numbers in special_by_subscription.items():
+        notes = request.POST.get(f"issue-notes-{subscription.pk}", "").strip()
+        if not notes:
+            errors.append(
+                _("Contact {}: write the reason for the special route {}").format(
+                    subscription.contact.get_full_name(), ", ".join(map(str, sorted(set(route_numbers))))
+                )
+            )
+        notes_by_subscription[subscription] = notes
+    if errors:
+        return errors, []
+
+    special_routes_done = set()
+    try:
+        with transaction.atomic():
+            for sp, route in assignments:
+                sp.route = route
+                sp.order = None
+                sp.special_instructions = request.POST.get(f"instructions-{sp.pk}", None)
+                sp.label_message = request.POST.get(f"message-{sp.pk}", None)
+                sp.save()
+            for subscription, route_numbers in special_by_subscription.items():
+                issue = create_issue_for_special_route(
+                    subscription,
+                    user=request.user,
+                    custom_notes=notes_by_subscription[subscription],
+                    route_numbers=route_numbers,
+                )
+                if issue is None:
+                    # Missing issue subcategory or status: assigning the route without its issue is what this
+                    # screen must not do, so undo everything
+                    raise _SpecialRouteIssueNotCreated(subscription.contact.get_full_name())
+                special_routes_done.update(route_numbers)
+    except _SpecialRouteIssueNotCreated as e:
+        return [
+            _(
+                "Contact {}: the 'not delivered' issue could not be created, check the issue status and subcategory "
+                "settings. No route was saved."
+            ).format(e)
+        ], []
+    return [], sorted(special_routes_done)
+
+
+def _assign_routes_page(request, subscription_products):
+    """
+    The page shared by assign_routes and assign_routes_future: the form, its POST and the product filter.
+    """
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    errors = []
+    if request.method == "POST":
+        errors, special_routes_done = _save_assigned_routes(request)
+        if not errors:
+            if special_routes_done:
+                messages.warning(
+                    request,
+                    _("Routes updated. Issues created for special routes: {}").format(
+                        ", ".join(map(str, special_routes_done))
+                    ),
+                )
+            else:
+                messages.success(request, _("Routes updated successfully"))
+            return HttpResponseRedirect(request.get_full_path())
+        for error in errors:
+            messages.error(request, error)
+
+    product_list = Product.objects.filter(type="S", offerable=True)
+    product = None
+    product_id = request.GET.get("product_id", "all")
+    if product_id != "all":
+        product = get_object_or_404(Product, pk=product_id)
+        subscription_products = subscription_products.filter(product=product)
+    exclude = request.GET.get("exclude", None)
+    if exclude:
+        subscription_products = subscription_products.exclude(product_id=exclude)
+
+    subscription_products = list(subscription_products)
+    issue_notes = {}
+    if errors:
+        # Nothing was saved: show what was typed, so it is not lost, and reopen the reasons modal
+        for sp in subscription_products:
+            sp.form_route = request.POST.get(f"sp-{sp.pk}", "")
+            sp.form_message = request.POST.get(f"message-{sp.pk}", "")
+            sp.form_instructions = request.POST.get(f"instructions-{sp.pk}", "")
+        issue_notes = {
+            name.replace("issue-notes-", ""): value
+            for name, value in request.POST.items()
+            if name.startswith("issue-notes-")
+        }
+    else:
+        for sp in subscription_products:
+            sp.form_route = sp.route.number if sp.route else ""
+            sp.form_message = sp.label_message or ""
+            sp.form_instructions = sp.special_instructions or ""
     return render(
         request,
         "assign_routes.html",
@@ -91,43 +178,35 @@ def assign_routes(request):
             "subscription_products": subscription_products,
             "product_list": product_list,
             "product": product,
+            "special_routes_list": special_routes_list,
+            "issue_notes": issue_notes,
+            "has_errors": bool(errors),
         },
     )
 
 
 @login_required
+def assign_routes(request):
+    """
+    Assigns routes to the active subscriptions' products that have none. The assignation is per SubscriptionProduct.
+    """
+    subscription_products = (
+        SubscriptionProduct.objects.filter(
+            subscription__active=True, route__isnull=True, product__type="S", product__offerable=True
+        )
+        .exclude(product__digital=True)
+        .select_related("subscription__contact", "address", "product")
+        .order_by("subscription__contact")
+    )
+    return _assign_routes_page(request, subscription_products)
+
+
+@login_required
 def assign_routes_future(request):
     """
-    Assigns routes to contacts that have no route. The assignation is per SubscriptionProduct.
+    Assigns routes to the products of the subscriptions that start in the future and have none. The assignation is per
+    SubscriptionProduct.
     """
-    product_list = Product.objects.filter(type="S", offerable=True)
-    product_id, product = "all", None
-    if request.POST:
-        for name, value in list(request.POST.items()):
-            if name.startswith("sp") and value:
-                try:
-                    # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
-                    sp_id = name.replace("sp-", "")
-                    # Next we get the SubscriptionProject object from the DB
-                    sp = SubscriptionProduct.objects.get(pk=sp_id)
-                    # Finally we set the value of whatever route we set, and then save the sp
-                    route = Route.objects.get(number=int(value))
-                    sp.route = route
-                    sp.order = None
-                    sp.special_instructions = request.POST.get("instructions-{}".format(sp_id), None)
-                    sp.label_message = request.POST.get("message-{}".format(sp_id), None)
-                    sp.save()
-                except Route.DoesNotExist:
-                    messages.error(
-                        request,
-                        _(
-                            "Contact {} - Product {}: Route {} does not exist".format(
-                                sp.subscription.contact.get_full_name(), sp.product.name, value
-                            )
-                        ),
-                    )
-        return HttpResponseRedirect(reverse("assign_routes"))
-
     subscription_products = (
         SubscriptionProduct.objects.filter(
             subscription__active=False,
@@ -137,26 +216,10 @@ def assign_routes_future(request):
             subscription__start_date__gte=date.today(),
         )
         .exclude(product__digital=True)
-        .select_related("subscription__contact", "address")
+        .select_related("subscription__contact", "address", "product")
         .order_by("subscription__contact")
     )
-    if request.GET:
-        product_id = request.GET.get("product_id", "all")
-        if product_id != "all":
-            product = Product.objects.get(pk=product_id)
-            subscription_products = subscription_products.filter(product=product)
-        exclude = request.GET.get("exclude", None)
-        if exclude:
-            subscription_products = subscription_products.exclude(product_id=exclude)
-    return render(
-        request,
-        "assign_routes.html",
-        {
-            "subscription_products": subscription_products,
-            "product_list": product_list,
-            "product": product,
-        },
-    )
+    return _assign_routes_page(request, subscription_products)
 
 
 @login_required
