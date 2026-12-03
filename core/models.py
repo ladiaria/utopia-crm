@@ -52,14 +52,13 @@ from .choices import (
     PRIORITY_CHOICES,
     PRODUCT_BILLING_FREQUENCY_CHOICES,
     PRODUCT_EDITION_FREQUENCY,
+    PRODUCT_EDITION_FREQUENCY_ONE_SHOT,
     PRODUCT_WEEKDAYS,
     PRODUCTHISTORY_CHOICES,
     SALE_RESOLUTIONS,
     SUBSCRIPTION_STATUS_CHOICES,
     SUBSCRIPTION_TYPE_CHOICES,
     VARIABLE_TYPES,
-    DISCOUNT_PRODUCT_MODE_CHOICES,
-    DISCOUNT_VALUE_MODE_CHOICES,
     EMAIL_REPLACEMENT_STATUS_CHOICES,
     EMAIL_BOUNCE_ACTIONLOG_CHOICES,
     EMAIL_BOUNCE_ACTION_MAXREACH,
@@ -204,7 +203,6 @@ class Product(models.Model):
         NEWSLETTER = "N", _("Newsletter")
         DISCOUNT = "D", _("Discount")
         PERCENTAGE_DISCOUNT = "P", _("Percentage discount")
-        ADVANCED_DISCOUNT = "A", _("Advanced discount")
         OTHER = "O", _("Other")
 
     # The types that billing takes the address and route of the invoice from (get_first_product_by_priority)
@@ -223,33 +221,128 @@ class Product(models.Model):
         STAFF = "S", _("Staff")
         OTHER = "O", _("Other")
 
-    name = models.CharField(max_length=100, verbose_name=_("Name"), unique=True, db_index=True)
-    slug = AutoSlugField(populate_from="name", max_length=100, unique=True, editable=True)
-    active = models.BooleanField(
-        default=getattr(settings, "CORE_PRODUCT_ACTIVE_DEFAULT", False), verbose_name=_("Active")
+    name = models.CharField(
+        max_length=100,
+        verbose_name=_("Name"),
+        unique=True,
+        db_index=True,
+        help_text=_(
+            "Shown on invoices and in the CRM lists. Changing it does not change the invoices already issued: each "
+            "one keeps the name the product had."
+        ),
     )
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0, verbose_name=_("Price"))
+    slug = AutoSlugField(
+        populate_from="name",
+        max_length=100,
+        unique=True,
+        editable=True,
+        help_text=_(
+            "Internal name. The code and other systems find the product by its slug: changing it on a product that "
+            "is already sold disconnects it from everything that names it."
+        ),
+    )
+    active = models.BooleanField(
+        default=getattr(settings, "CORE_PRODUCT_ACTIVE_DEFAULT", False),
+        verbose_name=_("Active"),
+        help_text=_(
+            "Some screens only show active products. It does not take the product off invoices: the subscriptions "
+            'that already have it keep billing it. To stop offering it in subscriptions, uncheck "Allow offer".'
+        ),
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name=_("Price"),
+        help_text=_(
+            'In a subscription product, the price per month: with the "Per frequency" billing mode it is '
+            'multiplied by the months billed together. In an "Other" product, the price per copy, with no '
+            "discounts. A change applies from the next invoice of every subscription with this product; the "
+            "invoices already issued do not change."
+        ),
+    )
     type = models.CharField(
-        max_length=1, default="O", choices=ProductTypeChoices.choices, db_index=True, verbose_name=_("Type")
+        max_length=1,
+        default="O",
+        choices=ProductTypeChoices.choices,
+        db_index=True,
+        verbose_name=_("Type"),
+        help_text=_(
+            "Subscription: what the contact receives every period. Other: anything else (a book, a donation), "
+            "charged per copy with no discounts, and never counted toward discounts for several products. Discount "
+            "and Percentage discount subtract an amount or a percentage."
+        ),
     )
     weekday = models.IntegerField(
-        default=None, choices=PRODUCT_WEEKDAYS, null=True, blank=True, verbose_name=_("Weekday")
+        default=None,
+        choices=PRODUCT_WEEKDAYS,
+        null=True,
+        blank=True,
+        verbose_name=_("Weekday"),
+        help_text=_(
+            "The day it comes out, for products delivered on given days. Logistics uses it to list each day's "
+            "deliveries."
+        ),
     )
     offerable = models.BooleanField(
         default=False,
         verbose_name=_("Allow offer"),
-        help_text=_("Allow product to be shown in the new subscription forms"),
+        help_text=_(
+            "Shown in the product lists when creating or editing a subscription and when adding or changing "
+            'products, and counted in the sales statistics. It does not depend on "Active": uncheck it to stop '
+            "offering the product."
+        ),
     )
-    has_implicit_discount = models.BooleanField(default=False, verbose_name=_("Has implicit discount"))
-    billing_priority = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name=_("Billing priority"))
+    # The field name says something else than what it does: it is shown as "Excluded from general discounts"
+    # (it/utopia-crm-ladiaria#90). Renaming the column is a separate, costlier step.
+    has_implicit_discount = models.BooleanField(
+        default=False,
+        verbose_name=_("Excluded from general discounts"),
+        help_text=_(
+            "Check it when the price already includes its own discount, and on one-shot subscription products, like a "
+            'course. The product does not count toward quantity discounts (price rules that count every product) and '
+            "does not receive percentage discounts without a target product. It still receives the discounts that "
+            'target it and the discount for billing several months at once. "Other" products behave like this '
+            "already, checked or not."
+        ),
+    )
+    billing_priority = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Billing priority"),
+        help_text=_(
+            "Orders the products of a subscription for billing: the invoice takes its address and route from the "
+            "product with the lowest number. Two active Subscription or Other products cannot have the same number."
+        ),
+    )
     digital = models.BooleanField(
-        default=getattr(settings, "CORE_PRODUCT_DIGITAL_DEFAULT", False), verbose_name=_("Digital")
+        default=getattr(settings, "CORE_PRODUCT_DIGITAL_DEFAULT", False),
+        verbose_name=_("Digital"),
+        help_text=_(
+            "Delivered to the contact's email address, not on paper: it never asks for an address. When it is the "
+            "subscription's first product by billing priority, the invoice goes to the email."
+        ),
     )
     edition_frequency = models.IntegerField(
-        default=None, choices=PRODUCT_EDITION_FREQUENCY, null=True, blank=True, verbose_name=_("Edition frequency")
+        default=None,
+        choices=PRODUCT_EDITION_FREQUENCY,
+        null=True,
+        blank=True,
+        verbose_name=_("Edition frequency"),
+        help_text=_(
+            "How often it comes out. A one-shot product is billed once and removed from the subscription after that "
+            "invoice. It asks no address in the subscription: if it has to be delivered, like a magazine, the delivery "
+            "is arranged separately. Its invoice goes to the email."
+        ),
     )
     temporary_discount_months = models.PositiveSmallIntegerField(
-        null=True, blank=True, verbose_name=_("Temporary discount months")
+        null=True,
+        blank=True,
+        verbose_name=_("Temporary discount months"),
+        help_text=_(
+            "The product is removed from the subscription by itself once it has been billed this many months. "
+            "Empty: it stays."
+        ),
     )
     target_product = models.ForeignKey(
         "self",
@@ -258,7 +351,11 @@ class Product(models.Model):
         on_delete=models.SET_NULL,
         limit_choices_to={"active": True, "type": "S"},
         verbose_name=_("Target product"),
-        help_text=_("The subscription product this discount applies to. Only active subscription products are shown."),
+        help_text=_(
+            "The subscription product this discount applies to. Only active subscription products are shown. "
+            "Without one, a percentage discount applies to the whole subscription, except the products excluded "
+            "from general discounts."
+        ),
     )
     cms_subscription_type = models.SlugField(
         max_length=100,
@@ -267,18 +364,27 @@ class Product(models.Model):
         null=True,
         verbose_name=_("CMS subscription type"),
         help_text=_(
-            "The subscription type of the SubscriptionPrice object in utopia-cms, used for synchronization with this "
-            "Product. Also used by the CMS front-end to build the related subscription form page URL and for traffic "
-            "tracking tools."
+            "The name of the equivalent plan on the website (utopia-cms). In the CRM, only the MercadoPago product "
+            "sync reads it."
         ),
     )
-    internal_code = models.CharField(max_length=50, blank=True, null=True, verbose_name=_("Internal code"))
+    internal_code = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True,
+        verbose_name=_("Internal code"),
+        help_text=_("A code for your own use. It can be searched in the product list; nothing else reads it."),
+    )
     billing_days = models.PositiveSmallIntegerField(
         default=30,
         verbose_name=_("Billing frequency"),
         choices=PRODUCT_BILLING_FREQUENCY_CHOICES,
         null=True,
         blank=True,
+        help_text=_(
+            "Informative: how many months are billed together comes from the subscription's frequency, not from "
+            "this field."
+        ),
     )
     renewal_type = models.CharField(
         max_length=1,
@@ -287,12 +393,17 @@ class Product(models.Model):
         verbose_name=_("Renewal type"),
         null=True,
         blank=True,
+        help_text=_("Informative: the renewal type that counts is the subscription's."),
     )
     duration_months = models.PositiveSmallIntegerField(
         default=1,
         verbose_name=_("Duration in months"),
         null=True,
         blank=True,
+        help_text=_(
+            "In corporate subscriptions, proposes each affiliate's end date (start date plus these months). With "
+            "the MercadoPago product sync, it is also the plan's billing frequency."
+        ),
     )
     subscription_period = models.ForeignKey(
         ProductSubscriptionPeriod,
@@ -300,6 +411,7 @@ class Product(models.Model):
         null=True,
         blank=True,
         verbose_name=_("Subscription Period"),
+        help_text=_("Informative: groups products by duration, for instance in the product list filter."),
     )
     terms_and_conditions = models.ManyToManyField(
         "core.TermsAndConditions",
@@ -336,7 +448,10 @@ class Product(models.Model):
         verbose_name=_("Discount category"),
         null=True,
         blank=True,
-        help_text=_("Category of the discount. Mandatory if the product type is discount.")
+        help_text=_(
+            "Category of the discount. Mandatory if the product type is discount. The retention screen offers the "
+            'active "Retention" discounts.'
+        ),
     )
     objects = ProductManager()
 
@@ -348,6 +463,18 @@ class Product(models.Model):
 
     def natural_key(self):
         return (self.slug,)
+
+    @property
+    def needs_address(self):
+        """
+        Whether the product needs an address in the subscription, because it is delivered on paper with it: not
+        digital, which goes to the contact's email, nor one-shot. A one-shot product is either not delivered (a
+        course) or delivered once, apart from the subscription's deliveries (a book or a magazine): its address does
+        not go in the subscription product. The forms that sell products, the billing data and anything that looks
+        for paper products without an address ask this, not ``digital``.
+        For querysets: ``Product.objects.needs_address()``.
+        """
+        return not self.digital and self.edition_frequency != PRODUCT_EDITION_FREQUENCY_ONE_SHOT
 
     @staticmethod
     def billing_priority_order(prefix=""):
@@ -2403,11 +2530,11 @@ class Subscription(models.Model):
         if product:
             result.update({"name": self.get_billing_name()})
             sp = self.subscriptionproduct_set.filter(product=product).first()
-            # TODO: Remove or at least explain why a hardcoded frequency of "4" has an special treatment on next line
             # TODO: "56" route should be turned into a feature and its id should not be used in a hardcoded way
             default_state = getattr(settings, "DEFAULT_STATE", None)
             default_city = getattr(settings, "DEFAULT_CITY", None)
-            if (sp.product.edition_frequency == 4 or sp.product.digital) and self.contact.email:
+            # A product that is not delivered on paper (digital or one-shot) is billed to the contact's email
+            if not sp.product.needs_address and self.contact.email:
                 route, address, state, city = 56, self.contact.email, default_state, default_city
             elif sp.address and sp.address.address_1:
                 route, address, state, city = sp.route_id, sp.address.address_1, sp.address.state_name, sp.address.city
@@ -3372,60 +3499,93 @@ class ContactCampaignStatus(models.Model):
 
 class PriceRule(models.Model):
     """
-    Controls the price rules for bundled products and for different combinations of products, transforming one or more
-    products into another at the moment of billing or defining what are the subscriptions product
+    Turns a subscription's products into what gets priced and invoiced: for instance, the weekday products into one
+    bundled product with its own price, or a quantity discount added to the subscription. core.utils.process_products
+    applies the active rules in order of priority. How it works, with diagrams and examples: docs/en/price_rules.md
+    (it/utopia-crm-ladiaria#230). Every field has a help text: keep them in step with process_products.
     """
 
-    # Controls if the rule is active.
-    active = models.BooleanField(default=False)
-
-    # Used so the function that checks the rules can check if the products exist.
-    products_pool = models.ManyToManyField(
-        Product, limit_choices_to={"offerable": True, "type__in": "DS"}, related_name="pool"
+    active = models.BooleanField(
+        default=False,
+        verbose_name=_("Active"),
+        help_text=_(
+            "Only active rules are applied. Checking or unchecking it changes, from the next invoice, the price of "
+            "every subscription the rule applies to, and the prices shown when selling."
+        ),
     )
 
-    # If any of the resulting products of the previous rules (by priority) or any of the products on the input products
-    # that are still being checked for the rule are present, then the current check is discarded.
+    products_pool = models.ManyToManyField(
+        Product,
+        limit_choices_to={"offerable": True, "type__in": "DS"},
+        related_name="pool",
+        verbose_name=_("Products it looks for"),
+        help_text=_(
+            'The rule counts how many of these products the subscription has. Ignored when "What it counts" is '
+            '"Every product of the subscription": then the list is decorative. Only offerable subscription and '
+            "discount products can be chosen."
+        ),
+    )
+
+    # Checked against the subscription's products and against what earlier rules produced.
     products_not_pool = models.ManyToManyField(
         Product,
-        limit_choices_to={"type__in": "DSAP"},
+        limit_choices_to={"type__in": "DSP"},
         related_name="not_pool",
         blank=True,
+        verbose_name=_("Products that block it"),
+        help_text=_(
+            "If the subscription has any of these products, or an earlier rule already produced one of them, this "
+            "rule is skipped."
+        ),
     )
 
-    # How many of the products of the pool have to be in it for the rule to apply.
-    amount_to_pick = models.PositiveSmallIntegerField(default=0)
+    amount_to_pick = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name=_("How many"),
+        help_text=_(
+            'How many counted products the rule needs, compared as "Comparison" says. Ignored when "What it counts" is '
+            '"One it looks for, plus any other product".'
+        ),
+    )
 
-    # How to compare the amount of products in the pool against amount_to_pick.
     amount_to_pick_condition = models.CharField(
-        max_length=2, choices=PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES, default="eq"
+        max_length=2,
+        choices=PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES,
+        default="eq",
+        verbose_name=_("Comparison"),
+        help_text=_(
+            '"Exactly": the rule applies when it counts exactly "How many". "More than": when it counts more (with 2, '
+            "three or more)."
+        ),
     )
 
-    # 'What' are we going to do in the rule. Right now the choices are replacing all products foo, the pool, replacing
-    # one product from the pool or adding one product to the output.
-    mode = models.PositiveSmallIntegerField(default=1, choices=PRICERULE_MODE_CHOICES)
+    mode = models.PositiveSmallIntegerField(
+        default=1,
+        choices=PRICERULE_MODE_CHOICES,
+        verbose_name=_("What it does"),
+        help_text=_(
+            '"Replace them": takes every product it looks for out of the subscription and puts the resulting product '
+            "in their place, as the five weekdays become one five-day product. Later rules no longer see them. "
+            '"Add": adds the resulting product and leaves the rest, as a quantity discount.'
+        ),
+    )
 
-    # - Pool AND ANY: The rule will check for the product on the pool plus at least one more of ANY product.
-    # - Pool OR ANY: The rule will check for the product on the pool OR ANY product. (An empty pool can also succed).
-    # If it succeeds, then the rule will be applied.
-    wildcard_mode = models.CharField(max_length=12, choices=PRICERULE_WILDCARD_MODE_CHOICES, blank=True, null=True)
-
-    # Select one product from the pool that will be replaced. This is only used in the 'replace one' mode.
-    choose_one_product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE,
-        null=True,
+    wildcard_mode = models.CharField(
+        max_length=12,
+        choices=PRICERULE_WILDCARD_MODE_CHOICES,
         blank=True,
-        related_name="chosen_product",
-        limit_choices_to={"offerable": True, "type": "S"},
+        null=True,
+        verbose_name=_("What it counts"),
+        help_text=_(
+            "Empty: only the products it looks for. "
+            '"Every product of the subscription": ignores the list and counts every product, for quantity discounts. '
+            'It does not count products excluded from general discounts, "Other" products, nor a product that has a '
+            "discount targeting it. A product made by an earlier rule, like the five-day product, counts as one. "
+            '"One it looks for, plus any other product": adds the resulting product when the subscription has more '
+            'than one product and at least one from the list; it ignores "How many" and "What it does".'
+        ),
     )
 
-    # When the rule is applied, instead of modifying prices, it will result into a different product that will be
-    # added to the output. The product can modify one, or even be added. What can be added can be a normal product or
-    # even a discount, depending on what you need.
-    # This is especially used when you have bundled products (packages of many products) that might have a different
-    # price when selected together, or to add a discount instead of changing those products. Combine this with the
-    # not_pool so you make sure you add the specific product you want.
     resulting_product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -3433,19 +3593,45 @@ class PriceRule(models.Model):
         blank=True,
         related_name="resulting_product",
         limit_choices_to={"offerable": False},
+        verbose_name=_("Resulting product"),
+        help_text=_(
+            "What the rule makes, and what gets priced and invoiced: a product with its own price, like the five-day "
+            "product, or a discount, like a quantity discount. It takes the copies of one of the subscription's "
+            "products. Required: without it the price cannot be calculated. Only products that cannot be offered can "
+            "be chosen, since no subscription carries them."
+        ),
     )
 
-    # A field for leaving notes on this rule.
-    notes = models.TextField(blank=True, null=True)
+    notes = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name=_("Notes"),
+        help_text=_("For people: why the rule exists, who asked for it. The CRM does not read them."),
+    )
 
-    # This is the order in which every rule will be checked, from lower to higher. This will probably be renamed to
-    # something like "order" in the future.
-    priority = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Will probably be renamed to "order": it is not a billing priority.
+    priority = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name=_("Order"),
+        help_text=_(
+            "Rules are checked from the lowest number to the highest, and each one sees what the earlier ones left. "
+            "The rules that bundle products go first, so a bundle counts as one product for the quantity discounts "
+            "that come after. Empty goes last."
+        ),
+    )
 
-    # TODO: describe this field
-    ignore_product_bundle = models.ManyToManyField("core.ProductBundle", blank=True)
+    ignore_product_bundle = models.ManyToManyField(
+        "core.ProductBundle",
+        blank=True,
+        verbose_name=_("Bundles that skip it"),
+        help_text=_(
+            "If the subscription's products are exactly those of one of these bundles, no more and no fewer, this rule "
+            "is skipped."
+        ),
+    )
 
-    # TODO: describe this field
+    # Every change to a rule, with who made it and when (the History button on the admin form).
     history = HistoricalRecords()
 
     class Meta:
@@ -3595,26 +3781,6 @@ class ProductBundle(models.Model):
             else:
                 return_str += "{}".format(product.name)
         return return_str
-
-
-class AdvancedDiscount(models.Model):
-    # TODO: analize if "limit choices" should be set in fk and m2m fields
-    discount_product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="discount", null=True)
-    find_products = models.ManyToManyField(Product, related_name="find_products_discount")
-    products_mode = models.PositiveSmallIntegerField(choices=DISCOUNT_PRODUCT_MODE_CHOICES)
-    value_mode = models.PositiveSmallIntegerField(choices=DISCOUNT_VALUE_MODE_CHOICES)
-    value = models.PositiveSmallIntegerField(default=0)
-
-    def __str__(self):
-        if self.value_mode == 2:
-            value = "{}%".format(self.value)
-        else:
-            value = "${}".format(self.value)
-        return "{} ({})".format(self.discount_product.name, value)
-
-    class Meta:
-        verbose_name = _("Advanced Discount")
-        verbose_name_plural = _("Advanced Discounts")
 
 
 class DoNotCallNumber(models.Model):

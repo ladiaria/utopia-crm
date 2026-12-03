@@ -8,6 +8,7 @@ from django.conf import settings
 from django.db.models.deletion import Collector
 from django.http import HttpResponseRedirect
 from django.contrib.admin import SimpleListFilter
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.contrib import admin
 from django.contrib.messages import constants as messages
@@ -37,7 +38,6 @@ from .models import (
     SubscriptionNewsletter,
     DynamicContactFilter,
     ProductBundle,
-    AdvancedDiscount,
     DoNotCallNumber,
     EmailReplacement,
     EmailBounceActionLog,
@@ -519,11 +519,11 @@ class ProductAdmin(admin.ModelAdmin):
         "offerable",
         "target_product",
     ]
-    list_filter = ("active", "type", "renewal_type", "offerable", "subscription_period", "duration_months")
-    readonly_fields = ("mercadopago_id",)
+    list_filter = ("active", "type", "digital", "renewal_type", "offerable", "subscription_period", "duration_months")
+    readonly_fields = ("mercadopago_id", "needs_address_display")
     raw_id_fields = ("target_product",)  # Makes it easier to see and set the value
     fieldsets = (
-        (_("Information"), {"fields": ("name", "slug", "type")}),
+        (_("Information"), {"fields": ("name", "slug", "type", "digital", "needs_address_display")}),
         (
             _("Pricing & Discounts"),
             {
@@ -551,6 +551,20 @@ class ProductAdmin(admin.ModelAdmin):
     no_mp_sync_msg_prefix = _("The product could not be updated in MercadoPago") + ": "
     actions = None
     list_display_links = ("id",)
+
+    @admin.display(description=_("Needs an address"))
+    def needs_address_display(self, obj):
+        """
+        Product.needs_address with its reason, so the rule can be read on the product itself. It shows what is saved:
+        changing "Digital" or "Edition frequency" updates it after saving.
+        """
+        if obj is None or obj.pk is None:
+            return _("Calculated when the product is saved")
+        if obj.needs_address:
+            return _("Yes: delivered on paper")
+        if obj.digital:
+            return _("No: digital, delivered to the email")
+        return _("Not in the subscription: one-shot. If it is delivered, like a magazine, the address goes separately")
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
@@ -652,9 +666,42 @@ class ContactCampaignStatusAdmin(admin.ModelAdmin):
 
 @admin.register(PriceRule)
 class PriceRuleAdmin(SimpleHistoryAdmin):
-    list_display = ("id", "active", "priority", "amount_to_pick", "mode", "resulting_product")
+    list_display = (
+        "id",
+        "active",
+        "priority",
+        "wildcard_mode",
+        "amount_to_pick_condition",
+        "amount_to_pick",
+        "mode",
+        "resulting_product",
+    )
     list_editable = ("active", "priority")
     ordering = ("priority",)
+
+    def get_fieldsets(self, request, obj=None):
+        description = format_html(
+            "{} <a href=\"{}\" target=\"_blank\" rel=\"noopener\">{}</a>",
+            _(
+                "Price rules turn a subscription's products into what gets priced and invoiced. They are checked in "
+                "order, and each one sees what the earlier ones left. A change applies from the next invoice of every "
+                "subscription the rule applies to."
+            ),
+            settings.PRICE_RULES_HELP_URL,
+            _("How price rules work, with examples"),
+        )
+        return (
+            (None, {"description": description, "fields": ("active", "priority", "notes")}),
+            (
+                _("What it looks for"),
+                {"fields": ("wildcard_mode", "products_pool", "amount_to_pick_condition", "amount_to_pick")},
+            ),
+            (_("What it does"), {"fields": ("mode", "resulting_product")}),
+            (
+                _("When it is skipped"),
+                {"classes": ("collapse",), "fields": ("products_not_pool", "ignore_product_bundle")},
+            ),
+        )
 
 
 @admin.register(EmailReplacement)
@@ -745,7 +792,6 @@ class ActivityResponseAdmin(admin.ModelAdmin):
 
 admin.site.register(DynamicContactFilter)
 admin.site.register(ProductBundle)
-admin.site.register(AdvancedDiscount)
 admin.site.register(DoNotCallNumber)
 admin.site.register(MailtrainList)
 admin.site.register(IdDocumentType)

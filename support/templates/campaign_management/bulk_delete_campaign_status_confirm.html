@@ -1,0 +1,86 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Bulk Delete Campaign Status" %}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Campaign Management" %}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card card-outline card-danger">
+        <div class="card-header">
+          <h3 class="card-title">{% trans "Confirm the deletion" %}</h3>
+        </div>
+        <div class="card-body">
+          <p>
+            {% blocktrans with name=campaign.name %}Campaign: <strong>{{ name }}</strong>{% endblocktrans %}
+            <br>
+            {% blocktrans %}Contacts to remove: <strong>{{ scope_label }}</strong>{% endblocktrans %}
+          </p>
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>{% trans "Contacts of the CSV in the campaign" %}</th>
+                <th class="text-right">{% trans "Count" %}</th>
+                <th>{% trans "What happens" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for group in groups %}
+                <tr>
+                  <td>{{ group.label }}</td>
+                  <td class="text-right">{{ group.count }}</td>
+                  <td>
+                    {% if group.deleted %}
+                      <span class="badge badge-danger">{% trans "Deleted" %}</span>
+                    {% else %}
+                      <span class="badge badge-success">{% trans "Skipped, they stay in the campaign" %}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <ul>
+            <li>{% blocktrans %}Contact IDs in the CSV: {{ total }}{% endblocktrans %}</li>
+            {% if not_in_campaign %}
+              <li>{% blocktrans %}Not in the campaign, nothing to delete: {{ not_in_campaign }}{% endblocktrans %}</li>
+            {% endif %}
+            <li>
+              {% blocktrans %}Open activities (pending or delayed) of the removed contacts in the campaign that will also be deleted: {{ activities_to_delete }}{% endblocktrans %}
+            </li>
+          </ul>
+          {% if to_delete %}
+            <div class="alert alert-warning">
+              <i class="icon fas fa-exclamation-triangle"></i>
+              {% blocktrans count counter=to_delete %}{{ counter }} campaign status will be permanently deleted.{% plural %}{{ counter }} campaign statuses will be permanently deleted.{% endblocktrans %}
+              {% if skipped %}
+                {% blocktrans count counter=skipped %}{{ counter }} contact is skipped.{% plural %}{{ counter }} contacts are skipped.{% endblocktrans %}
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="alert alert-info">
+              <i class="icon fas fa-info-circle"></i>
+              {% trans "There is nothing to delete with this choice." %}
+            </div>
+          {% endif %}
+          <form method="post">
+            {% csrf_token %}
+            {{ confirm_form }}
+            <div class="form-group text-right">
+              <a href="{% url 'bulk_delete_campaign_status' %}"
+                 class="btn btn-default">{% trans "Back" %}</a>
+              {% if to_delete %}
+                <button type="submit" name="confirm" value="1" class="btn btn-danger">
+                  <i class="fas fa-trash"></i> {% trans "Delete Campaign Status Records" %}
+                </button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

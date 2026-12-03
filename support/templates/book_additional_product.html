@@ -130,7 +130,7 @@ $( function() {
                              class="enable-product form-check-input"
                              type="checkbox"
                              value="{{ product.id }}"
-                             {% if not product.digital %}data-needs-address="true"{% endif %}
+                             {% if product.needs_address %}data-needs-address="true"{% endif %}
                              name="activateproduct-{{ product.id }}">
                       <label class="form-check-label" for="activateproduct-{{ product.id }}">{{ product.name }}</label>
                     </div>

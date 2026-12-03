@@ -125,3 +125,14 @@ ISSUE_ANSWERS = (
     ('L5', _('Problems to be delivered')),
     ('L6', _('Delivered in a specific way')),
 )
+
+
+class BULK_DELETE_CAMPAIGN_STATUS_SCOPE(models.TextChoices):
+    """
+    Which statuses the bulk delete removes. Each level includes the one before: a contact is "not worked" while it is
+    still "not yet contacted" and has no resolution, and "successful" when its resolution is a sale.
+    """
+
+    NOT_WORKED = "not_worked", _("Only contacts not worked yet in the campaign")
+    NOT_SUCCESSFUL = "not_successful", _("Also contacts already worked, except the successful ones")
+    ALL = "all", _("All contacts, also the successful ones")

@@ -1641,34 +1641,6 @@ msgstr "Semanal"
 msgid "Others"
 msgstr "Otros"
 
-#: core/choices.py:224
-msgid "Replace all"
-msgstr "Remplazar todos"
-
-#: core/choices.py:225
-msgid "Replace one"
-msgstr "Remplazar uno"
-
-#: core/choices.py:226
-msgid "Add new"
-msgstr "Agregar nuevo"
-
-#: core/choices.py:229
-msgid "Pool AND Any"
-msgstr "Pool AND cualquiera"
-
-#: core/choices.py:229
-msgid "Pool OR Any"
-msgstr "Pool OR cualquiera"
-
-#: core/choices.py:231
-msgid "Equal than"
-msgstr "Igual que"
-
-#: core/choices.py:231
-msgid "Greater than"
-msgstr "Más grande que"
-
 #: core/choices.py:234
 msgid "At least one of the products"
 msgstr "Al menos uno de los productos"
@@ -1703,21 +1675,9 @@ msgstr "Excluir deudores"
 msgid "Only debtors"
 msgstr "Solo deudores"
 
-#: core/choices.py:250
-msgid "Integer"
-msgstr "Entero"
-
-#: core/choices.py:251 invoicing/choices.py:13
+#: invoicing/choices.py:13
 msgid "Percentage"
 msgstr "Porcentaje"
-
-#: core/choices.py:255
-msgid "Find at least one product"
-msgstr "Al menos uno de los productos"
-
-#: core/choices.py:256
-msgid "Find all products"
-msgstr "Todos los productos"
 
 #: core/choices.py:260
 msgid "Suggested"
@@ -2166,10 +2126,6 @@ msgstr "Descuento"
 msgid "Percentage discount"
 msgstr "Descuento por porcentaje"
 
-#: core/models.py:202
-msgid "Advanced discount"
-msgstr "Descuento avanzado"
-
 #: core/models.py:206
 msgid "Per Frequency"
 msgstr "Por Periodicidad"
@@ -2197,15 +2153,6 @@ msgstr "Día de semana"
 msgid "Allow offer"
 msgstr "Se puede ofrecer"
 
-#: core/models.py:233
-msgid "Allow product to be shown in the new subscription forms"
-msgstr ""
-"Permitir que este producto se muestre en los formularios de nueva suscripción"
-
-#: core/models.py:235
-msgid "Has implicit discount"
-msgstr "Tiene un descuento implícito"
-
 #: core/models.py:236
 msgid "Billing priority"
 msgstr "Prioridad de facturación"
@@ -2227,6 +2174,205 @@ msgstr ""
 msgid "Edition frequency"
 msgstr "Periodicidad de edición"
 
+#: core/models.py
+msgid ""
+"Delivered to the contact's email address, not on paper: it never asks for an "
+"address. When it is the subscription's first product by billing priority, "
+"the invoice goes to the email."
+msgstr ""
+"Se entrega al email del contacto, no en papel: nunca pide dirección. Si es "
+"el primer producto de la suscripción por prioridad de facturación, la "
+"factura va al email."
+
+#: core/models.py
+msgid ""
+"How often it comes out. A one-shot product is billed once and removed from "
+"the subscription after that invoice. It asks no address in the subscription: "
+"if it has to be delivered, like a magazine, the delivery is arranged "
+"separately. Its invoice goes to the email."
+msgstr ""
+"Cada cuánto sale. Un producto de «Única vez» se factura una sola vez y se "
+"saca solo de la suscripción después de esa factura. No pide dirección en la "
+"suscripción: si hay que entregarlo, como una revista, la entrega se coordina "
+"aparte. Su factura va al email."
+
+#: core/models.py
+msgid ""
+"Shown on invoices and in the CRM lists. Changing it does not change the "
+"invoices already issued: each one keeps the name the product had."
+msgstr ""
+"Sale en las facturas y en las listas del CRM. Cambiarlo no cambia las "
+"facturas ya hechas: cada una guarda el nombre que tenía el producto."
+
+#: core/models.py
+msgid ""
+"Internal name. The code and other systems find the product by its slug: "
+"changing it on a product that is already sold disconnects it from everything"
+" that names it."
+msgstr ""
+"El nombre interno. El código y los otros sistemas encuentran el producto por"
+" su slug: cambiárselo a un producto que ya se vende lo desconecta de todo lo"
+" que lo nombra."
+
+#: core/models.py
+msgid ""
+"Some screens only show active products. It does not take the product off "
+"invoices: the subscriptions that already have it keep billing it. To stop "
+"offering it in subscriptions, uncheck \"Allow offer\"."
+msgstr ""
+"Algunas pantallas muestran sólo los productos activos. No saca al producto "
+"de las facturas: las suscripciones que ya lo tienen lo siguen facturando. "
+"Para que no se ofrezca más en las suscripciones, destildá «Se puede "
+"ofrecer»."
+
+#: core/models.py
+msgid ""
+"In a subscription product, the price per month: with the \"Per frequency\" "
+"billing mode it is multiplied by the months billed together. In an \"Other\""
+" product, the price per copy, with no discounts. A change applies from the "
+"next invoice of every subscription with this product; the invoices already "
+"issued do not change."
+msgstr ""
+"En un producto de suscripción, el precio por mes: con el modo de facturación"
+" «Por Periodicidad» se multiplica por los meses que se facturan juntos. En "
+"un producto «Otro», el precio por ejemplar, sin descuentos. Un cambio vale "
+"desde la próxima factura de todas las suscripciones que tienen el producto; "
+"las facturas ya hechas no cambian."
+
+#: core/models.py
+msgid ""
+"Subscription: what the contact receives every period. Other: anything else "
+"(a book, a donation), charged per copy with no discounts, and never counted "
+"toward discounts for several products. Discount and Percentage discount "
+"subtract an amount or a percentage."
+msgstr ""
+"Suscripción: lo que el contacto recibe cada período. Otro: cualquier otra "
+"cosa (un libro, una colaboración), que se cobra por ejemplar, sin "
+"descuentos, y nunca cuenta para los descuentos por varios productos. "
+"Descuento y Descuento por porcentaje restan un monto o un porcentaje."
+
+#: core/models.py
+msgid ""
+"The day it comes out, for products delivered on given days. Logistics uses "
+"it to list each day's deliveries."
+msgstr ""
+"El día que sale, en los productos que se entregan ciertos días. Logística lo"
+" usa para armar las entregas de cada día."
+
+#: core/models.py
+msgid ""
+"Shown in the product lists when creating or editing a subscription and when "
+"adding or changing products, and counted in the sales statistics. It does "
+"not depend on \"Active\": uncheck it to stop offering the product."
+msgstr ""
+"Aparece en las listas de productos al crear o editar una suscripción y al "
+"agregar o cambiar productos, y cuenta en las estadísticas de ventas. No "
+"depende de «Activo»: destildalo para dejar de ofrecer el producto."
+
+#: core/models.py
+msgid ""
+"Check it when the price already includes its own discount, and on one-shot "
+"subscription products, like a course. The product does not count toward "
+"quantity discounts (price rules that count every product) and does not "
+"receive percentage discounts without a target product. It still receives the "
+"discounts that target it and the discount for billing several months at once."
+" \"Other\" products behave like this already, checked or not."
+msgstr ""
+"Tildalo si el precio ya trae su propio descuento, y en los productos de "
+"suscripción de única vez, como un curso. El producto no cuenta para el "
+"descuento por cantidad (las reglas de precio que cuentan todos los productos)"
+" ni recibe los descuentos porcentuales sin producto objetivo. Sí recibe los "
+"descuentos que lo nombran como objetivo y el de facturar varios meses juntos."
+" Los productos «Otro» ya funcionan así, tengan o no el tilde."
+
+#: core/models.py
+msgid ""
+"Orders the products of a subscription for billing: the invoice takes its "
+"address and route from the product with the lowest number. Two active "
+"Subscription or Other products cannot have the same number."
+msgstr ""
+"Ordena los productos de una suscripción para facturar: la factura toma la "
+"dirección y la ruta del producto con el número más bajo. Dos productos "
+"activos de tipo Suscripción u Otro no pueden tener el mismo número."
+
+#: core/models.py
+msgid ""
+"The product is removed from the subscription by itself once it has been "
+"billed this many months. Empty: it stays."
+msgstr ""
+"El producto se saca solo de la suscripción después de facturarse esa "
+"cantidad de meses. Vacío: queda."
+
+#: core/models.py
+msgid ""
+"The subscription product this discount applies to. Only active subscription "
+"products are shown. Without one, a percentage discount applies to the whole "
+"subscription, except the products excluded from general discounts."
+msgstr ""
+"El producto de suscripción al que se aplica este descuento. Sólo se muestran"
+" los productos de suscripción activos. Sin producto objetivo, un descuento "
+"porcentual se aplica a toda la suscripción, salvo a los productos fuera de "
+"los descuentos generales."
+
+#: core/models.py
+msgid ""
+"The name of the equivalent plan on the website (utopia-cms). In the CRM, "
+"only the MercadoPago product sync reads it."
+msgstr ""
+"El nombre del plan equivalente en la web (utopia-cms). En el CRM, sólo lo "
+"lee la sincronización de productos con MercadoPago."
+
+#: core/models.py
+msgid ""
+"A code for your own use. It can be searched in the product list; nothing "
+"else reads it."
+msgstr ""
+"Un código para uso propio. Se puede buscar en la lista de productos; nada "
+"más lo lee."
+
+#: core/models.py
+msgid ""
+"Informative: how many months are billed together comes from the "
+"subscription's frequency, not from this field."
+msgstr ""
+"Informativo: cuántos meses se facturan juntos lo dice la frecuencia de la "
+"suscripción, no este campo."
+
+#: core/models.py
+msgid "Informative: the renewal type that counts is the subscription's."
+msgstr ""
+"Informativo: el tipo de renovación que cuenta es el de la suscripción."
+
+#: core/models.py
+msgid ""
+"In corporate subscriptions, proposes each affiliate's end date (start date "
+"plus these months). With the MercadoPago product sync, it is also the plan's"
+" billing frequency."
+msgstr ""
+"En las suscripciones corporativas, propone la fecha de fin de cada afiliado "
+"(inicio más estos meses). Con la sincronización de productos con "
+"MercadoPago, también es la frecuencia de cobro del plan."
+
+#: core/models.py
+msgid ""
+"Informative: groups products by duration, for instance in the product list "
+"filter."
+msgstr ""
+"Informativo: agrupa los productos por duración, por ejemplo en el filtro de "
+"la lista de productos."
+
+#: core/models.py
+msgid ""
+"Category of the discount. Mandatory if the product type is discount. The "
+"retention screen offers the active \"Retention\" discounts."
+msgstr ""
+"Categoría del descuento. Obligatoria si el producto es un descuento. La "
+"pantalla de retención ofrece los descuentos activos de «Retención»."
+
+#: core/models.py
+msgid "Excluded from general discounts"
+msgstr "Fuera de los descuentos generales"
+
 #: core/models.py:244
 msgid "Temporary discount months"
 msgstr "Meses de descuento temporales"
@@ -2235,27 +2381,9 @@ msgstr "Meses de descuento temporales"
 msgid "Target product"
 msgstr "Producto que será descontado"
 
-#: core/models.py:253
-msgid ""
-"The subscription product this discount applies to. Only active subscription "
-"products are shown."
-msgstr ""
-"El producto de tipo “suscripción” al que se aplica este descuento. Solo se "
-"muestran productos de tipo “suscripción” activos."
-
 #: core/models.py:260
 msgid "CMS subscription type"
 msgstr "Tipo de suscripción de CMS"
-
-#: core/models.py:262
-msgid ""
-"The subscription type of the SubscriptionPrice object in utopia-cms, used "
-"for synchronization with this Product. Also used by the CMS front-end to "
-"build the related subscription form page URL and for traffic tracking tools."
-msgstr ""
-"Indica el tipo de suscripción vinculado a este producto (desde utopia-cms). "
-"Se usa para sincronizar datos con el CMS y para generar la página del "
-"formulario de suscripción y medir el tráfico."
 
 #: core/models.py:267
 msgid "Internal code"
@@ -2321,10 +2449,6 @@ msgstr ""
 #: core/models.py:328
 msgid "Discount category"
 msgstr "Categoría de descuento"
-
-#: core/models.py:331
-msgid "Category of the discount. Mandatory if the product type is discount."
-msgstr "Categoría del descuento. Obligatorio si el producto es un descuento."
 
 #: core/models.py:374
 msgid "product"
@@ -3279,14 +3403,6 @@ msgstr "Paquete de productos"
 msgid "Product Bundles"
 msgstr "Paquetes de productos"
 
-#: core/models.py:3308
-msgid "Advanced Discount"
-msgstr "Descuento avanzado"
-
-#: core/models.py:3309
-msgid "Advanced Discounts"
-msgstr "Descuentos avanzado"
-
 #: core/models.py:3395
 msgid "Do Not Call Number"
 msgstr "Número del registro “no llamar”"
@@ -3775,7 +3891,7 @@ msgstr "Factura"
 #: invoicing/models.py:160
 #, python-brace-format
 msgid "Paid on {}"
-msgstr "Pago en {}"
+msgstr "Pago el {}"
 
 #: invoicing/models.py:170
 msgid "Unspecified payment method"
@@ -12182,6 +12298,34 @@ msgstr "Estos productos se entregan en papel y necesitan una dirección: %(produ
 msgid "Delivered by email, needs no address"
 msgstr "Se entrega por correo electrónico, no necesita dirección"
 
+#: support/templates/free_subscription_form.html
+msgid "Needs no address in the subscription"
+msgstr "No pide dirección en la suscripción"
+
+#: core/admin.py
+msgid "Needs an address"
+msgstr "Pide dirección"
+
+#: core/admin.py
+msgid "Calculated when the product is saved"
+msgstr "Se calcula al guardar el producto"
+
+#: core/admin.py
+msgid "Yes: delivered on paper"
+msgstr "Sí: se entrega en papel"
+
+#: core/admin.py
+msgid "No: digital, delivered to the email"
+msgstr "No: es digital, se entrega al email"
+
+#: core/admin.py
+msgid ""
+"Not in the subscription: one-shot. If it is delivered, like a magazine, the "
+"address goes separately"
+msgstr ""
+"No en la suscripción: es de «Única vez». Si se entrega, como una revista, la "
+"dirección va aparte"
+
 #: support/templates/free_subscription_form.html:355
 msgid ""
 "The products delivered on paper need an address. Add one to the contact and "
@@ -13207,3 +13351,327 @@ msgstr "Validado el %(date)s"
 #, python-format
 msgid "%(field)s validated (%(source)s)"
 msgstr "%(field)s validado (%(source)s)"
+
+msgid "Only contacts not worked yet in the campaign"
+msgstr "Sólo los contactos que todavía no se trabajaron en la campaña"
+
+msgid "Also contacts already worked, except the successful ones"
+msgstr "También los que ya se trabajaron, menos los exitosos"
+
+msgid "All contacts, also the successful ones"
+msgstr "Todos, también los exitosos"
+
+msgid "Which contacts to remove from the campaign"
+msgstr "Qué contactos sacar de la campaña"
+
+msgid "Invalid contact IDs"
+msgstr "IDs de contacto no válidos"
+
+msgid ""
+"By default, contacts already worked in the campaign are skipped: deleting "
+"their status loses what the campaign statistics say about them."
+msgstr ""
+"Por defecto se saltean los contactos que ya se trabajaron en la campaña: "
+"borrarles el estado pierde lo que las estadísticas de la campaña dicen de "
+"ellos."
+
+msgid ""
+"Choose which contacts to remove: only the ones not worked yet, also the "
+"worked ones except the successful, or all of them"
+msgstr ""
+"Elegí qué contactos sacar: sólo los que todavía no se trabajaron, también "
+"los trabajados menos los exitosos, o todos"
+
+msgid "Upload the CSV file and click 'Review before deleting'"
+msgstr "Subí el archivo CSV y hacé clic en «Revisar antes de borrar»"
+
+msgid ""
+"Check the summary of what will be deleted and what will be skipped, and "
+"confirm. Nothing is deleted before that."
+msgstr ""
+"Revisá el resumen de lo que se va a borrar y lo que se va a saltear, y "
+"confirmá. Hasta entonces no se borra nada."
+
+msgid ""
+"A contact is not worked yet while its status is 'Not yet contacted' and it "
+"has no resolution. It is successful when its resolution is a success with "
+"promotion or with direct sale."
+msgstr ""
+"Un contacto todavía no se trabajó mientras su estado es «No se contactó aún»"
+" y no tiene resolución. Es exitoso cuando su resolución es un éxito con "
+"promoción o con venta directa."
+
+msgid "Review before deleting"
+msgstr "Revisar antes de borrar"
+
+msgid "Confirm the deletion"
+msgstr "Confirmá el borrado"
+
+msgid "Campaign: <strong>%(name)s</strong>"
+msgstr "Campaña: <strong>%(name)s</strong>"
+
+msgid "Contacts to remove: <strong>%(scope_label)s</strong>"
+msgstr "Contactos a sacar: <strong>%(scope_label)s</strong>"
+
+msgid "Contacts of the CSV in the campaign"
+msgstr "Contactos del CSV en la campaña"
+
+msgid "What happens"
+msgstr "Qué pasa"
+
+msgid "Deleted"
+msgstr "Se borran"
+
+msgid "Skipped, they stay in the campaign"
+msgstr "Se saltean, quedan en la campaña"
+
+msgid "Contact IDs in the CSV: %(total)s"
+msgstr "IDs de contacto en el CSV: %(total)s"
+
+msgid "Not in the campaign, nothing to delete: %(not_in_campaign)s"
+msgstr "No están en la campaña, no hay nada que borrar: %(not_in_campaign)s"
+
+msgid ""
+"Open activities (pending or delayed) of the removed contacts in the campaign"
+" that will also be deleted: %(activities_to_delete)s"
+msgstr ""
+"Actividades abiertas (pendientes o demoradas) en la campaña de los contactos"
+" que salen, que también se borran: %(activities_to_delete)s"
+
+msgid "There is nothing to delete with this choice."
+msgstr "Con esta opción no hay nada para borrar."
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Not worked yet"
+msgstr "Todavía no trabajados"
+
+msgid "Already worked, not successful"
+msgstr "Ya trabajados, no exitosos"
+
+msgid "Successful (sale)"
+msgstr "Exitosos (venta)"
+
+msgid "The confirmation was not valid. Please upload the CSV file again."
+msgstr "La confirmación no es válida. Volvé a subir el archivo CSV."
+
+msgid ""
+"{skipped} contact(s) already worked in the campaign were skipped and remain "
+"in it."
+msgstr ""
+"Se saltearon {skipped} contacto(s) que ya se trabajaron en la campaña: "
+"siguen en ella."
+
+msgid "%(counter)s campaign status will be permanently deleted."
+msgid_plural "%(counter)s campaign statuses will be permanently deleted."
+msgstr[0] "Se va a borrar para siempre %(counter)s estado de campaña."
+msgstr[1] "Se van a borrar para siempre %(counter)s estados de campaña."
+
+msgid "%(counter)s contact is skipped."
+msgid_plural "%(counter)s contacts are skipped."
+msgstr[0] "Se saltea %(counter)s contacto."
+msgstr[1] "Se saltean %(counter)s contactos."
+
+#: core/choices.py
+msgid "Replace them with the resulting product"
+msgstr "Los reemplaza por el producto resultante"
+
+#: core/choices.py
+msgid "Add the resulting product"
+msgstr "Agrega el producto resultante"
+
+#: core/choices.py
+msgid "One it looks for, plus any other product"
+msgstr "Uno de los que busca, más cualquier otro producto"
+
+#: core/choices.py
+msgid "Every product of the subscription (ignores the list)"
+msgstr "Todos los productos de la suscripción (no mira la lista)"
+
+#: core/choices.py
+msgid "Exactly"
+msgstr "Exactamente"
+
+#: core/choices.py
+msgid "More than"
+msgstr "Más de"
+
+#: core/models.py
+msgid ""
+"Only active rules are applied. Checking or unchecking it changes, from the "
+"next invoice, the price of every subscription the rule applies to, and the "
+"prices shown when selling."
+msgstr ""
+"Sólo se aplican las reglas activas. Tildarla o destildarla cambia, desde la "
+"próxima factura, el precio de todas las suscripciones a las que se aplica la "
+"regla, y los precios que se muestran al vender."
+
+#: core/models.py
+msgid "Products it looks for"
+msgstr "Productos que busca"
+
+#: core/models.py
+msgid ""
+"The rule counts how many of these products the subscription has. Ignored when"
+" \"What it counts\" is \"Every product of the subscription\": then the list "
+"is decorative. Only offerable subscription and discount products can be "
+"chosen."
+msgstr ""
+"La regla cuenta cuántos de estos productos tiene la suscripción. No se usa "
+"cuando «Qué cuenta» es «Todos los productos de la suscripción»: ahí la lista "
+"es decorativa. Sólo se pueden elegir productos de suscripción y descuentos "
+"que se pueden ofrecer."
+
+#: core/models.py
+msgid "Products that block it"
+msgstr "Productos que la frenan"
+
+#: core/models.py
+msgid ""
+"If the subscription has any of these products, or an earlier rule already "
+"produced one of them, this rule is skipped."
+msgstr ""
+"Si la suscripción tiene alguno de estos productos, o una regla anterior ya "
+"armó uno de ellos, esta regla se saltea."
+
+#: core/models.py
+msgid "How many"
+msgstr "Cuántos"
+
+#: core/models.py
+msgid ""
+"How many counted products the rule needs, compared as \"Comparison\" says. "
+"Ignored when \"What it counts\" is \"One it looks for, plus any other "
+"product\"."
+msgstr ""
+"Cuántos productos contados necesita la regla, comparados como dice "
+"«Comparación». No se usa cuando «Qué cuenta» es «Uno de los que busca, más "
+"cualquier otro producto»."
+
+#: core/models.py
+msgid "Comparison"
+msgstr "Comparación"
+
+#: core/models.py
+msgid ""
+"\"Exactly\": the rule applies when it counts exactly \"How many\". \"More "
+"than\": when it counts more (with 2, three or more)."
+msgstr ""
+"«Exactamente»: la regla se aplica cuando cuenta exactamente «Cuántos». «Más "
+"de»: cuando cuenta más (con 2, tres o más)."
+
+#: core/models.py
+msgid "What it does"
+msgstr "Qué hace"
+
+#: core/models.py
+msgid ""
+"\"Replace them\": takes every product it looks for out of the subscription "
+"and puts the resulting product in their place, as the five weekdays become "
+"one five-day product. Later rules no longer see them. \"Add\": adds the "
+"resulting product and leaves the rest, as a quantity discount."
+msgstr ""
+"«Los reemplaza»: saca de la suscripción todos los productos que busca y pone "
+"el producto resultante en su lugar, como los cinco días de semana pasan a ser"
+" un producto de cinco días. Las reglas siguientes ya no los ven. «Agrega»: "
+"agrega el producto resultante y deja el resto, como un descuento por "
+"cantidad."
+
+#: core/models.py
+msgid "What it counts"
+msgstr "Qué cuenta"
+
+#: core/models.py
+msgid ""
+"Empty: only the products it looks for. \"Every product of the subscription\":"
+" ignores the list and counts every product, for quantity discounts. It does "
+"not count products excluded from general discounts, \"Other\" products, nor a"
+" product that has a discount targeting it. A product made by an earlier rule,"
+" like the five-day product, counts as one. \"One it looks for, plus any other"
+" product\": adds the resulting product when the subscription has more than "
+"one product and at least one from the list; it ignores \"How many\" and "
+"\"What it does\"."
+msgstr ""
+"Vacío: sólo los productos que busca. «Todos los productos de la suscripción»:"
+" no mira la lista y cuenta todos los productos, para los descuentos por "
+"cantidad. No cuenta los productos fuera de los descuentos generales, los "
+"productos «Otro» ni un producto que tiene un descuento que lo nombra. Un "
+"producto armado por una regla anterior, como el de cinco días, cuenta como "
+"uno. «Uno de los que busca, más cualquier otro producto»: agrega el producto "
+"resultante cuando la suscripción tiene más de un producto y al menos uno de "
+"la lista; no mira «Cuántos» ni «Qué hace»."
+
+#: core/models.py
+msgid "Resulting product"
+msgstr "Producto resultante"
+
+#: core/models.py
+msgid ""
+"What the rule makes, and what gets priced and invoiced: a product with its "
+"own price, like the five-day product, or a discount, like a quantity "
+"discount. It takes the copies of one of the subscription's products. "
+"Required: without it the price cannot be calculated. Only products that "
+"cannot be offered can be chosen, since no subscription carries them."
+msgstr ""
+"Lo que arma la regla, y lo que se cobra y se factura: un producto con su "
+"propio precio, como el de cinco días, o un descuento, como el descuento por "
+"cantidad. Lleva los ejemplares de uno de los productos de la suscripción. Es "
+"obligatorio: sin él, el precio no se puede calcular. Sólo se pueden elegir "
+"productos que no se pueden ofrecer, porque ninguna suscripción los lleva."
+
+#: core/models.py
+msgid ""
+"For people: why the rule exists, who asked for it. The CRM does not read "
+"them."
+msgstr ""
+"Para las personas: por qué existe la regla, quién la pidió. El CRM no las "
+"lee."
+
+#: core/models.py
+msgid ""
+"Rules are checked from the lowest number to the highest, and each one sees "
+"what the earlier ones left. The rules that bundle products go first, so a "
+"bundle counts as one product for the quantity discounts that come after. "
+"Empty goes last."
+msgstr ""
+"Las reglas se revisan del número más bajo al más alto, y cada una ve lo que "
+"dejaron las anteriores. Las reglas que juntan productos van primero, para que"
+" el paquete cuente como un solo producto en los descuentos por cantidad que "
+"vienen después. Vacío va al final."
+
+#: core/models.py
+msgid "Bundles that skip it"
+msgstr "Paquetes que la saltean"
+
+#: core/models.py
+msgid ""
+"If the subscription's products are exactly those of one of these bundles, no "
+"more and no fewer, this rule is skipped."
+msgstr ""
+"Si los productos de la suscripción son exactamente los de uno de estos "
+"paquetes, ni más ni menos, esta regla se saltea."
+
+#: core/admin.py
+msgid ""
+"Price rules turn a subscription's products into what gets priced and "
+"invoiced. They are checked in order, and each one sees what the earlier ones "
+"left. A change applies from the next invoice of every subscription the rule "
+"applies to."
+msgstr ""
+"Las reglas de precio convierten los productos de una suscripción en lo que se"
+" cobra y se factura. Se revisan en orden, y cada una ve lo que dejaron las "
+"anteriores. Un cambio vale desde la próxima factura de todas las "
+"suscripciones a las que se aplica la regla."
+
+#: core/admin.py
+msgid "How price rules work, with examples"
+msgstr "Cómo funcionan las reglas de precio, con ejemplos"
+
+#: core/admin.py
+msgid "What it looks for"
+msgstr "Qué busca"
+
+#: core/admin.py
+msgid "When it is skipped"
+msgstr "Cuándo se saltea"

@@ -2,6 +2,92 @@
 
 ## v0.5.1
 
+## 2026-12-03 — utopia-crm-ladiaria-231-sacar-reemplaza-uno Se saca la opción «Reemplaza uno» de las reglas de precio, que nunca funcionó
+
+- **Las reglas de precio ya no tienen la opción «Reemplaza uno» ni el campo «Producto a reemplazar»** (it/utopia-crm-ladiaria#231). Quedó a medio hacer: si una regla con esa opción se cumplía, el CRM no podía calcular el precio. Ninguna regla la usaba
+- Las reglas que «Los reemplaza» y las que «Agrega» funcionan igual que antes: ningún precio cambia
+- **Nota para actualizar otra instalación:** la migración se frena, sin borrar nada, si encuentra reglas con esa opción o con un producto a reemplazar. Hay que cambiarlas o borrarlas antes de migrar
+- Deployment: se requieren migraciones (borra la columna del producto a reemplazar, vacía en la diaria)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — utopia-crm-ladiaria-230-ayuda-reglas-de-precio La ficha de una regla de precio explica qué hace
+
+- **Cada campo de la ficha de una regla de precio tiene un nombre que dice lo que hace y su texto de ayuda** (it/utopia-crm-ladiaria#230). Por ejemplo, «Qué cuenta», «Productos que busca» y «Qué hace», en vez de los nombres internos. Las opciones también cambian de nombre: «Pool OR cualquiera» pasa a ser «Todos los productos de la suscripción (no mira la lista)»
+- **La ficha está en secciones** (qué busca, qué hace, cuándo se saltea) y arriba explica en dos líneas qué es una regla de precio, con un enlace a cómo funcionan, con diagramas y ejemplos. Cada instalación puede apuntar ese enlace a su propio manual
+- La opción «Reemplaza uno» dice que no funciona: una regla con esa opción, si se cumple, impide calcular el precio
+- Las reglas funcionan igual que antes: ningún precio cambia
+- Deployment: se requieren migraciones (sólo los textos, sin cambiar las tablas) y compilar las traducciones. Opcional: el setting del enlace a la ayuda
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — utopia-crm-ladiaria-229-sacar-descuentos-avanzados Se sacan los «Descuentos avanzados», que nunca funcionaron
+
+- **El tipo de producto «Descuento avanzado» y la pantalla «Descuentos avanzados» del admin dejan de existir** (it/utopia-crm-ladiaria#229). Quedaron a medio hacer en 2022: la facturación nunca los aplicó, así que un producto de ese tipo no descontaba nada
+- **Los descuentos por porcentaje se ven con el ícono de descuento** en la ficha del contacto y en las pantallas del registro de ventas. Hasta ahora aparecían como «Producto en papel»
+- **Nota para actualizar otra instalación:** la migración se frena, sin borrar nada, si encuentra productos de tipo «Descuento avanzado» o filas de descuentos avanzados. Hay que cambiarles el tipo a esos productos y borrar esas filas antes de migrar
+- Deployment: se requieren migraciones (borra las dos tablas de los descuentos avanzados, vacías) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — utopia-crm-ladiaria-90-otro-no-cuenta-por-cantidad Los productos «Otro» nunca cuentan para el descuento por cantidad
+
+- **Un producto «Otro» (un libro, una colaboración) ya no cuenta para el descuento por cantidad, tenga o no tildado «Fuera de los descuentos generales»** (it/utopia-crm-ladiaria#90). Antes, uno agregado sin el tilde hacía que una suscripción de un solo producto contara como de dos, y le daba el descuento. Dependía de que quien cargaba el producto se acordara del tilde
+- Las ayudas de «Tipo» y de «Fuera de los descuentos generales» lo dicen
+- Una suscripción que ya tenía el descuento sólo por un producto «Otro» sin el tilde deja de tenerlo desde su próxima factura
+- Deployment: se requieren migraciones (sólo los textos de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — utopia-crm-ladiaria-226-ayuda-ficha-producto La ficha del producto explica cada campo
+
+- **Cada campo de la ficha del producto tiene su texto de ayuda**: qué decide y qué pasa si se cambia en un producto que ya se vende. Por ejemplo, que cambiar el precio vale desde la próxima factura de todas las suscripciones que lo tienen, que «Activo» no saca al producto de las facturas, y que la factura toma la dirección y la ruta del producto con la prioridad más baja (it/utopia-crm-ladiaria#226)
+- **«Tiene un descuento implícito» pasa a llamarse «Fuera de los descuentos generales»**, que es lo que hace: el producto no cuenta para el descuento por cantidad ni recibe los descuentos porcentuales sin producto objetivo. Se tilda en los productos que ya traen su descuento en el precio y en los de única vez (it/utopia-crm-ladiaria#90)
+- Los campos que el CRM no usa (frecuencia de facturación, tipo de renovación, período de suscripción, código interno) dicen que son informativos, y se corrigen las ayudas de «Se puede ofrecer», «Producto objetivo», «Tipo de suscripción del CMS» y «Categoría del descuento»
+- Deployment: se requieren migraciones (sólo los textos, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — utopia-crm-ladiaria-227-texto-unica-vez Los textos de «Única vez» ya no dicen que el producto no se entrega
+
+- **Un producto de «Única vez» no pide dirección en la suscripción, pero puede entregarse**: un libro o una revista se entregan una vez, aparte de las entregas de la suscripción. «Pide dirección» en la ficha del producto, la ayuda de «Periodicidad de edición» y la suscripción gratis decían «no se entrega», que sólo vale para un curso (it/utopia-crm-ladiaria#227)
+- Ahora dicen que no pide dirección en la suscripción y que, si hay que entregarlo, la entrega se coordina aparte. El CRM se comporta igual que antes
+- Deployment: se requieren migraciones (sólo el texto de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — utopia-crm-ladiaria-227-digital-en-la-ficha La ficha del producto muestra «Digital» y si el producto pide dirección
+
+- **«Digital» aparece en la ficha del producto**, en «Información», con su texto de ayuda, y como filtro en la lista de productos. Hasta ahora no estaba en la pantalla: no se podía marcar un producto como digital desde el admin (it/utopia-crm-ladiaria#227)
+- **Un dato nuevo, «Pide dirección», dice si el producto pide dirección al venderlo y por qué**: «Sí: se entrega en papel», «No: es digital, se entrega al email» o «No: es de "Única vez", no se entrega». Muestra lo guardado: cambia al guardar el producto
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — utopia-crm-ladiaria-224-cursos-sin-direccion Los cursos y demás productos de «Única vez» ya no piden dirección
+
+- **Un producto de suscripción con periodicidad «Única vez», como un curso, ya no pide dirección** al venderlo: Agregar producto, Cambio de productos, la retención y la suscripción gratis lo tratan como a un digital (it/utopia-crm-ladiaria#224). No se entrega, y su factura ya iba al email
+- **Qué productos se entregan en papel lo decide una sola regla**: ni digitales ni de «Única vez». La usan los formularios que piden dirección y la facturación, que antes repetían cada uno su versión
+- **En la ficha del producto, «Digital» y «Periodicidad de edición» explican qué deciden**: que el producto no pide dirección y que su factura va al email, y que uno de «Única vez» se saca solo de la suscripción después de facturarse
+- Deployment: se requieren migraciones (sólo los textos de ayuda, sin cambiar las tablas) y compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-02 — gl197-papel-sin-direccion La retención pide la dirección de los productos en papel que se agregan
+
+- **Al agregar un producto en papel desde la retención, se elige su dirección en el mismo formulario**, como en Agregar producto y Cambio de productos. Antes se creaba sin dirección y había que cargarla en la edición de la suscripción: si nadie lo hacía, el producto no entraba en ningún recorrido (it/utopia-crm-ladiaria#197)
+- El selector sugiere la dirección a la que ya va un producto en papel de la suscripción, y si no la dirección por defecto del contacto. Sin dirección, o con la de otro contacto, el formulario vuelve con el error y no se guarda nada. Los productos digitales no la piden
+- Cuando el formulario vuelve por una fecha de inicio inválida, sigue mostrando los productos para agregar
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-11-30 — gl209-bulk-delete-campaign-status-levels Borrar estados de campaña ya no se lleva puestos a los contactos trabajados ni a los exitosos
+
+- **Por defecto, «Borrar estados de campaña en masa» sólo saca de la campaña a los contactos que todavía no se trabajaron** (los que siguen en «No se contactó aún» y no tienen resolución). Hasta ahora borraba a todos los del CSV, también a los que ya se habían llamado y a los que terminaron en venta, y con ellos se perdía lo que las estadísticas de la campaña decían de esos contactos (it/utopia-crm-ladiaria#209)
+- **Se puede elegir borrar más**: también los trabajados menos los exitosos, o todos, también los exitosos
+- **Antes de borrar, la pantalla muestra un resumen** de cuántos contactos del CSV se borran, cuántos se saltean y cuántas actividades pendientes se van con ellos, y recién se borra al confirmar. Las actividades pendientes de los contactos salteados quedan
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-11-30 — gl208-paid-on-traduccion El estado de una factura paga con fecha sale en español
+
+- **Las facturas pagas con fecha de pago dicen «Pago el AAAA-MM-DD»**, en vez de «Paid on AAAA-MM-DD» en inglés. Le pasaba sobre todo a las cobradas por MercadoPago o por débito, que siempre tienen fecha, y hacía parecer que estaban en otro estado que las que dicen «Pago» (it/utopia-crm-ladiaria#208)
+- Es sólo el texto: el estado de la factura no cambia
+- Deployment: no se requieren migraciones (sí compilar las traducciones)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-11-27 — gl205-permiso-ver-metricas Nuevo permiso «Puede ver métricas»
 
 - **Nuevo permiso «Puede ver métricas»**, para dar acceso a las métricas a quien no tiene que estar en Finanzas ni en Admins (it/utopia-crm-ladiaria#205)

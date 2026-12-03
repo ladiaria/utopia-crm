@@ -163,11 +163,11 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
         if product_id in products
     }
 
-    subscription_product_list, discount_product_list, other_product_list, advanced_discount_list = [], [], [], []
+    subscription_product_list, discount_product_list, other_product_list = [], [], []
 
     # 1. partition the input by discount products / non discount products
     for product, copies in product_data.values():
-        if product.type in ('D', 'P', 'A'):  # Discount, Percentage and Advanced discounts
+        if product.type in ('D', 'P'):  # Discount and Percentage discounts
             discount_product_list.append(product)
         elif product.type == "S":  # Subscription products
             subscription_product_list.append(product)
@@ -178,7 +178,6 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
         print("Discount products:", discount_product_list)
         print("Subscription products:", subscription_product_list)
         print("Other products:", other_product_list)
-        print("Advanced discount products:", advanced_discount_list)
     # 2. obtain 2 total cost amounts: affectable/non-affectable by discounts
     total_affectable, total_non_affectable = 0, 0
     for product in subscription_product_list:
@@ -295,8 +294,6 @@ def calc_price_from_products(products_with_copies, frequency, debug_id="", creat
             total_non_affectable -= discount_amount
         elif product.type == 'P':
             percentage_discount = product  # only one percentage discount product (the last one found in the list).
-        elif product.type == 'A':
-            advanced_discount_list.append(product)
 
     if debug:
         print(
@@ -513,7 +510,11 @@ def process_products(input_product_dict: dict) -> dict:
         temporary_exclude_list = []
         for input_product in input_products_list:
             if pricerule.wildcard_mode == "pool_or_any":
-                if not input_product.has_implicit_discount:
+                # "Any product" counts the subscription's products for quantity discounts. An "Other" product (a book,
+                # a donation) never counts, checked or not: it is charged apart, with no discounts
+                # (it/utopia-crm-ladiaria#90). The other modes, which count the products in the rule's pool, are
+                # unchanged.
+                if not input_product.has_implicit_discount and input_product.type != Product.ProductTypeChoices.OTHER:
                     if input_product.type in "DP" and input_product.target_product:
                         temporary_exclude_list.append(input_product.target_product)
                     else:
@@ -557,13 +558,6 @@ def process_products(input_product_dict: dict) -> dict:
                         and not pricerule_resulting_product.has_implicit_discount
                     ):
                         non_discount_added += 1
-                elif pricerule.mode == 2:
-                    # This is if we only need to change one product into another. WIP.
-                    output_dict[pricerule.choose_one_product.id] = products_in_list_and_pool[0][1]
-                    # We're only going to replace the chosen product from the mix.
-                    input_products_list = [
-                        product for product in input_products_list if product != pricerule.choose_one_product
-                    ]
                 elif pricerule.mode == 3:
                     # We just add an extra product to the list. We're not going to remove them from input products.
                     # Again we take the copies from the first product on the list. This might be dangerous, and might

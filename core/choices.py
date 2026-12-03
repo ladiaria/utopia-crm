@@ -240,16 +240,23 @@ PRODUCT_EDITION_FREQUENCY = (
     (4, _("One-shot")),
     (5, _("Others")),
 )
+# Billed once and removed from the subscription after its invoice. Asks no address in the subscription: see
+# Product.needs_address
+PRODUCT_EDITION_FREQUENCY_ONE_SHOT = 4
 
+# Price rules: how they work, with diagrams and examples, is in docs/en/price_rules.md (it/utopia-crm-ladiaria#230).
 PRICERULE_MODE_CHOICES = (
-    (1, _("Replace all")),
-    (2, _("Replace one")),
-    (3, _("Add new")),
+    (1, _("Replace them with the resulting product")),
+    # 2 was "Replace one": it never worked and was removed (it/utopia-crm-ladiaria#231). Do not reuse the value.
+    (3, _("Add the resulting product")),
 )
 
-PRICERULE_WILDCARD_MODE_CHOICES = (("pool_and_any", _("Pool AND Any")), ("pool_or_any", _("Pool OR Any")))
+PRICERULE_WILDCARD_MODE_CHOICES = (
+    ("pool_and_any", _("One it looks for, plus any other product")),
+    ("pool_or_any", _("Every product of the subscription (ignores the list)")),
+)
 
-PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES = (("eq", _("Equal than")), ("gt", _("Greater than")))
+PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES = (("eq", _("Exactly")), ("gt", _("More than")))
 
 DYNAMIC_CONTACT_FILTER_MODES = [
     (1, _("At least one of the products")),
@@ -265,16 +272,6 @@ ENVELOPE_CHOICES = (
 DEBTOR_CONCACTS_CHOICES = (
     (1, _("Exclude debtors")),
     (2, _("Only debtors")),
-)
-
-DISCOUNT_VALUE_MODE_CHOICES = (
-    (1, _("Integer")),
-    (2, _("Percentage")),
-)
-
-DISCOUNT_PRODUCT_MODE_CHOICES = (
-    (1, _("Find at least one product")),
-    (2, _("Find all products")),
 )
 
 EMAIL_REPLACEMENT_STATUS_CHOICES = (

@@ -6,17 +6,44 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, TemplateView
 
-from core.choices import ACTIVITY_STATUS
+from core.choices import ACTIVITY_STATUS, CAMPAIGN_STATUS, SALE_RESOLUTIONS
 from core.mixins import BreadcrumbsMixin
 from core.models import Activity, ContactCampaignStatus
 from core.utils import read_uploaded_csv
-from support.forms import BulkDeleteCampaignStatusForm
+from support.choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE as SCOPE
+from support.forms import BulkDeleteCampaignStatusConfirmForm, BulkDeleteCampaignStatusForm
+
+
+# A contact not worked yet in the campaign: nobody called it nor closed it.
+NOT_WORKED_Q = Q(status=CAMPAIGN_STATUS.NOT_YET_CONTACTED) & (
+    Q(campaign_resolution__isnull=True) | Q(campaign_resolution="")
+)
+SUCCESSFUL_Q = Q(campaign_resolution__in=SALE_RESOLUTIONS)
+
+
+def campaign_statuses_in_scope(statuses, scope):
+    """Narrows a ContactCampaignStatus queryset to the ones the bulk delete removes with this scope."""
+    if scope == SCOPE.NOT_WORKED:
+        return statuses.filter(NOT_WORKED_Q)
+    if scope == SCOPE.NOT_SUCCESSFUL:
+        return statuses.exclude(SUCCESSFUL_Q)
+    return statuses
+
+
+def open_campaign_activities(contact_ids, campaign):
+    return Activity.objects.filter(
+        contact_id__in=contact_ids,
+        campaign=campaign,
+        status__in=[ACTIVITY_STATUS.PENDING, ACTIVITY_STATUS.DELAYED],
+    )
 
 
 class CampaignManagementMenuView(UserPassesTestMixin, TemplateView):
@@ -32,15 +59,18 @@ campaign_management_menu = login_required(CampaignManagementMenuView.as_view())
 
 class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormView):
     """
-    View for bulk deleting ContactCampaignStatus records.
+    View for bulk deleting ContactCampaignStatus records, in two steps.
 
-    Allows managers to upload a CSV file with contact IDs and select a campaign.
-    All ContactCampaignStatus records matching the contact IDs and campaign will be deleted.
+    The first step uploads a CSV file with contact IDs, a campaign and a scope, and shows a summary of what would be
+    deleted and what would be skipped. Nothing is deleted until the second step confirms it. By default only the
+    contacts not worked yet in the campaign are removed: the worked ones, and above all the successful ones, carry the
+    campaign's results.
 
-    Access: Only users in the 'Managers' group can access this view.
+    Access: superusers and the 'Admins' group.
     """
 
     template_name = "campaign_management/bulk_delete_campaign_status.html"
+    confirm_template_name = "campaign_management/bulk_delete_campaign_status_confirm.html"
     form_class = BulkDeleteCampaignStatusForm
     success_url = reverse_lazy("bulk_delete_campaign_status")
 
@@ -64,6 +94,11 @@ class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormVi
             return self.download_template()
         return super().get(request, *args, **kwargs)
 
+    def post(self, request, *args, **kwargs):
+        if "confirm" in request.POST:
+            return self.confirm()
+        return super().post(request, *args, **kwargs)
+
     def download_template(self):
         """Generate and return a CSV template file."""
         response = HttpResponse(content_type="text/csv")
@@ -77,12 +112,8 @@ class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormVi
 
         return response
 
-    def form_valid(self, form):
-        """Process the form and delete ContactCampaignStatus records."""
-        csv_file = form.cleaned_data["csv_file"]
-        campaign = form.cleaned_data["campaign"]
-
-        # Parse contact IDs from CSV
+    def read_contact_ids(self, csv_file):
+        """The contact IDs of the CSV, without repeating any, or None (after warning) if a row has no contact ID."""
         contact_ids = []
         csv_reader, _delimiter = read_uploaded_csv(csv_file)
 
@@ -112,30 +143,81 @@ class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormVi
                         "'contact_id', 'id', 'contact id', or 'contactid'"
                     ),
                 )
-                return redirect(self.success_url)
+                return None
 
+        return list(dict.fromkeys(contact_ids))
+
+    def form_valid(self, form):
+        """First step: read the CSV and show what would be deleted, without deleting anything."""
+        campaign = form.cleaned_data["campaign"]
+        scope = form.cleaned_data["scope"]
+
+        contact_ids = self.read_contact_ids(form.cleaned_data["csv_file"])
+        if contact_ids is None:
+            return redirect(self.success_url)
         if not contact_ids:
             messages.warning(self.request, _("No valid contact IDs found in the CSV file."))
             return redirect(self.success_url)
 
-        # Fetch records before deletion so we can log which contacts were removed
-        ccs_to_delete = list(
-            ContactCampaignStatus.objects.filter(contact_id__in=contact_ids, campaign=campaign).select_related(
-                "contact"
-            )
+        statuses = ContactCampaignStatus.objects.filter(contact_id__in=contact_ids, campaign=campaign)
+        counts = statuses.aggregate(
+            found=Count("id"), not_worked=Count("id", filter=NOT_WORKED_Q), successful=Count("id", filter=SUCCESSFUL_Q)
         )
+        groups = [
+            {"label": _("Not worked yet"), "count": counts["not_worked"], "deleted": True},
+            {
+                "label": _("Already worked, not successful"),
+                "count": counts["found"] - counts["not_worked"] - counts["successful"],
+                "deleted": scope != SCOPE.NOT_WORKED,
+            },
+            {"label": _("Successful (sale)"), "count": counts["successful"], "deleted": scope == SCOPE.ALL},
+        ]
+        to_delete = sum(group["count"] for group in groups if group["deleted"])
+        deleted_contact_ids = campaign_statuses_in_scope(statuses, scope).values("contact_id")
 
-        # Delete ContactCampaignStatus records, along with the activities that are still open for the same
-        # contacts on the same campaign. Activities point directly to the campaign, so leaving them behind
-        # keeps the contact in the seller console queue for a campaign they are no longer part of.
+        confirm_form = BulkDeleteCampaignStatusConfirmForm(
+            initial={"campaign": campaign.pk, "scope": scope, "contact_ids": ",".join(map(str, contact_ids))}
+        )
+        context = self.get_context_data(
+            form=form,
+            confirm_form=confirm_form,
+            campaign=campaign,
+            scope_label=SCOPE(scope).label,
+            groups=groups,
+            total=len(contact_ids),
+            not_in_campaign=len(contact_ids) - counts["found"],
+            to_delete=to_delete,
+            skipped=counts["found"] - to_delete,
+            activities_to_delete=open_campaign_activities(deleted_contact_ids, campaign).count(),
+        )
+        return TemplateResponse(self.request, self.confirm_template_name, context)
+
+    def confirm(self):
+        """Second step: delete the statuses the summary showed, along with their open activities."""
+        form = BulkDeleteCampaignStatusConfirmForm(self.request.POST)
+        if not form.is_valid():
+            messages.error(self.request, _("The confirmation was not valid. Please upload the CSV file again."))
+            return redirect(self.success_url)
+        campaign = form.cleaned_data["campaign"]
+        contact_ids = form.cleaned_data["contact_ids"]
+        statuses = ContactCampaignStatus.objects.filter(contact_id__in=contact_ids, campaign=campaign)
+
+        # Delete the ContactCampaignStatus records in scope, along with the activities that are still open for the
+        # same contacts on the same campaign. Activities point directly to the campaign, so leaving them behind keeps
+        # the contact in the seller console queue for a campaign they are no longer part of. The skipped contacts
+        # stay in the campaign, so their activities stay too. The rows are locked so that a contact a seller works
+        # in the meantime is not deleted under a scope that would have skipped it.
         with transaction.atomic():
-            deleted_activities, _unused = Activity.objects.filter(
-                contact_id__in=contact_ids,
-                campaign=campaign,
-                status__in=[ACTIVITY_STATUS.PENDING, ACTIVITY_STATUS.DELAYED],
-            ).delete()
+            found = statuses.count()
+            ccs_to_delete = list(
+                campaign_statuses_in_scope(statuses, form.cleaned_data["scope"])
+                .select_related("contact")
+                .select_for_update(of=("self",))
+            )
+            deleted_contact_ids = [ccs.contact_id for ccs in ccs_to_delete]
+            deleted_activities, _unused = open_campaign_activities(deleted_contact_ids, campaign).delete()
             deleted_count, _unused = ContactCampaignStatus.objects.filter(
-                contact_id__in=contact_ids, campaign=campaign
+                pk__in=[ccs.pk for ccs in ccs_to_delete]
             ).delete()
 
         # Log each deletion via Django admin LogEntry (persisted in DB, visible in admin)
@@ -171,6 +253,14 @@ class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormVi
                 total=len(contact_ids),
             ),
         )
+        skipped = found - deleted_count
+        if skipped:
+            messages.info(
+                self.request,
+                _("{skipped} contact(s) already worked in the campaign were skipped and remain in it.").format(
+                    skipped=skipped
+                ),
+            )
 
         return redirect(self.success_url)
 
