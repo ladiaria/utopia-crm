@@ -193,6 +193,10 @@ BILLING_EXTRA_DAYS = 2
 # invoices. A subscription in another currency is not billed by bill_subscription (there are no prices in it).
 DEFAULT_CURRENCY = "UYU"
 
+# Where the price rule form links to, to explain how price rules work. Point it to your own manual (for instance, one
+# with your real rules and products) in local_settings.py.
+PRICE_RULES_HELP_URL = "https://github.com/ladiaria/utopia-crm/blob/main/docs/en/price_rules.md"
+
 # Issue statuses
 ISSUE_STATUS_NEW = "new"
 ISSUE_STATUS_PENDING = "pending"
