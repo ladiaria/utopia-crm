@@ -1,6 +1,7 @@
 {% extends "adminlte/base.html" %}
 {% load static i18n %}
 {% block extra_js %}
+  <script src="{% static 'js/digits_only.js' %}"></script>
   <script type="text/javascript">
   $(function(){
     $("#product_select").change(function() {
@@ -99,8 +100,12 @@
                             placeholder="{% trans 'Custom notes for issue (only for special routes)' %}"></textarea>
                 </td>
                 <td>
-                  <input class="form-control"
-                         type="number"
+                  <input class="form-control digits-only"
+                         type="text"
+                         inputmode="numeric"
+                         pattern="[0-9]*"
+                         title="{% trans 'Only whole numbers, without commas, dots or signs' %}"
+                         autocomplete="off"
                          name="sp-{{ sp.id }}"
                          value="{{ sp.route.number|default_if_none:'' }}"
                          size="2"

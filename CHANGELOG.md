@@ -2,6 +2,22 @@
 
 ## v0.5.1
 
+## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros
+
+- **En «Asignar suscripciones a rutas», «Rutear suscripciones futuras», «Cambiar ruta» y «Ordenar ruta», la ruta y el orden aceptan sólo números enteros** (CRM-2). Con una coma, un punto o un signo menos, el campo se pone en rojo y no deja guardar hasta corregirlo. Lo escrito no se cambia solo: sacarle la coma a «50,5» dejaría «505», que es otra ruta
+- Si igual llega un valor así, la pantalla avisa en qué fila está el error en vez de dar un error del sistema, como pasaba al cambiar u ordenar rutas y al cambiar las rutas de una suscripción
+- **En «Ordenar ruta», las instrucciones de reparto ya no se borran.** El campo sólo aceptaba números: una instrucción con texto se veía vacía y se borraba al cambiar el orden de esa fila
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — CRM-1 Al asignar una ruta especial se crea la incidencia «No entregado», con su motivo
+
+- **Asignar una ruta especial desde «Asignar suscripciones a rutas» o «Rutear suscripciones futuras» crea una incidencia «No entregado» para la suscripción**, igual que al rerutear: una por suscripción, aunque vayan varios días a la ruta especial (CRM-1)
+- **Antes de guardar se pide el motivo, que es obligatorio y queda como nota de la incidencia.** Se pide en una ventana con todas las suscripciones que van a una ruta especial, con un campo para copiar el mismo motivo en todas. Si se cierra esa ventana, no se guarda nada; si falta un motivo o una ruta no existe, tampoco, y la pantalla vuelve con lo que se había escrito
+- Después de guardar, «Rutear suscripciones futuras» vuelve a esa misma pantalla (antes iba a la de las activas) y las dos mantienen el filtro por producto
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-03 — utopia-crm-ladiaria-231-sacar-reemplaza-uno Se saca la opción «Reemplaza uno» de las reglas de precio, que nunca funcionó
 
 - **Las reglas de precio ya no tienen la opción «Reemplaza uno» ni el campo «Producto a reemplazar»** (it/utopia-crm-ladiaria#231). Quedó a medio hacer: si una regla con esa opción se cumplía, el CRM no podía calcular el precio. Ninguna regla la usaba
