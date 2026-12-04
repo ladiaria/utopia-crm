@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
+
+- **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno
+- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta funciona como siempre: los productos quedan sin ruta
+- Guarda todo o nada: con un número que no es entero, una ruta que no existe o una ruta especial, no se guarda ninguna fila. Las rutas especiales se asignan después de ejecutado el cambio, en «Asignar suscripciones a rutas», que crea su incidencia
+- Deployment: se requieren migraciones (agrega la ruta a las tareas programadas); compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros
 
 - **En «Asignar suscripciones a rutas», «Rutear suscripciones futuras», «Cambiar ruta» y «Ordenar ruta», la ruta y el orden aceptan sólo números enteros** (CRM-2). Con una coma, un punto o un signo menos, el campo se pone en rojo y no deja guardar hasta corregirlo. Lo escrito no se cambia solo: sacarle la coma a «50,5» dejaría «505», que es otra ruta
