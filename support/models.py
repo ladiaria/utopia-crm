@@ -395,6 +395,14 @@ class ScheduledTask(models.Model):
     ends = models.ForeignKey("support.ScheduledTask", blank=True, null=True, on_delete=models.SET_NULL)
     label_message = models.CharField(max_length=40, blank=True, null=True)
     special_instructions = models.TextField(blank=True, null=True)
+    route = models.ForeignKey(
+        "logistics.Route",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name=_("Route"),
+        help_text=_("Address changes only: the route the products get when the change runs. The order stays empty."),
+    )
     history = HistoricalRecords()
 
     def get_category(self):
@@ -483,7 +491,8 @@ class ScheduledTask(models.Model):
                         rc.save()
 
                 sp.address = self.address
-                sp.route = None
+                # The route logistics assigned in advance, if any. The order is never known before: it stays empty
+                sp.route = self.route
                 sp.order = None
                 sp.label_message = self.label_message
                 sp.special_instructions = self.special_instructions
