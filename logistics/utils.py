@@ -1,7 +1,23 @@
 # coding=utf-8
 from django.conf import settings
+from django.db.models import Exists, OuterRef
 from django.utils.translation import gettext_lazy as _
-from support.models import Issue, IssueSubcategory, IssueStatus
+from support.models import Issue, IssueSubcategory, IssueStatus, ScheduledTask
+
+
+def pending_address_changes():
+    """
+    The address changes that have not run yet and that logistics can route in advance: the ones with an address (one
+    whose address was deleted cannot run) and at least one paper product (digital products never get a route).
+    """
+    paper_products = ScheduledTask.subscription_products.through.objects.filter(
+        scheduledtask_id=OuterRef("pk"),
+        subscriptionproduct__product__type="S",
+        subscriptionproduct__product__digital=False,
+    )
+    return ScheduledTask.objects.filter(category="AC", completed=False, address__isnull=False).filter(
+        Exists(paper_products)
+    )
 
 
 def create_issue_for_special_route(subscription, route_number=None, user=None, custom_notes=None, route_numbers=None):

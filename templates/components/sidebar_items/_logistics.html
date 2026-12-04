@@ -1,6 +1,7 @@
 {% load core_tags i18n %}
 {% url 'assign_routes' as assign_routes %}
 {% url 'assign_routes_future' as assign_routes_future %}
+{% url 'assign_routes_address_changes' as assign_routes_address_changes %}
 {% url 'order_route_list' as order_route_list %}
 {% url 'print_unordered_subscriptions' as print_unordered_subscriptions %}
 {% url 'change_route_default' as change_route_default %}
@@ -35,6 +36,13 @@
          class="nav-link {% if request.path == assign_routes_future %}active{% endif %}">
         <i class="nav-icon fas fa-list"></i>
         <p>{% trans "Assign future subscriptions to routes" %}</p>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href='{{ assign_routes_address_changes }}'
+         class="nav-link {% if request.path == assign_routes_address_changes %}active{% endif %}">
+        <i class="nav-icon fas fa-list"></i>
+        <p>{% trans "Route address changes" %}</p>
       </a>
     </li>
     <li class="nav-item">

@@ -13675,3 +13675,164 @@ msgstr "Qué busca"
 #: core/admin.py
 msgid "When it is skipped"
 msgstr "Cuándo se saltea"
+
+#: logistics/views.py
+#, python-brace-format
+msgid "Contact {}: write the reason for the special route {}"
+msgstr "Contacto {}: escribí el motivo de la ruta especial {}"
+
+#: logistics/views.py
+#, python-brace-format
+msgid ""
+"Contact {}: the 'not delivered' issue could not be created, check the issue "
+"status and subcategory settings. No route was saved."
+msgstr ""
+"Contacto {}: no se pudo crear la incidencia «No entregado», revisá la "
+"configuración del estado y la subcategoría de incidencias. No se guardó "
+"ninguna ruta."
+
+#: logistics/templates/assign_routes.html
+msgid "Assigning a special route"
+msgstr "Asignar una ruta especial"
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"creates a “not delivered” issue for the subscription. Before saving, you "
+"will be asked for the reason."
+msgstr ""
+"crea una incidencia «No entregado» para la suscripción. Antes de guardar, se "
+"te va a pedir el motivo."
+
+#: logistics/templates/assign_routes.html
+msgid "Subscriptions going to a special route"
+msgstr "Suscripciones que van a una ruta especial"
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"A “not delivered” issue will be created for each of these subscriptions. "
+"Write the reason: it will be the issue's notes."
+msgstr ""
+"Para cada una de estas suscripciones se va a crear una incidencia «No "
+"entregado». Escribí el motivo: va a ser la nota de la incidencia."
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"Nothing is saved until you confirm. If you close this window, no route or "
+"issue is saved."
+msgstr ""
+"No se guarda nada hasta que confirmes. Si cerrás esta ventana, no se guarda "
+"ninguna ruta ni incidencia."
+
+#: logistics/templates/assign_routes.html
+msgid "Confirm and save"
+msgstr "Confirmar y guardar"
+
+#: logistics/templates/assign_routes.html
+msgid "Reason for the special route (required)"
+msgstr "Motivo de la ruta especial (obligatorio)"
+
+#: logistics/templates/assign_routes.html
+msgid "Same reason for all of them"
+msgstr "Mismo motivo para todas"
+
+#: logistics/templates/assign_routes.html
+msgid "Copy to the empty ones"
+msgstr "Copiar en las vacías"
+
+#: logistics/views.py
+#, python-brace-format
+msgid "Contact {} - Product {}: '{}' is not valid, use only whole numbers"
+msgstr "Contacto {} - Producto {}: «{}» no es válido, usá sólo números enteros"
+
+#: logistics/templates/assign_routes.html logistics/templates/change_route.html
+#: logistics/templates/order_route.html
+msgid "Only whole numbers, without commas, dots or signs"
+msgstr "Sólo números enteros, sin comas, puntos ni signos"
+
+#: logistics/templates/assign_routes_address_changes.html:7
+#: logistics/templates/assign_routes_address_changes.html:10
+#: templates/components/sidebar_items/_logistics.html:31
+msgid "Route address changes"
+msgstr "Rutear cambios de dirección"
+
+#: logistics/templates/assign_routes_address_changes.html:15
+msgid "Address changes that have not run yet"
+msgstr "Cambios de dirección sin ejecutar"
+
+#: logistics/templates/assign_routes_address_changes.html:19
+msgid "Without route"
+msgstr "Sin ruta"
+
+#: logistics/templates/assign_routes_address_changes.html:29
+msgid ""
+"When the change runs, its products get the new address with this route. The "
+"order stays empty: order them once the change has run. Changes run the night "
+"before their start date, so assign the route before then."
+msgstr ""
+"Al ejecutarse el cambio, sus productos toman la dirección nueva con esta "
+"ruta. El orden queda vacío: ordenalos una vez ejecutado el cambio. Los "
+"cambios se ejecutan la noche anterior a su fecha de inicio, así que asigná la"
+" ruta antes."
+
+#: logistics/templates/assign_routes_address_changes.html:36
+#, python-format
+msgid ""
+"Special routes (%(routes)s) are not assigned here: assign them in Assign "
+"routes once the change has run, so their issue is created."
+msgstr ""
+"Las rutas especiales (%(routes)s) no se asignan acá: asignalas en Asignar "
+"rutas una vez ejecutado el cambio, para que se cree su incidencia."
+
+#: logistics/templates/assign_routes_address_changes.html:53
+msgid "Start of the change"
+msgstr "Fecha de inicio"
+
+#: logistics/templates/assign_routes_address_changes.html:54
+msgid "Next change"
+msgstr "Próximo cambio"
+
+#: logistics/templates/assign_routes_address_changes.html:116
+msgid "There are no address changes waiting to run."
+msgstr "No hay cambios de dirección esperando para ejecutarse."
+
+#: logistics/templates/assign_routes_address_changes.html:118
+msgid "All the address changes waiting to run already have a route."
+msgstr "Todos los cambios de dirección que esperan ejecutarse ya tienen ruta."
+
+#: logistics/views.py:262
+#, python-brace-format
+msgid "Address change {}: it already ran or no longer exists. Reload the page."
+msgstr ""
+"Cambio de dirección {}: ya se ejecutó o ya no existe. Recargá la página."
+
+#: logistics/views.py:270
+#, python-brace-format
+msgid "Contact {}: '{}' is not valid, use only whole numbers"
+msgstr "Contacto {}: '{}' no es válido, usá sólo números enteros"
+
+#: logistics/views.py:274
+#, python-brace-format
+msgid "Contact {}: Route {} does not exist"
+msgstr "Contacto {}: la ruta {} no existe"
+
+#: logistics/views.py:278
+#, python-brace-format
+msgid ""
+"Contact {}: route {} is a special route. Assign it in Assign routes once the "
+"change has run, so its issue is created."
+msgstr ""
+"Contacto {}: la ruta {} es especial. Asignala en Asignar rutas una vez "
+"ejecutado el cambio, para que se cree su incidencia."
+
+#: logistics/views.py:338
+#, python-brace-format
+msgid "Routes updated: {}"
+msgstr "Rutas actualizadas: {}"
+
+#: support/models.py:379
+msgid ""
+"Address changes only: the route the products get when the change runs. The "
+"order stays empty."
+msgstr ""
+"Sólo para cambios de dirección: la ruta que toman los productos al ejecutarse"
+" el cambio. El orden queda vacío."
