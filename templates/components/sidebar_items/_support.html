@@ -6,12 +6,17 @@
 {% url "scheduled_task_filter" as scheduled_task_filter %}
 {% url "subscription_end_date_list" as subscription_end_date_list %}
 {% url "tag_analysis" as tag_analysis %}
+{% subscriptions_in_excluded_routes as in_excluded_routes %}
 <li class="nav-item has-treeview">
   <a href="#" class="nav-link">
     <i class="nav-icon fas fa-headset"></i>
     <p>
       {% trans "Support" %}
       <i class="fas fa-angle-left right"></i>
+      {% if in_excluded_routes %}
+        <span class="badge badge-danger right"
+              title="{% trans "Subscriptions in routes excluded from billing" %}">{{ in_excluded_routes }}</span>
+      {% endif %}
     </p>
   </a>
   <ul class="nav nav-treeview">
@@ -33,7 +38,13 @@
       <a href="{{ list_routes }}"
          class="nav-link {% if request.path == list_routes %}active{% endif %}">
         <i class="nav-icon fas fa-route"></i>
-        <p>{% trans "Routes" %}</p>
+        <p>
+          {% trans "Routes" %}
+          {% if in_excluded_routes %}
+            <span class="badge badge-danger right"
+                  title="{% trans "Subscriptions in routes excluded from billing" %}">{{ in_excluded_routes }}</span>
+          {% endif %}
+        </p>
       </a>
     </li>
     <li class="nav-item">

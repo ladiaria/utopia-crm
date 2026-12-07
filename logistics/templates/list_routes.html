@@ -24,6 +24,21 @@
 {% endblock title %}
 
 {% block content %}
+{% if excluded_routes %}
+<div class="callout callout-danger">
+  <h5><i class="fas fa-exclamation-triangle text-danger"></i> {% trans "Routes excluded from billing" %}</h5>
+  <p class="mb-2">{% trans "Products in these routes are neither delivered nor billed until they are moved to another route." %}</p>
+  {% for route in excluded_routes %}
+    <span class="mr-3 text-nowrap">
+      {{ route.number }} · {{ route.name }}
+      <span class="badge {% if route.products_count %}badge-danger{% else %}badge-secondary{% endif %}">{{ route.products_count }}</span>
+      {% if route.products_count and request.user|in_group:"Logistics" %}
+        <a href="{% url "change_route" route.number %}" target="_blank">{% trans "Reroute" %}</a>
+      {% endif %}
+    </span>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="card">
   <div class="card-header">
     <h1 class="card-title">{% trans "All routes" %}</h1>
