@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-10 Rutas especiales: se cobra lo que se entrega, y se ven en el menú
+
+- **Un producto en una ruta excluida de la facturación (las rutas especiales: «Mal dirección», «Muy lejos»…) no se factura, pero el resto de la suscripción sí** (CRM-10). Con el papel en «Mal dirección» y el digital, se cobra el digital; antes no se cobraba nada. Los descuentos que eran sólo para el producto en ruta especial tampoco se aplican. Si todos los productos están en rutas especiales, no se factura, como antes
+- **Menú «Gestión de comunidad» (antes «Atención al cliente»): un número en rojo con las suscripciones activas que tienen algún producto en una ruta especial**, en el título del menú y en Rutas
+- **En Rutas, arriba, cada ruta especial con cuántos productos tiene**, y para Logística el enlace para rerutearlos
+- Deployment: no se requieren migraciones; compilar las traducciones. Va junto con el MR de `utopia-crm-ladiaria`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-07 — CRM-3 Rutear cambios de dirección: cada producto con su ruta
 
 - **En «Rutear cambios de dirección» cada producto tiene su propia ruta** (CRM-3): los productos de un mismo cambio pueden ir a rutas distintas aunque la dirección sea la misma, como en «Asignar suscripciones a rutas». Hay una fila por producto; el nombre, la dirección y las fechas del cambio ocupan las filas de todos sus productos

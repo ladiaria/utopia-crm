@@ -33,7 +33,12 @@ from support.models import Issue, ScheduledTask, ScheduledTaskProduct
 from util.dates import next_business_day, format_date
 from .labels import LogisticsLabel, LogisticsLabel96x30, Roll, Roll96x30
 from .filters import OrderRouteFilter, AddressGeorefFilter
-from .utils import create_issue_for_special_route, pending_address_changes, with_paper_products
+from .utils import (
+    create_issue_for_special_route,
+    excluded_routes_summary,
+    pending_address_changes,
+    with_paper_products,
+)
 
 
 def _not_a_whole_number(sp, value):
@@ -678,6 +683,7 @@ def list_routes(request):
         "list_routes.html",
         {
             "route_list": route_list,
+            "excluded_routes": excluded_routes_summary(),
         },
     )
 

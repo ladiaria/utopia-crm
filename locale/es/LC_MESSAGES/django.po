@@ -5887,7 +5887,7 @@ msgstr "Comisiones"
 #: support/templates/upload_do_not_call_numbers.html:7
 #: templates/components/sidebar_items/_support.html:14
 msgid "Support"
-msgstr "Atención al cliente"
+msgstr "Gestión de comunidad"
 
 #: support/choices.py:16 support/choices.py:35
 #: support/templates/new_issue.html:209
@@ -13912,3 +13912,19 @@ msgstr "Anterior"
 msgid "All the address changes waiting to run are already routed."
 msgstr ""
 "Todos los cambios de dirección que esperan ejecutarse ya están ruteados."
+
+#: templates/components/sidebar_items/_support.html
+msgid "Subscriptions in routes excluded from billing"
+msgstr "Suscripciones en rutas especiales, que no se facturan"
+
+#: logistics/templates/list_routes.html
+msgid "Routes excluded from billing"
+msgstr "Rutas especiales"
+
+#: logistics/templates/list_routes.html
+msgid ""
+"Products in these routes are neither delivered nor billed until they are "
+"moved to another route."
+msgstr ""
+"Los productos en estas rutas no se entregan ni se facturan hasta que se los "
+"pase a otra ruta."
