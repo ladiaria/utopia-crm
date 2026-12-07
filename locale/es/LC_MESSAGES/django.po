@@ -1916,8 +1916,12 @@ msgstr "Este campo debe ser provisto si el contacto es protegido"
 #: core/forms.py:170
 msgid ""
 "Only admins and managers can remove the email from a contact that already "
-"has one."
+"has one. If this contact and another one are the same person, do not move "
+"the email from one to the other: ask an admin to merge them."
 msgstr ""
+"Sólo los administradores y los managers pueden quitarle el email a un "
+"contacto que ya tiene uno. Si este contacto y otro son la misma persona, no "
+"le pases el email de uno al otro: pedile a un administrador que los fusione."
 
 #: core/forms.py:197 core/forms.py:261 core/forms.py:280
 msgid "Open in a new tab"
@@ -1931,8 +1935,14 @@ msgstr ""
 
 #: core/forms.py:283
 #, python-format
-msgid "Contact %(contact_id)s already has this email. %(url_str)s"
-msgstr "El contacto %(contact_id)s ya tiene este email. %(url_str)s"
+msgid ""
+"Contact %(contact_id)s already has this email. If it is the same person, do "
+"not remove the email from that contact: ask an admin to merge both "
+"contacts. %(url_str)s"
+msgstr ""
+"El contacto %(contact_id)s ya tiene este email. Si es la misma persona, no "
+"le quites el email a ese contacto: pedile a un administrador que fusione los "
+"dos. %(url_str)s"
 
 #: core/forms.py:293 core/models.py:1759
 msgid "Frequency of billing in months"

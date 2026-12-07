@@ -28,6 +28,14 @@
 - Deployment: no se requieren migraciones; compilar las traducciones
 - **Author:** Tanya Tree + Claude Opus 5.5
 
+## 2026-12-04 — CRM-5 Sólo administradores y managers pueden quitarle el email a un contacto, también desde la pantalla de edición
+
+- **Desde la pantalla de edición del contacto, sólo administradores y managers pueden quitarle el email a un contacto que ya tiene uno** (CRM-5). La regla existía desde octubre de 2025, pero quedó sólo en el admin cuando la pantalla de edición cambió de formulario en diciembre de 2025
+- **Por qué:** para darle el email a una ficha nueva de una persona que ya tenía otra, se lo sacaban a la vieja en vez de fusionarlas. Así quedaban dos fichas de la misma persona, y la cuenta web seguía atada a la vieja: al validar la venta, la suscripción no se activaba en la web hasta el día siguiente
+- **Los dos mensajes dicen qué hacer:** al querer quitar el email sin permiso, y al poner un email que ya tiene otro contacto, el CRM pide que un administrador fusione las dos fichas
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-03 — utopia-crm-ladiaria-231-sacar-reemplaza-uno Se saca la opción «Reemplaza uno» de las reglas de precio, que nunca funcionó
 
 - **Las reglas de precio ya no tienen la opción «Reemplaza uno» ni el campo «Producto a reemplazar»** (it/utopia-crm-ladiaria#231). Quedó a medio hacer: si una regla con esa opción se cumplía, el CRM no podía calcular el precio. Ninguna regla la usaba

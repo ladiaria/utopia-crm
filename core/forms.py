@@ -138,15 +138,49 @@ class IdDocumentValidationMixin:
             self.add_error("id_document", e)
 
 
-class ContactAdminForm(IdDocumentValidationMixin, EmailValidationForm, forms.ModelForm):
+class EmailRemovalMixin:
+    """
+    Only some roles can remove the email from a contact that already has one.
 
+    When a new contact of a person who already has an older one gets that person's email, the CRM rejects it as
+    duplicated. Removing the email from the older contact to move it to the new one gets around that, but it leaves
+    two contacts for the same person, and the web account stays linked to the older one (removing an email is not
+    sent to the web system). The fix is merging both contacts, so the message says so.
+
+    Both contact forms need the rule: the edit screen used to work with ContactAdminForm and lost it when it moved
+    to ContactUpdateForm (CRM-5).
+    """
+
+    # Add more roles here as needed (e.g., 'Support', 'Finances', etc.)
     ROLES_ALLOWED_TO_REMOVE_EMAIL = [
         'Managers',
         'Admins',
     ]
-    # Allowed roles to remove email from a contact that already has one
-    # Add more roles here as needed (e.g., 'Support', 'Finances', etc.)
 
+    def user_can_remove_email(self):
+        user = getattr(getattr(self, "request", None), "user", None)
+        return bool(
+            user
+            and (user.is_superuser or user.groups.filter(name__in=self.ROLES_ALLOWED_TO_REMOVE_EMAIL).exists())
+        )
+
+    def validate_email_removal(self, cleaned_data):
+        if not (self.instance and self.instance.pk and self.instance.email) or cleaned_data.get("email"):
+            return
+        if not self.user_can_remove_email():
+            self.add_error(
+                "email",
+                forms.ValidationError(
+                    _(
+                        "Only admins and managers can remove the email from a contact that already has one. If this "
+                        "contact and another one are the same person, do not move the email from one to the other: "
+                        "ask an admin to merge them."
+                    )
+                ),
+            )
+
+
+class ContactAdminForm(EmailRemovalMixin, IdDocumentValidationMixin, EmailValidationForm, forms.ModelForm):
     class Meta:
         model = Contact
         fields = "__all__"
@@ -168,28 +202,7 @@ class ContactAdminForm(IdDocumentValidationMixin, EmailValidationForm, forms.Mod
             self.add_error("protection_reason", forms.ValidationError(msg))
         else:
             email = cleaned_data.get("email")
-
-            # Check if the user had an email before
-            if self.instance and self.instance.pk:
-                old_email = self.instance.email  # Original email from DB
-
-                # If had email before and now it's blank
-                if old_email and not email:
-                    # Check user permissions
-                    user = getattr(self, 'request', None) and getattr(self.request, 'user', None)
-
-                    # Check if user is admin or has allowed roles
-                    user_is_allowed = False
-                    if user and (
-                        user.is_superuser
-                        or user.groups.filter(name__in=self.ROLES_ALLOWED_TO_REMOVE_EMAIL).exists()
-                    ):
-                        user_is_allowed = True
-
-                    if not user_is_allowed:
-                        msg = _("Only admins and managers can remove the email from a contact that already has one.")
-                        self.add_error("email", forms.ValidationError(msg))
-
+            self.validate_email_removal(cleaned_data)
             if email:
                 email = self.email_extra_clean(cleaned_data)
 
@@ -227,7 +240,7 @@ class ContactAdminForm(IdDocumentValidationMixin, EmailValidationForm, forms.Mod
         return id_document
 
 
-class ContactUpdateForm(IdDocumentValidationMixin, EmailValidationForm, forms.ModelForm):
+class ContactUpdateForm(EmailRemovalMixin, IdDocumentValidationMixin, EmailValidationForm, forms.ModelForm):
     class Meta:
         model = Contact
         fields = [
@@ -258,6 +271,7 @@ class ContactUpdateForm(IdDocumentValidationMixin, EmailValidationForm, forms.Mo
     def clean(self):
         cleaned_data = super().clean()
         email = cleaned_data.get("email")
+        self.validate_email_removal(cleaned_data)
         if email:
             email = self.email_extra_clean(cleaned_data)
 
@@ -306,7 +320,10 @@ class ContactUpdateForm(IdDocumentValidationMixin, EmailValidationForm, forms.Mo
                 link_label = _("Open in a new tab")
                 url_str = f'<a href="{url}" target="_blank">{link_label}</a>'
                 msg = mark_safe(
-                    _("Contact %(contact_id)s already has this email. %(url_str)s")
+                    _(
+                        "Contact %(contact_id)s already has this email. If it is the same person, do not remove the "
+                        "email from that contact: ask an admin to merge both contacts. %(url_str)s"
+                    )
                     % {"contact_id": contact.id, "url_str": url_str}
                 )
                 raise forms.ValidationError(msg)
