@@ -378,6 +378,18 @@ class ScheduledTask(models.Model):
         verbose_name=_("Route"),
         help_text=_("Address changes only: the route the products get when the change runs. The order stays empty."),
     )
+    issue = models.ForeignKey(
+        "support.Issue",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Issue"),
+        help_text=_(
+            "Address changes only: the 'address change with error' issue created when a special route was assigned in "
+            "advance. If it is still open when the change runs, it becomes 'not delivered'."
+        ),
+    )
     history = HistoricalRecords()
 
     def get_category(self):
@@ -453,28 +465,52 @@ class ScheduledTask(models.Model):
                 sp.save()
 
         elif self.category == 'AC':  # Address change
-            for sp in self.subscription_products.all():
+            from logistics.utils import previous_routes
+
+            subscription_products = list(self.subscription_products.select_related("address", "product", "route"))
+            # Without a route assigned in advance, each product goes back to the route it had at this address
+            back_routes = {} if self.route else previous_routes({self.pk: subscription_products}, {self.pk: self})
+            for sp in subscription_products:
                 if "logistics" not in getattr(settings, "DISABLED_APPS", []) and sp.route:
-                    rc = RouteChange.objects.create(
-                        product=sp.product,
-                        old_route=sp.route,
-                        contact=self.contact,
-                    )
+                    rc = RouteChange(product=sp.product, old_route=sp.route, contact=self.contact)
                     if sp.address:
+                        rc.address = sp.address
                         rc.old_address = u"{} {}".format(sp.address.address_1, sp.address.address_2 or '')
                         rc.old_city = sp.address.city or ''
-                        rc.save()
+                    rc.save()
 
                 sp.address = self.address
-                # The route logistics assigned in advance, if any. The order is never known before: it stays empty
-                sp.route = self.route
+                # The route logistics assigned in advance or the one it had here before, if any. The order is never
+                # known before: it stays empty
+                sp.route = self.route or back_routes.get(self.pk, {}).get(sp.pk)
                 sp.order = None
                 sp.label_message = self.label_message
                 sp.special_instructions = self.special_instructions
                 sp.save()
+            self._issue_to_not_delivered()
 
         self.completed = True
         self.save()
+
+    def _issue_to_not_delivered(self):
+        """
+        The 'address change with error' issue of an address change that runs to a special route becomes 'not delivered':
+        the products are at that address from now on. Only while it is open: a resolved one stays as it is.
+        """
+        special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+        issue = self.issue
+        if not (issue and self.route and self.route.number in special_routes_list) or issue.has_terminal_status():
+            return
+        subcategory_slug = getattr(settings, "ISSUE_SUBCATEGORY_NOT_DELIVERED", "not-delivered")
+        subcategory = IssueSubcategory.objects.filter(slug=subcategory_slug).first()
+        if subcategory is None:
+            return
+        issue.sub_category = subcategory
+        note = gettext("Became 'not delivered' when the address change ran on {}.").format(
+            date.today().strftime("%d/%m/%Y")
+        )
+        issue.notes = f"{issue.notes}\n{note}" if issue.notes else note
+        issue.save()
 
     class Meta:
         verbose_name = _("Scheduled task")

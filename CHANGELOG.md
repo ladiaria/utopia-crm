@@ -5,9 +5,11 @@
 ## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
 
 - **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno
-- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta funciona como siempre: los productos quedan sin ruta
-- Guarda todo o nada: con un número que no es entero, una ruta que no existe o una ruta especial, no se guarda ninguna fila. Las rutas especiales se asignan después de ejecutado el cambio, en «Asignar suscripciones a rutas», que crea su incidencia
-- Deployment: se requieren migraciones (agrega la ruta a las tareas programadas); compilar las traducciones
+- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta a una dirección donde los productos nunca estuvieron funciona como siempre: quedan sin ruta
+- **Una ruta especial crea una incidencia de Servicio «Cambio de dirección con error»**, no «No entregado», porque la persona todavía no recibe en esa dirección. El motivo es opcional: la incidencia ya dice a qué dirección, desde qué fecha y con qué ruta. Si la incidencia sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»; si ya la resolvieron, queda como está
+- **Las vueltas ya quedan ruteadas:** un cambio sin ruta devuelve cada producto a la ruta que tenía en esa dirección, si ya estuvo ahí (la vuelta de la playa). La pantalla muestra «ruta anterior» al lado de cada producto, y esos cambios no aparecen entre los que faltan rutear. Una ruta escrita a mano gana
+- Guarda todo o nada: con un número que no es entero o una ruta que no existe, no se guarda ninguna fila
+- Deployment: se requieren migraciones (la ruta y la incidencia en las tareas programadas, la dirección en los cambios de ruta); configurar `ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR`; compilar las traducciones
 - **Author:** Tanya Tree + Claude Opus 5.5
 
 ## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros

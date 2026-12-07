@@ -1957,6 +1957,10 @@ class Address(models.Model):
                 Subscription.objects.filter(billing_address=source).update(billing_address=self)
                 source.issue_set.update(address=self)
                 source.scheduledtask_set.update(address=self)
+                # SET_NULL, but a way back to this address finds the route the products had here through it
+                from logistics.models import RouteChange
+
+                RouteChange.objects.filter(address=source).update(address=self)
 
                 # Delete the source address. Without its default mark first: deleting a default address tells the web
                 # the contact has no address, and this one already took the mark.

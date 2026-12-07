@@ -2,6 +2,23 @@
 {% load static i18n %}
 {% block extra_js %}
   <script src="{% static 'js/digits_only.js' %}"></script>
+  {{ special_routes_list|json_script:"special-routes" }}
+  <script type="text/javascript">
+    $(function() {
+      // A special route creates an "address change with error" issue: show its optional reason only then
+      var specialRoutes = JSON.parse($("#special-routes").text()).map(Number);
+
+      function toggleReason(input) {
+        var isSpecial = input.value !== "" && specialRoutes.indexOf(Number(input.value)) !== -1;
+        $(input).closest("td").find(".special-route-reason").toggleClass("d-none", !isSpecial);
+      }
+      $("input.task-route").each(function() {
+        toggleReason(this);
+      }).on("input", function() {
+        toggleReason(this);
+      });
+    });
+  </script>
 {% endblock %}
 {% block no_heading %}
   <h1>{% trans "Logistics" %} > {% trans "Route address changes" %}</h1>
@@ -29,13 +46,17 @@
           When the change runs, its products get the new address with this route. The order stays empty: order them
           once the change has run. Changes run the night before their start date, so assign the route before then.
         {% endblocktrans %}
+        {% blocktrans trimmed %}
+          Without a route, each product goes back to the route it had at that address, if it was there before (the
+          way back from the beach house): those changes are already routed and show up in All.
+        {% endblocktrans %}
       </div>
       {% if special_routes_list %}
         <div class="alert alert-warning">
           <i class="fas fa-exclamation-triangle"></i>
           {% blocktrans trimmed with routes=special_routes_list|join:", " %}
-            Special routes ({{ routes }}) are not assigned here: assign them in Assign routes once the change has run,
-            so their issue is created.
+            A special route ({{ routes }}) creates an "address change with error" issue, with an optional reason. If
+            it is still open when the change runs, it becomes "not delivered".
           {% endblocktrans %}
         </div>
       {% endif %}
@@ -70,6 +91,9 @@
                   <td class="small">
                     {% for sp in task.paper_products %}
                       {{ sp.product.name }}
+                      {% if not task.route and sp.back_route %}
+                        <span class="text-muted">· {% trans "previous route" %} {{ sp.back_route.number }}</span>
+                      {% endif %}
                       {% if not forloop.last %}<br />{% endif %}
                     {% endfor %}
                   </td>
@@ -94,11 +118,21 @@
                            pattern="[0-9]*"
                            title="{% trans 'Only whole numbers, without commas, dots or signs' %}"
                            autocomplete="off"
-                           class="form-control digits-only"
+                           class="form-control digits-only task-route"
                            name="task-{{ task.id }}"
                            value="{{ task.form_route }}"
+                           {% if task.back_routes and not task.route %}placeholder="{% trans 'Previous' %}"{% endif %}
                            tabindex="{{ forloop.counter }}"
                            style="min-width:65px" />
+                    <textarea class="form-control form-control-sm mt-1 special-route-reason d-none"
+                              name="reason-{{ task.id }}"
+                              rows="2"
+                              placeholder="{% trans 'Reason for the special route (optional)' %}">{{ task.form_reason }}</textarea>
+                    {% if task.issue %}
+                      <a href="{% url 'view_issue' task.issue_id %}"
+                         class="small text-nowrap"
+                         target="_blank">{% trans "Issue" %} #{{ task.issue_id }}</a>
+                    {% endif %}
                   </td>
                 </tr>
               {% endfor %}
@@ -115,7 +149,7 @@
           {% if show_all %}
             {% trans "There are no address changes waiting to run." %}
           {% else %}
-            {% trans "All the address changes waiting to run already have a route." %}
+            {% trans "All the address changes waiting to run are already routed." %}
           {% endif %}
         </p>
       {% endif %}
