@@ -22,6 +22,10 @@ from util.location_utils import (
 
 # Los botones de "Nueva dirección" que guardan la dirección
 ACCIONES_GUARDAR = ("save", "save_needs_georef", "no_encuentro_direccion")
+SERVICIO_CAIDO = (
+    "El servicio de direcciones no respondió. Probá elegir la sugerencia de nuevo en un rato, o guardá la dirección "
+    "sin georreferenciar."
+)
 
 
 @staff_member_required
@@ -77,6 +81,8 @@ def normalizar_direccion(request, contact_id, address_id):
     direccion, id_calle = sugerencia['direccion'], sugerencia["idCalle"]
     id_localidad, id_portal = sugerencia["idLocalidad"], sugerencia["portalNumber"]
     j = seleccionar_sugerencia(direccion, id_calle, id_localidad, id_portal)
+    if j["servicio_caido"]:
+        messages.error(request, SERVICIO_CAIDO)
     state_obj = address_obj.state
     if j.get("departamento"):
         state_name_slug = slugify(j["departamento"].title())
@@ -89,7 +95,8 @@ def normalizar_direccion(request, contact_id, address_id):
     lat = j["latitud"] if not pd.isna(j["latitud"]) else None
     lng = j["longitud"] if not pd.isna(j["longitud"]) else None
     if not lat or not lng or state_obj is None:
-        messages.warning(request, "Esta sugerencia no tiene valores de georreferenciación.")
+        if not j["servicio_caido"]:
+            messages.warning(request, "Esta sugerencia no tiene valores de georreferenciación.")
         lat, lng = None, None
     form_nuevo = SugerenciaGeorefForm(
         initial={
@@ -181,7 +188,10 @@ def agregar_direccion(request, contact_id):
         if request.POST.get("sugerencias"):
             direccion, id_calle, id_localidad, id_portal = request.POST.get('sugerencias').split("|")
             j = seleccionar_sugerencia(direccion, id_calle, id_localidad, id_portal)
-            if not j or "departamento" not in j or not j["departamento"]:
+            if j["servicio_caido"]:
+                messages.error(request, SERVICIO_CAIDO)
+                return HttpResponseRedirect(reverse("agregar_direccion", args=[contact_id]) + stayhere)
+            if not j["departamento"]:
                 messages.error(request, "El departamento de la dirección sugerida no es válido o está vacío.")
                 return HttpResponseRedirect(reverse("agregar_direccion", args=[contact_id]) + stayhere)
             state_name_slug = slugify(j["departamento"].title())
@@ -305,7 +315,10 @@ def editar_direccion(request, contact_id, address_id):
         elif request.POST.get("sugerencias"):
             direccion, id_calle, id_localidad, id_portal = request.POST.get('sugerencias').split("|")
             j = seleccionar_sugerencia(direccion, id_calle, id_localidad, id_portal)
-            if not j or "departamento" not in j or not j["departamento"]:
+            if j["servicio_caido"]:
+                messages.error(request, SERVICIO_CAIDO)
+                return HttpResponseRedirect(reverse("editar_direccion", args=[contact_id, address_id]))
+            if not j["departamento"]:
                 messages.error(request, "El departamento de la dirección sugerida no es válido o está vacío.")
                 return HttpResponseRedirect(reverse("editar_direccion", args=[contact_id, address_id]))
             state_name_slug = slugify(j["departamento"].title())

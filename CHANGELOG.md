@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-17 Elegir una dirección sugerida ya no da error cuando el servicio de direcciones no responde
+
+- **Si el servicio de direcciones de la IDE no responde, la pantalla lo dice** (CRM-17): al elegir una sugerencia en «Nueva dirección» o en «Editar dirección», un servicio lento daba un error del servidor. Ahora aparece «El servicio de direcciones no respondió»: se puede elegir la sugerencia de nuevo en un rato, o guardar la dirección sin georreferenciar
+- **Elegir una sugerencia hace una sola consulta al servicio, no dos:** es más rápido y tiene menos chances de fallar. Las direcciones y coordenadas que se obtienen son las mismas que antes
+- Cuando el servicio no tiene el número de puerta exacto, la dirección mantiene el número elegido y queda sin coordenadas, como antes, pero sin dejar valores inválidos en el formulario
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-07 — CRM-11 Suscripciones corporativas: nacen corporativas, sus afiliadas siguen a la principal, y tienen su lista
 
 - **Una suscripción que ya existe no se puede pasar a Corporativa ni a Afiliada desde el admin** (CRM-11), y una corporativa con afiliadas activas no puede dejar de serlo. Una corporativa es un contrato que paga varias suscripciones y se crea como tal desde la ficha del contacto. El mensaje de error lleva un enlace a la documentación cuando está configurado

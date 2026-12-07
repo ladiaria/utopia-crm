@@ -1,3 +1,5 @@
+import math
+
 import requests
 from django.conf import settings
 import re
@@ -123,108 +125,64 @@ def autocompletar_direccion(texto, obs, informar_caida=False):
     return result
 
 
-def buscar_direccion(sugerencias, sug_num_calle, sug_num_localidad, sug_num_portal, obs, type="CALLEyPORTAL"):
+def buscar_direccion(sug_num_calle, sug_num_localidad, sug_num_portal, obs):
     """
-    A partir del resultado del autocompletar devuelve una dirección exacta con geolocalización
+    Looks up the exact address of a chosen suggestion, with its coordinates, in the "find" service.
+
+    Returns None when the service did not answer, so the caller can say so instead of treating it as an address with
+    no coordinates. Otherwise returns a dict; "latitud" and "longitud" are None when the service has no coordinates for
+    that door number (it sometimes answers with a nearby one, marked "Aproximado"), and the dict is empty when the
+    service does not know the street at all.
+
+    It used to ask the autocomplete service again and merge both answers. That second request added nothing "find"
+    does not already return, and when it timed out the merge returned an error string that the caller read as an
+    address: a 500 on "Nueva dirección".
     """
-    url = settings.SERVICIO_BUSQUEDA_DIRECCION
     sug_num_calle = int(sug_num_calle)
     sug_num_localidad = int(sug_num_localidad)
     sug_num_portal = int(sug_num_portal)
-
     params = {"idcalle": sug_num_calle, "portal": sug_num_portal, "type": "CALLEyPORTAL"}
-    direcciones = _georef_get(url, params)
-    if not direcciones:
+    direcciones = _georef_get(settings.SERVICIO_BUSQUEDA_DIRECCION, params)
+    if direcciones is None:
         return None
 
-    # Check structure of sugerencias
+    misma_calle = [
+        d
+        for d in direcciones
+        if d.get("type") == "CALLEyPORTAL"
+        and d.get("idCalle") == sug_num_calle
+        and d.get("idLocalidad") == sug_num_localidad
+    ]
+    if not misma_calle:
+        return {}
+    exacta = next((d for d in misma_calle if d.get("portalNumber") == sug_num_portal), None)
+    direccion = exacta or misma_calle[0]
+    # The door number is always the one that was chosen: a nearby one only lends its street and locality
+    direccion_str = f"{direccion['nomVia'].strip(' ,')} {sug_num_portal}"
+    if obs:
+        direccion_str = f"{direccion_str}, {obs.strip(' ,')}"
+    lat, lng = (exacta.get("lat"), exacta.get("lng")) if exacta else (None, None)
+    if not _coordenada_valida(lat) or not _coordenada_valida(lng):
+        lat, lng = None, None
+    return {
+        "pais": "URUGUAY".title(),
+        "direccion": direccion_str.title(),
+        "localidad": direccion["localidad"].title(),
+        "localidad_id": direccion["idLocalidad"],
+        "latitud": lat,
+        "longitud": lng,
+        "departamento": direccion["departamento"].upper(),
+        "departamento_id": direccion["idDepartamento"],
+    }
+
+
+def _coordenada_valida(valor):
+    """The services answer 0.0, null or NaN for an address they could not place."""
     try:
-        df_sugerencias = pd.DataFrame(sugerencias)[
-            ["type", "idCalle", "nomVia", "idLocalidad", "localidad", "idDepartamento", "departamento", "portalNumber"]
-        ]
-    except KeyError as e:
-        # Log detailed error information for debugging
-        if settings.DEBUG:
-            print(f"KeyError in DataFrame creation: {e}")
-            print("Available columns in sugerencias:", pd.DataFrame(sugerencias).columns)
-        return "Error al crear el dataframe de sugerencias"
-
-    # Check if 'direcciones' has expected structure
-    try:
-        df_direcciones = pd.DataFrame(direcciones)[
-            [
-                "type",
-                "idCalle",
-                "nomVia",
-                "idLocalidad",
-                "localidad",
-                "idDepartamento",
-                "departamento",
-                "portalNumber",
-                "geom",
-                "lat",
-                "lng",
-            ]
-        ]
-    except KeyError as e:
-        if settings.DEBUG:
-            print(f"KeyError in DataFrame creation for 'direcciones': {e}")
-            print("Available columns in direcciones:", pd.DataFrame(direcciones).columns)
-        return "Error al crear el dataframe de direcciones"
-
-    # Merging data to find exact match
-    df = df_sugerencias.merge(
-        df_direcciones,
-        on=[
-            "type",
-            "idCalle",
-            "nomVia",
-            "idLocalidad",
-            "localidad",
-            "idDepartamento",
-            "departamento",
-            "portalNumber",
-        ],
-        how="left",
-    )
-
-    # Filter for exact match
-    df_exact = df.query(
-        "type == 'CALLEyPORTAL' and idCalle == @sug_num_calle and portalNumber == @sug_num_portal"
-        " and idLocalidad == @sug_num_localidad"
-    )
-
-    # Choose address based on query result
-    direccion = None
-    if not df_exact.empty:
-        direccion = df_exact.to_dict("records")[0]
-    else:
-        df_exact_but_portal_number = df.query(
-            "type == 'CALLEyPORTAL' and idCalle == @sug_num_calle and idLocalidad == @sug_num_localidad"
-        )
-        if not df_exact_but_portal_number.empty:
-            direccion = df_exact_but_portal_number.to_dict("records")[0]
-        elif not df_direcciones.empty:
-            direccion = df_direcciones.to_dict("records")[0]
-
-    # Format final response if a valid address was found
-    if direccion:
-        direccion_str = f"{direccion['nomVia'].strip(' ,')} {direccion['portalNumber']}".title()
-        if obs:
-            direccion_str = (
-                f"{direccion['nomVia'].strip(' ,')} {direccion['portalNumber']}, {obs.strip(' ,')}".title()
-            )
-        return {
-            "pais": "URUGUAY".title(),
-            "direccion": direccion_str,
-            "localidad": direccion["localidad"].title(),
-            "localidad_id": direccion["idLocalidad"],
-            "latitud": direccion["lat"],
-            "longitud": direccion["lng"],
-            "departamento": direccion["departamento"].upper(),
-            "departamento_id": direccion["idDepartamento"],
-        }
-    return None
+        valor = float(valor)
+    except (TypeError, ValueError):
+        return False
+    return not math.isnan(valor) and valor != 0
 
 
 def separar_direccion(direccion, state=None, city=None):
@@ -250,44 +208,46 @@ def separar_direccion(direccion, state=None, city=None):
 
 
 def seleccionar_sugerencia(resumen_direccion, sug_num_calle, sug_num_localidad, sug_num_portal):
+    """
+    The address, locality, department and coordinates of the suggestion chosen on an address screen.
+
+    "servicio_caido" is True when the georeferencing service did not answer: the screens say so, instead of blaming the
+    department of the suggestion.
+    """
     q, obs = separar_direccion(resumen_direccion)
-    sugerencias = autocompletar_direccion(q, obs)
-    direccion = buscar_direccion(sugerencias, sug_num_calle, sug_num_localidad, sug_num_portal, obs)
+    direccion = buscar_direccion(sug_num_calle, sug_num_localidad, sug_num_portal, obs)
     if direccion:
-        lat = f"{direccion['latitud']:.6f}"
-        if lat:
-            lat = float(lat.replace(",", "."))
-        lng = f"{direccion['longitud']:.6f}"
-        if lng:
-            lng = float(lng.replace(",", "."))
+        lat, lng = direccion["latitud"], direccion["longitud"]
         punto_geografico = None
-        if lng and lat:
-            logger.info(lng, lat)
+        if lat is not None and lng is not None:
+            lat, lng = round(float(lat), 6), round(float(lng), 6)
             punto_geografico = Point(lng, lat, srid=4326)
         return {
             "direccion": direccion["direccion"],
             "localidad": direccion["localidad"],
             "localidad_id": direccion["localidad_id"] if direccion["localidad_id"] else None,
-            "latitud": lat if lat else None,
-            "longitud": lng if lng else None,
+            "latitud": lat,
+            "longitud": lng,
             "departamento": direccion["departamento"],
             "departamento_id": direccion["departamento_id"] if direccion["departamento_id"] else None,
             "punto_geografico": punto_geografico,
+            "servicio_caido": False,
         }
-    direccion = ""
+    direccion_texto = ""
     if q:
-        direccion = f"{q.title()}"
+        direccion_texto = f"{q.title()}"
         if obs:
-            direccion += f", {obs.title()}"
+            direccion_texto += f", {obs.title()}"
 
     return {
-        "direccion": direccion,
+        "direccion": direccion_texto,
         "localidad": "",
         "localidad_id": "",
         "latitud": "",
         "longitud": "",
         "departamento": "",
         "departamento_id": "",
+        "servicio_caido": direccion is None,
     }
 
 
