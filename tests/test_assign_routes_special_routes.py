@@ -2,8 +2,9 @@
 Tests for assign_routes / assign_routes_future with special routes (CRM-1).
 
 Assigning a special route (SPECIAL_ROUTES_FOR_SELLERS_LIST) creates one "not delivered" issue per subscription, like
-rerouting does, with the reason typed in the confirmation modal (`issue-notes-<subscription id>`), which is required.
-The save is all or nothing: if any row fails, no route and no issue is saved.
+rerouting does, with the reason typed in the confirmation modal (`issue-notes-<subscription id>`). The reason is
+optional: without it, the automatic notes name the user who assigned the route. The save is all or nothing: if any row
+fails, no route and no issue is saved.
 
 The products, routes, issue status and subcategory are built by hand: the base repo ships no catalogue fixture, and
 the slugs come from the settings so they match whatever local_settings defines (slugs are generated from the name).
@@ -99,16 +100,39 @@ class AssignRoutesSpecialRoutesTest(TestCase):
         self.assertEqual(issue.manager, self.user)
         self.assertEqual(issue.notes, "Vive en zona sin reparto")
 
-    def test_special_route_without_reason_saves_nothing(self):
+    def test_special_route_without_reason_names_the_user(self):
+        response = self._post(
+            {
+                f"sp-{self.sp_monday.pk}": SPECIAL_ROUTE,
+                f"sp-{self.sp_tuesday.pk}": SPECIAL_ROUTE,
+                f"issue-notes-{self.subscription.pk}": "   ",
+            }
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self._route(self.sp_monday), SPECIAL_ROUTE)
+        issue = Issue.objects.get()
+        self.assertEqual(issue.manager, self.user)
+        self.assertIn(str(SPECIAL_ROUTE), issue.notes)
+        self.assertTrue(issue.notes.endswith(" logistica"), issue.notes)
+
+    def test_automatic_notes_use_the_full_name(self):
+        self.user.first_name, self.user.last_name = "Ana", "Pérez"
+        self.user.save()
+        self._post({f"sp-{self.sp_monday.pk}": SPECIAL_ROUTE})
+        self.assertTrue(Issue.objects.get().notes.endswith(" Ana Pérez"))
+
+    def test_route_that_does_not_exist_saves_nothing(self):
         data = {
             f"sp-{self.sp_monday.pk}": SPECIAL_ROUTE,
+            f"sp-{self.sp_tuesday.pk}": 123456,
             f"sp-{self.other_sp.pk}": NORMAL_ROUTE,
             f"message-{self.other_sp.pk}": "Timbre roto",
-            f"issue-notes-{self.subscription.pk}": "   ",
+            f"issue-notes-{self.subscription.pk}": "Vive en zona sin reparto",
         }
         response = self._post(data)
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(self._route(self.sp_monday))
+        self.assertIsNone(self._route(self.sp_tuesday))
         self.assertIsNone(self._route(self.other_sp))
         self.assertFalse(Issue.objects.exists())
         self.assertTrue(response.context["has_errors"])
@@ -116,13 +140,7 @@ class AssignRoutesSpecialRoutesTest(TestCase):
         sps = {sp.pk: sp for sp in response.context["subscription_products"]}
         self.assertEqual(sps[self.sp_monday.pk].form_route, str(SPECIAL_ROUTE))
         self.assertEqual(sps[self.other_sp.pk].form_message, "Timbre roto")
-        self.assertEqual(response.context["issue_notes"], {str(self.subscription.pk): "   "})
-
-    def test_route_that_does_not_exist_saves_nothing(self):
-        response = self._post({f"sp-{self.sp_monday.pk}": NORMAL_ROUTE, f"sp-{self.sp_tuesday.pk}": 123456})
-        self.assertEqual(response.status_code, 200)
-        self.assertIsNone(self._route(self.sp_monday))
-        self.assertIsNone(self._route(self.sp_tuesday))
+        self.assertEqual(response.context["issue_notes"], {str(self.subscription.pk): "Vive en zona sin reparto"})
 
     def test_missing_subcategory_saves_nothing(self):
         # Without the subcategory the issue can't be created: the route must not be saved without it

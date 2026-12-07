@@ -13686,10 +13686,10 @@ msgstr "Qué busca"
 msgid "When it is skipped"
 msgstr "Cuándo se saltea"
 
-#: logistics/views.py
+#: logistics/utils.py
 #, python-brace-format
-msgid "Contact {}: write the reason for the special route {}"
-msgstr "Contacto {}: escribí el motivo de la ruta especial {}"
+msgid "{notes}. Changed by {user}"
+msgstr "{notes}. Cambio hecho por {user}"
 
 #: logistics/views.py
 #, python-brace-format
@@ -13707,11 +13707,11 @@ msgstr "Asignar una ruta especial"
 
 #: logistics/templates/assign_routes.html
 msgid ""
-"creates a “not delivered” issue for the subscription. Before saving, you "
-"will be asked for the reason."
+"creates a “not delivered” issue for the subscription. Before saving, you can "
+"write the reason."
 msgstr ""
-"crea una incidencia «No entregado» para la suscripción. Antes de guardar, se "
-"te va a pedir el motivo."
+"crea una incidencia «No entregado» para la suscripción. Antes de guardar, "
+"podés escribir el motivo."
 
 #: logistics/templates/assign_routes.html
 msgid "Subscriptions going to a special route"
@@ -13719,11 +13719,13 @@ msgstr "Suscripciones que van a una ruta especial"
 
 #: logistics/templates/assign_routes.html
 msgid ""
-"A “not delivered” issue will be created for each of these subscriptions. "
-"Write the reason: it will be the issue's notes."
+"A “not delivered” issue will be created for each of these subscriptions. The "
+"reason you write will be the issue's notes; if you leave it empty, the notes "
+"will say who assigned the route."
 msgstr ""
 "Para cada una de estas suscripciones se va a crear una incidencia «No "
-"entregado». Escribí el motivo: va a ser la nota de la incidencia."
+"entregado». El motivo que escribas va a ser la nota de la incidencia; si lo "
+"dejás vacío, la nota va a decir quién asignó la ruta."
 
 #: logistics/templates/assign_routes.html
 msgid ""
@@ -13738,8 +13740,8 @@ msgid "Confirm and save"
 msgstr "Confirmar y guardar"
 
 #: logistics/templates/assign_routes.html
-msgid "Reason for the special route (required)"
-msgstr "Motivo de la ruta especial (obligatorio)"
+msgid "Reason for the special route (optional)"
+msgstr "Motivo de la ruta especial (opcional)"
 
 #: logistics/templates/assign_routes.html
 msgid "Same reason for all of them"
