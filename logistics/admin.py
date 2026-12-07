@@ -84,7 +84,7 @@ class RouteChangeAdmin(admin.ModelAdmin):
     list_display = ('dt', 'contact', 'product', 'old_route', 'old_address', 'old_city')
     list_filter = (OfferableProductFilter, 'old_route', ('dt', admin.DateFieldListFilter))
     search_fields = ('contact__id', 'contact__name', 'contact__last_name')
-    raw_id_fields = ['contact']
+    raw_id_fields = ['contact', 'address']
     date_hierarchy = 'dt'
 
 

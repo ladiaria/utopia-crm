@@ -12,6 +12,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from .forms import IssueStatusAdminForm, IssueSubcategoryAdminForm, SellerForm
 from .models import (
     ScheduledTask,
+    ScheduledTaskProduct,
     Issue,
     Seller,
     IssueStatus,
@@ -59,12 +60,20 @@ class IssueAdmin(SimpleHistoryAdmin):
     list_filter = ["category", "subcategory", "status"]
 
 
+class ScheduledTaskProductInline(admin.TabularInline):
+    """The products of the task and, for address changes, the route each one gets when it runs."""
+
+    model = ScheduledTaskProduct
+    extra = 0
+    raw_id_fields = ["subscriptionproduct", "route"]
+
+
 @admin.register(ScheduledTask)
 class ScheduledTaskAdmin(SimpleHistoryAdmin):
     list_display = ["contact", "execution_date", "category", "completed"]
-    readonly_fields = ["subscription_products"]
     ordering = ["-execution_date"]
-    raw_id_fields = ["address", "ends", "contact", "subscription"]
+    raw_id_fields = ["address", "ends", "contact", "subscription", "issue"]
+    inlines = [ScheduledTaskProductInline]
 
 
 @admin.register(IssueStatus)

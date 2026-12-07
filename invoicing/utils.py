@@ -370,22 +370,25 @@ def bill_subscription(
         error_msg = _("This subscription has an end date greater than its next billing")
         assert subscription.next_billing < subscription.end_date, error_msg
 
-    # We need to get all the subscription data
-    billing_data = subscription.get_billing_data_by_priority()
+    # Products in a route excluded from billing are not delivered, so they are not billed. The rest of the subscription
+    # (e.g. its digital products) is, and the invoice takes its billing data from the first of the products left.
+    exclude_routes = exclude_routes_from_billing_list if require_route_for_billing else []
+    billing_data = subscription.get_billing_data_by_priority(exclude_routes=exclude_routes)
     err_msg = f"Subscription {subscription.id} for contact {subscription.contact.id}"
     err_msg += f" (with {subscription.get_product_count()} products)"
+
+    if exclude_routes and not billing_data:
+        all_billing_data = subscription.get_billing_data_by_priority()
+        if all_billing_data:
+            raise Exception(f"{err_msg}, can't be billed since it's on route {all_billing_data['route']}.")
 
     if not billing_data or not billing_data.get("address"):
         raise Exception(f"{err_msg}, requires an address to be billed.")
 
-    if billing_data and require_route_for_billing:
-        if billing_data["route"] is None:
-            raise Exception(f"{err_msg}, requires a route to be billed.")
+    if billing_data and require_route_for_billing and billing_data["route"] is None:
+        raise Exception(f"{err_msg}, requires a route to be billed.")
 
-        elif billing_data["route"] in exclude_routes_from_billing_list:
-            raise Exception(f"{err_msg}, can't be billed since it's on route {billing_data['route']}.")
-
-    product_summary = subscription.product_summary(with_pauses=True)
+    product_summary = subscription.product_summary(with_pauses=True, exclude_routes=exclude_routes)
 
     # Calculate price and get invoice items
     if subscription.type == "C" and subscription.override_price:
@@ -401,10 +404,11 @@ def bill_subscription(
         )
 
     # Handle envelope price if needed
-    if envelope_price and SubscriptionProduct.objects.filter(subscription=subscription, has_envelope=1).exists():
-        products_with_envelope_count = SubscriptionProduct.objects.filter(
-            subscription=subscription, has_envelope=1
-        ).count()
+    products_with_envelope = SubscriptionProduct.objects.filter(subscription=subscription, has_envelope=1).exclude(
+        route_id__in=exclude_routes
+    )
+    if envelope_price and products_with_envelope.exists():
+        products_with_envelope_count = products_with_envelope.count()
         envelope_amount = products_with_envelope_count * envelope_price * subscription.frequency
         envelope_item = InvoiceItem(description=_('Envelope'), amount=envelope_amount, subscription=subscription)
         invoice_items.append(envelope_item)
