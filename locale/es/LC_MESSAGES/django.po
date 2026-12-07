@@ -7139,16 +7139,17 @@ msgstr "Remover estos productos"
 #: support/templates/campaign_management_menu.html:242
 #: support/views/all_views.py:2535
 #: templates/components/sidebar_items/_campaign_management.html:77
-#, fuzzy
-#| msgid "Edit campaign status"
 msgid "Export all campaigns status"
-msgstr "Editar estado de campaña"
+msgstr "Exportar estado de todas las campañas"
 
 #: support/templates/all_campaigns_status_export.html:21
 msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. A contact "
 "may appear more than once because it can belong to several campaigns."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. Un "
+"contacto puede aparecer más de una vez porque puede pertenecer a varias "
+"campañas."
 
 #: support/templates/all_campaigns_status_export.html:25
 msgid ""
@@ -7156,12 +7157,17 @@ msgid ""
 "seller, status) are optional: if you leave the campaign empty, the export "
 "includes every campaign."
 msgstr ""
+"Sólo «Fecha de asignación (desde)» es obligatoria. El resto de los filtros "
+"(campaña, vendedor, estado) son opcionales: si dejás la campaña vacía, la "
+"exportación incluye todas las campañas."
 
 #: support/templates/all_campaigns_status_export.html:30
 msgid ""
 "Select an 'assigned date (from)' to filter and export. Without a date "
 "nothing is returned."
 msgstr ""
+"Elegí una «Fecha de asignación (desde)» para filtrar y exportar. Sin una "
+"fecha no se devuelven resultados."
 
 #: support/templates/all_campaigns_status_export.html:40
 #: support/templates/campaign_statistics_detail.html:92
@@ -7622,12 +7628,12 @@ msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. Requires a "
 "date filter."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. "
+"Requiere un filtro de fecha."
 
 #: support/templates/campaign_management_menu.html:247
-#, fuzzy
-#| msgid "Go to import"
 msgid "Go to export"
-msgstr "Ir a importar"
+msgstr "Ir a exportar"
 
 #: support/templates/campaign_management_menu.html:255
 #: support/views/all_views.py:2807
