@@ -216,6 +216,9 @@ ISSUE_RESOLUTION_SOLVED_SUBCATEGORIES = []
 # logistics
 LOGISTICS_LABEL_INVOICE_PAYMENT_TYPES = []
 ISSUE_SUBCATEGORY_NOT_DELIVERED = "not-delivered"
+# Service issue created when an address change that has not run yet is routed in advance to a special route: the problem
+# is in the future address. If it is still open when the change runs, it becomes ISSUE_SUBCATEGORY_NOT_DELIVERED
+ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR = "address-change-error"
 # Override to True to forbid new logistics issues while the contact has an open service issue of the
 # ISSUE_SUBCATEGORY_NOT_DELIVERED subcategory (the delivery is on hold on purpose, e.g. a special route)
 ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN = False
@@ -224,7 +227,8 @@ ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN = False
 # Useful when you explicitly require to send the invoices via logistics
 REQUIRE_ROUTE_FOR_BILLING = False
 
-# Route numbers to ignore the billing of subscriptions which main route is included in this list
+# Route numbers whose products are not billed (only with REQUIRE_ROUTE_FOR_BILLING): products that are not delivered.
+# The rest of the subscription is billed; a subscription with all its products in these routes is not.
 EXCLUDE_ROUTES_FROM_BILLING_LIST = []
 
 # Route numbers to allow sellers to have contacts with products having these particular routes

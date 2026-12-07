@@ -243,8 +243,17 @@ def list_campaigns_with_no_seller(request):
         count=Count(
             "contactcampaignstatus",
             filter=no_seller
-            & Q(contactcampaignstatus__campaign_resolution=None)
-            & ~Q(contactcampaignstatus__status__in=(6, 7)),
+            & Q(contactcampaignstatus__status__in=core_choices.RELEASABLE_CAMPAIGN_STATUSES)
+            & ~Q(
+                contactcampaignstatus__status__in=(
+                    core_choices.CAMPAIGN_STATUS.SWITCH_TO_MORNING,
+                    core_choices.CAMPAIGN_STATUS.SWITCH_TO_AFTERNOON,
+                )
+            )
+            & (
+                Q(contactcampaignstatus__campaign_resolution__isnull=True)
+                | ~Q(contactcampaignstatus__campaign_resolution__in=core_choices.CLOSED_CAMPAIGN_RESOLUTIONS)
+            ),
         ),
         morning=Count("contactcampaignstatus", filter=no_seller & Q(contactcampaignstatus__status=6)),
         afternoon=Count("contactcampaignstatus", filter=no_seller & Q(contactcampaignstatus__status=7)),
@@ -516,60 +525,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
 
 
 assign_seller = AssignSellerView.as_view()
-
-
-@login_required
-def release_seller_contacts(request, seller_id=None):
-    """
-    Releases all the unworked contacts from a seller to allow them to be assigned to other sellers.
-    """
-    seller_qs = (
-        Seller.objects.filter(contactcampaignstatus__status=1)
-        .annotate(campaign_contacts=Count("contactcampaignstatus"))
-        .filter(campaign_contacts__gte=1)
-    )
-
-    if seller_id:
-        seller = get_object_or_404(Seller, pk=seller_id)
-        seller.contactcampaignstatus_set.filter(status__lt=4).update(seller=None)
-        messages.success(request, f"Los contactos de {seller} fueron liberados")
-        return HttpResponseRedirect(reverse("release_seller_contacts"))
-    else:
-        for seller in seller_qs:
-            seller.contacts_not_worked = seller.contactcampaignstatus_set.filter(status__lt=4).count()
-        return render(
-            request,
-            "release_seller_contacts.html",
-            {
-                "seller_list": seller_qs,
-                "breadcrumbs": [
-                    {"url": reverse("home"), "label": _("Home")},
-                    {"url": reverse("campaign_management"), "label": _("Campaign Management")},
-                    {"label": _("Release seller contacts"), "url": reverse("release_seller_contacts")},
-                ],
-            },
-        )
-
-
-@staff_member_required
-def release_seller_contacts_by_campaign(request, seller_id, campaign_id=None):
-    seller_obj = get_object_or_404(Seller, pk=seller_id)
-    active_campaigns = seller_obj.get_active_campaigns()
-    if campaign_id:
-        campaign_obj = get_object_or_404(Campaign, pk=campaign_id)
-        seller_obj.contactcampaignstatus_set.filter(status__lt=4, campaign=campaign_obj).update(seller=None)
-        messages.success(request, f"Los contactos de {seller_obj} fueron liberados de la campaña {campaign_obj.name}")
-        return HttpResponseRedirect(reverse("release_seller_contacts"))
-    else:
-        for campaign in active_campaigns:
-            campaign.contacts_not_worked = campaign.contactcampaignstatus_set.filter(
-                status__lt=4, seller=seller_obj
-            ).count()
-        return render(
-            request,
-            "release_seller_contacts_by_campaign.html",
-            {"active_campaigns": active_campaigns, "seller": seller_obj},
-        )
 
 
 @login_required

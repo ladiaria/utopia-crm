@@ -2,12 +2,42 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-7 Dar de baja un vendedor: sus contactos vuelven al reparto y sus agendas pasan a otro
+
+- **La pantalla «Liberar contactos de vendedores» pasa a ser «Dar de baja vendedor»** (CRM-7), accesible sólo para el grupo **Admins**: muestra antes de confirmar qué se va a mover por cada campaña activa (contactos que vuelven al reparto, contactos que van con agenda y agendas pendientes), pide el vendedor activo que recibe las agendas y recién ejecuta al confirmar por formulario
+- **Al dar de baja:** los contactos abiertos de campañas activas sin agenda pendiente (no contactado, contactado, no se pudo contactar, pasar a la mañana y pasar a la tarde, sin resolución de cierre/venta) vuelven al reparto; las agendas pendientes pasan al vendedor elegido junto con su contacto de campaña; y el vendedor queda inactivo. Si tiene usuario con incidencias abiertas, se muestra el aviso con enlace al resumen de gestión de comunidad
+- **No se tocan** las ventas concretadas ni su crédito (productos de suscripción, registros de venta, historial), los contactos terminados o con resolución de cierre, las actividades completadas ni las campañas inactivas
+- En el admin, «¿Es interno?» queda de sólo lectura para vendedores activos con enlace a la pantalla de baja (sigue editable al crear o reactivar). La liberación por campaña sigue disponible por separado sólo para Admins y por POST, y el contador de «Asignar contactos a vendedores» ahora incluye los contactos abiertos liberados con resoluciones en curso
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Gemini
+
+## 2026-12-07 — CRM-10 Rutas especiales: se cobra lo que se entrega, y se ven en el menú
+
+- **Un producto en una ruta excluida de la facturación (las rutas especiales: «Mal dirección», «Muy lejos»…) no se factura, pero el resto de la suscripción sí** (CRM-10). Con el papel en «Mal dirección» y el digital, se cobra el digital; antes no se cobraba nada. Los descuentos que eran sólo para el producto en ruta especial tampoco se aplican. Si todos los productos están en rutas especiales, no se factura, como antes
+- **Menú «Gestión de comunidad» (antes «Atención al cliente»): un número en rojo con las suscripciones activas que tienen algún producto en una ruta especial**, en el título del menú y en Rutas
+- **En Rutas, arriba, cada ruta especial con cuántos productos tiene**, y para Logística el enlace para rerutearlos
+- Deployment: no se requieren migraciones; compilar las traducciones. Va junto con el MR de `utopia-crm-ladiaria`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-07 — CRM-3 Rutear cambios de dirección: cada producto con su ruta
+
+- **En «Rutear cambios de dirección» cada producto tiene su propia ruta** (CRM-3): los productos de un mismo cambio pueden ir a rutas distintas aunque la dirección sea la misma, como en «Asignar suscripciones a rutas». Hay una fila por producto; el nombre, la dirección y las fechas del cambio ocupan las filas de todos sus productos
+- Un cambio aparece entre los que faltan rutear mientras alguno de sus productos no tenga ruta escrita ni ruta anterior en esa dirección. Un producto sin ruta escrita vuelve a la que tenía en esa dirección, aunque otro producto del mismo cambio tenga una escrita
+- **Las rutas que ya estaban cargadas pasan a cada producto en papel de su cambio:** no hay que volver a escribirlas
+- Una ruta especial sigue creando una sola incidencia «Cambio de dirección con error» por cambio, que nombra los productos que van a ruta especial. Si sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»
+- En el admin, la tarea programada muestra sus productos con la ruta de cada uno
+- Se saca una traducción repetida que hacía fallar la compilación de las traducciones
+- Deployment: se requiere migración (`support.0048`: la ruta pasa de la tarea programada a cada uno de sus productos, y se copian las ya cargadas); compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
 
 - **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno
-- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta funciona como siempre: los productos quedan sin ruta
-- Guarda todo o nada: con un número que no es entero, una ruta que no existe o una ruta especial, no se guarda ninguna fila. Las rutas especiales se asignan después de ejecutado el cambio, en «Asignar suscripciones a rutas», que crea su incidencia
-- Deployment: se requieren migraciones (agrega la ruta a las tareas programadas); compilar las traducciones
+- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta a una dirección donde los productos nunca estuvieron funciona como siempre: quedan sin ruta
+- **Una ruta especial crea una incidencia de Servicio «Cambio de dirección con error»**, no «No entregado», porque la persona todavía no recibe en esa dirección. El motivo es opcional: la incidencia ya dice a qué dirección, desde qué fecha y con qué ruta. Si la incidencia sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»; si ya la resolvieron, queda como está
+- **Las vueltas ya quedan ruteadas:** un cambio sin ruta devuelve cada producto a la ruta que tenía en esa dirección, si ya estuvo ahí (la vuelta de la playa). La pantalla muestra «ruta anterior» al lado de cada producto, y esos cambios no aparecen entre los que faltan rutear. Una ruta escrita a mano gana
+- Guarda todo o nada: con un número que no es entero o una ruta que no existe, no se guarda ninguna fila
+- Deployment: se requieren migraciones (la ruta y la incidencia en las tareas programadas, la dirección en los cambios de ruta); configurar `ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR`; compilar las traducciones
 - **Author:** Tanya Tree + Claude Opus 5.5
 
 ## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros
@@ -24,6 +54,14 @@
 - **Antes de guardar se puede escribir el motivo, que queda como nota de la incidencia.** Se escribe en una ventana con todas las suscripciones que van a una ruta especial, con un campo para copiar el mismo motivo en todas. Si se cierra esa ventana, no se guarda nada; si una ruta no existe, tampoco, y la pantalla vuelve con lo que se había escrito
 - **Si no se escribe motivo, la nota automática dice quién pasó la suscripción a la ruta especial.** Vale también al rerutear, con «Re-rutear» en la ficha o con «Cambiar ruta de suscripciones en rutas»
 - Después de guardar, «Rutear suscripciones futuras» vuelve a esa misma pantalla (antes iba a la de las activas) y las dos mantienen el filtro por producto
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-04 — CRM-5 Sólo administradores y managers pueden quitarle el email a un contacto, también desde la pantalla de edición
+
+- **Desde la pantalla de edición del contacto, sólo administradores y managers pueden quitarle el email a un contacto que ya tiene uno** (CRM-5). La regla existía desde octubre de 2025, pero quedó sólo en el admin cuando la pantalla de edición cambió de formulario en diciembre de 2025
+- **Por qué:** para darle el email a una ficha nueva de una persona que ya tenía otra, se lo sacaban a la vieja en vez de fusionarlas. Así quedaban dos fichas de la misma persona, y la cuenta web seguía atada a la vieja: al validar la venta, la suscripción no se activaba en la web hasta el día siguiente
+- **Los dos mensajes dicen qué hacer:** al querer quitar el email sin permiso, y al poner un email que ya tiene otro contacto, el CRM pide que un administrador fusione las dos fichas
 - Deployment: no se requieren migraciones; compilar las traducciones
 - **Author:** Tanya Tree + Claude Opus 5.5
 

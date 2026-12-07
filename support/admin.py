@@ -5,6 +5,8 @@ import json
 
 from django.contrib import admin, messages
 from django.contrib.admin.models import LogEntry
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _, ngettext
 
 from simple_history.admin import SimpleHistoryAdmin
@@ -12,6 +14,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from .forms import IssueStatusAdminForm, IssueSubcategoryAdminForm, SellerForm
 from .models import (
     ScheduledTask,
+    ScheduledTaskProduct,
     Issue,
     Seller,
     IssueStatus,
@@ -41,6 +44,27 @@ class SellerAdmin(admin.ModelAdmin):
     raw_id_fields = ["user"]
     form = SellerForm
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj is not None and obj.internal:
+            fields.append("internal")
+        return fields
+
+    def get_fieldsets(self, request, obj=None):
+        fields = self.get_fields(request, obj)
+        description = None
+        if obj is not None and obj.internal:
+            offboard_url = reverse("release_seller_contacts", args=[obj.pk])
+            link = format_html('<a href="{}">{}</a>', offboard_url, _("Offboard seller"))
+            description = format_html(
+                _(
+                    "Active internal sellers cannot be deactivated here. To offboard this seller and release "
+                    "their open contacts and pending agendas, use the {link} screen."
+                ),
+                link=link,
+            )
+        return [(None, {"fields": fields, "description": description})]
+
 
 @admin.register(Issue)
 class IssueAdmin(SimpleHistoryAdmin):
@@ -59,12 +83,20 @@ class IssueAdmin(SimpleHistoryAdmin):
     list_filter = ["category", "subcategory", "status"]
 
 
+class ScheduledTaskProductInline(admin.TabularInline):
+    """The products of the task and, for address changes, the route each one gets when it runs."""
+
+    model = ScheduledTaskProduct
+    extra = 0
+    raw_id_fields = ["subscriptionproduct", "route"]
+
+
 @admin.register(ScheduledTask)
 class ScheduledTaskAdmin(SimpleHistoryAdmin):
     list_display = ["contact", "execution_date", "category", "completed"]
-    readonly_fields = ["subscription_products"]
     ordering = ["-execution_date"]
-    raw_id_fields = ["address", "ends", "contact", "subscription", "route"]
+    raw_id_fields = ["address", "ends", "contact", "subscription", "issue"]
+    inlines = [ScheduledTaskProductInline]
 
 
 @admin.register(IssueStatus)

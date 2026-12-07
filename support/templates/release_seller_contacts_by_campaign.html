@@ -1,32 +1,61 @@
-{% extends 'adminlte/base.html' %}
-{% load  i18n %}
-
-{% block title %}{% trans "Release contacts from sellers" %}{% endblock %}
-
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Release seller contacts by campaign" %} - {{ seller.name }}
+{% endblock title %}
 {% block no_heading %}
-<h1><a href="{% url 'release_seller_contacts' %}">Liberar contactos</a> &raquo; {{seller.name}}</h1>
-{% endblock %}
-
+  <h1>{% trans "Campaign Management" %}</h1>
+{% endblock no_heading %}
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">{% trans "Release contacts that have not been worked from sellers to be available to other sellers on their respective campaigns" %}</h2>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        {% blocktrans with name=seller.name %}Release contacts by campaign: {{ name }}{% endblocktrans %}
+      </h2>
+    </div>
+    <div class="card-body">
+      <p class="text-muted">
+        {% trans "Only open contacts without a pending agenda in the selected active campaign are returned to the pool. Contacts with pending agendas stay with the seller, and the seller remains active." %}
+      </p>
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>{% trans "Active campaign" %}</th>
+            <th class="text-right">{% trans "Contacts to release" %}</th>
+            <th class="text-right">{% trans "Kept with pending agenda" %}</th>
+            <th class="text-right">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for campaign in campaigns %}
+            <tr>
+              <td>{{ campaign.campaign_name }}</td>
+              <td class="text-right">{{ campaign.to_release }}</td>
+              <td class="text-right">{{ campaign.with_agenda }}</td>
+              <td class="text-right">
+                {% if campaign.to_release %}
+                  <form method="post"
+                        action="{% url 'release_seller_contacts_by_campaign' seller.id campaign.campaign_id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-primary">
+                      {% blocktrans count counter=campaign.to_release %}Release {{ counter }} contact{% plural %}Release {{ counter }} contacts{% endblocktrans %}
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted">{% trans "Nothing to release" %}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted">{% trans "This seller has no open contacts in active campaigns." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-right mt-3">
+        <a href="{% url 'release_seller_contacts' %}" class="btn btn-default">{% trans "Back" %}</a>
+      </div>
+    </div>
   </div>
-  <div class="card-body">
-    <table class="table table-bordered table-striped">
-      <tr>
-        <th width="auto">{% trans "Seller" %}</th>
-        <th width="20%"></th>
-      </tr>
-      {% for campaign in active_campaigns %}
-        <tr class="{% cycle 'row1' 'row2' %}">
-          <td>{{ campaign.name }}</td>
-          <td>
-            <a href="{% url 'release_seller_contacts_by_campaign' seller.id campaign.id %}" onclick="return confirm('¿Liberar {{campaign.contacts_not_worked}} contactos de {{seller.name}}? Esta acción no puede deshacerse.')" class="btn btn-primary">{% blocktrans with campaign.contacts_not_worked as contacts_not_worked %}Release {{contacts_not_worked}} contacts{% endblocktrans %}</a>
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
-  </div>
-</div>
-{% endblock %}
+{% endblock content %}
