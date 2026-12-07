@@ -269,6 +269,16 @@ urlpatterns = [
         name="create_corporate_subscription",
     ),
     path(
+        "corporate-subscriptions/",
+        views.CorporateSubscriptionListView.as_view(),
+        name="corporate_subscription_list",
+    ),
+    path(
+        "corporate-subscriptions/<int:subscription_id>/",
+        views.CorporateSubscriptionDetailView.as_view(),
+        name="corporate_subscription_detail",
+    ),
+    path(
         "subscription/<int:subscription_id>/affiliate/new/",
         views.AffiliateSubscriptionCreateView.as_view(),
         name="add_affiliate_subscription",

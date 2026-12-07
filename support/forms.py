@@ -1145,15 +1145,11 @@ class AffiliateSubscriptionForm(forms.ModelForm):
             format="%Y-%m-%d", attrs={'class': 'form-control', 'type': 'date', 'autocomplete': 'off'}
         ),
     )
-    end_date = forms.DateField(
-        widget=forms.DateInput(
-            format="%Y-%m-%d", attrs={'class': 'form-control', 'type': 'date', 'autocomplete': 'off'}
-        ),
-    )
 
     class Meta:
         model = Subscription
-        fields = ['contact', 'start_date', 'end_date']
+        # No end date: an affiliate lasts as long as its corporate subscription, and ends with it
+        fields = ['contact', 'start_date']
 
     def clean_contact(self):
         contact_id = self.cleaned_data['contact']

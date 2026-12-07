@@ -400,10 +400,7 @@ class Product(models.Model):
         verbose_name=_("Duration in months"),
         null=True,
         blank=True,
-        help_text=_(
-            "In corporate subscriptions, proposes each affiliate's end date (start date plus these months). With "
-            "the MercadoPago product sync, it is also the plan's billing frequency."
-        ),
+        help_text=_("With the MercadoPago product sync, it is the plan's billing frequency."),
     )
     subscription_period = models.ForeignKey(
         ProductSubscriptionPeriod,
@@ -2312,19 +2309,47 @@ class Subscription(models.Model):
         """
         return self.products.count() if self.pk else 0
 
+    def sync_affiliates_with_parent(self, previous_end_date, was_active):
+        """
+        Affiliates have no end date of their own: they last as long as their corporate subscription. When it gets
+        deactivated they are deactivated too, and when it gets an end date (or it changes) its active affiliates get
+        the same one. If the end date is removed (the unsubscription was cancelled), those that had it lose it.
+        Each affiliate is saved on its own so its signals run (product history, web user sync).
+        """
+        affiliates = self.affiliate_subscriptions.filter(active=True)
+        if was_active and not self.active:
+            for affiliate in affiliates:
+                affiliate.active = False
+                affiliate.save()
+            return
+        if self.end_date == previous_end_date:
+            return
+        for affiliate in affiliates:
+            if self.end_date:
+                if (
+                    affiliate.end_date is None
+                    or affiliate.end_date > self.end_date
+                    or affiliate.end_date == previous_end_date
+                ):
+                    affiliate.end_date = self.end_date
+                    affiliate.save()
+            elif affiliate.end_date == previous_end_date:
+                affiliate.end_date = None
+                affiliate.save()
+
     def get_used_affiliate_slots(self):
         """
         Returns the number of used affiliate slots for the parent subscription. It already adds the current
-        subscription.
+        subscription. An affiliate that is no longer active frees its slot.
         """
-        return self.affiliate_subscriptions.count() + 1
+        return self.affiliate_subscriptions.filter(active=True).count() + 1
 
     def get_available_affiliate_slots(self):
         """
         Returns the number of available affiliate slots for the parent subscription. It already subtracts the current
         subscription from the total number of subscriptions.
         """
-        return self.number_of_subscriptions - self.affiliate_subscriptions.count() - 1
+        return self.number_of_subscriptions - self.get_used_affiliate_slots()
 
     def edit_products_field(self):
         """

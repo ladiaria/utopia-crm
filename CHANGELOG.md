@@ -2,6 +2,16 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-11 Suscripciones corporativas: nacen corporativas, sus afiliadas siguen a la principal, y tienen su lista
+
+- **Una suscripción que ya existe no se puede pasar a Corporativa ni a Afiliada desde el admin** (CRM-11), y una corporativa con afiliadas activas no puede dejar de serlo. Una corporativa es un contrato que paga varias suscripciones y se crea como tal desde la ficha del contacto. El mensaje de error lleva un enlace a la documentación cuando está configurado
+- **Las afiliadas ya no tienen fecha de fin propia: siguen a su corporativa.** Si la corporativa recibe una fecha de fin, sus afiliadas activas reciben la misma; si se cancela la baja, la pierden; si la corporativa queda inactiva, se dan de baja
+- **A una corporativa, o a una afiliada, sólo se le puede dar la baja completa:** baja parcial, cambio de producto, agregar producto y retención la mandan de vuelta a la ficha con un aviso, y sus botones no aparecen. Para cambiarle los productos, se da de baja y se crea una nueva
+- **Sólo las afiliadas activas ocupan lugar**, y no se pueden agregar afiliadas a una corporativa inactiva
+- **Nueva pantalla Soporte › «Suscripciones corporativas»** (con el permiso para crearlas): los totales de las activas, una fila por corporativa con sus fechas, precio, forma de pago, próxima facturación (en rojo si está atrasada), lugares contratados, afiliadas y lugares libres, y el detalle de cada una con sus afiliadas
+- Deployment: se requiere migración (`core.0139`, sólo cambia un texto de ayuda); compilar las traducciones; opcional, el setting `CORPORATE_SUBSCRIPTION_DOCS_URL`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-07 — CRM-7 Dar de baja un vendedor: sus contactos vuelven al reparto y sus agendas pasan a otro
 
 - **La pantalla «Liberar contactos de vendedores» pasa a ser «Dar de baja vendedor»** (CRM-7), accesible sólo para el grupo **Admins**: muestra antes de confirmar qué se va a mover por cada campaña activa (contactos que vuelven al reparto, contactos que van con agenda y agendas pendientes), pide el vendedor activo que recibe las agendas y recién ejecuta al confirmar por formulario
