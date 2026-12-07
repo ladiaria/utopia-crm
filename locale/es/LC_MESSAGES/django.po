@@ -13775,16 +13775,17 @@ msgstr "Cambios de dirección sin ejecutar"
 msgid "Without route"
 msgstr "Sin ruta"
 
-#: logistics/templates/assign_routes_address_changes.html:29
+#: logistics/templates/assign_routes_address_changes.html
 msgid ""
-"When the change runs, its products get the new address with this route. The "
-"order stays empty: order them once the change has run. Changes run the night "
-"before their start date, so assign the route before then."
+"When the change runs, each product gets the new address with its route: the "
+"products of one change can go to different routes. The order stays empty: "
+"order them once the change has run. Changes run the night before their start "
+"date, so assign the routes before then."
 msgstr ""
-"Al ejecutarse el cambio, sus productos toman la dirección nueva con esta "
-"ruta. El orden queda vacío: ordenalos una vez ejecutado el cambio. Los "
-"cambios se ejecutan la noche anterior a su fecha de inicio, así que asigná la"
-" ruta antes."
+"Al ejecutarse el cambio, cada producto toma la dirección nueva con su ruta: "
+"los productos de un mismo cambio pueden ir a rutas distintas. El orden queda "
+"vacío: ordenalos una vez ejecutado el cambio. Los cambios se ejecutan la "
+"noche anterior a su fecha de inicio, así que asigná las rutas antes."
 
 #: logistics/templates/assign_routes_address_changes.html:53
 msgid "Start of the change"
@@ -13819,13 +13820,21 @@ msgstr "Contacto {}: la ruta {} no existe"
 msgid "Routes updated: {}"
 msgstr "Rutas actualizadas: {}"
 
-#: support/models.py:379
+#: support/models.py
 msgid ""
-"Address changes only: the route the products get when the change runs. The "
+"Address changes only: the route the product gets when the change runs. The "
 "order stays empty."
 msgstr ""
-"Sólo para cambios de dirección: la ruta que toman los productos al ejecutarse"
-" el cambio. El orden queda vacío."
+"Sólo para cambios de dirección: la ruta que toma el producto al ejecutarse el"
+" cambio. El orden queda vacío."
+
+#: support/models.py
+msgid "Scheduled task product"
+msgstr "Producto de la tarea programada"
+
+#: support/models.py
+msgid "Scheduled task products"
+msgstr "Productos de la tarea programada"
 
 #: support/models.py
 msgid ""
@@ -13850,11 +13859,10 @@ msgstr ""
 "vuelve a ella toma esa ruta."
 
 #: logistics/views.py
-msgid ""
-"Address change to {} from {}, routed in advance to the special route {}."
+msgid "Address change to {} from {}, routed in advance to special routes: {}."
 msgstr ""
-"Cambio de dirección a {} desde el {}, ruteado de antemano a la ruta especial "
-"{}."
+"Cambio de dirección a {} desde el {}, ruteado de antemano a rutas especiales:"
+" {}."
 
 #: logistics/views.py
 msgid ""
@@ -13873,13 +13881,13 @@ msgstr ""
 
 #: logistics/templates/assign_routes_address_changes.html
 msgid ""
-"Without a route, each product goes back to the route it had at that address, "
-"if it was there before (the way back from the beach house): those changes are"
-" already routed and show up in All."
+"A product without a route goes back to the route it had at that address, if "
+"it was there before (the way back from the beach house): the changes where "
+"every product has one are already routed and show up in All."
 msgstr ""
-"Sin ruta, cada producto vuelve a la ruta que tenía en esa dirección, si ya "
-"estuvo ahí (la vuelta de la playa): esos cambios ya están ruteados y aparecen"
-" en «Todos»."
+"Un producto sin ruta vuelve a la ruta que tenía en esa dirección, si ya "
+"estuvo ahí (la vuelta de la playa): los cambios en que todos los productos "
+"tienen una ya están ruteados y aparecen en «Todos»."
 
 #: logistics/templates/assign_routes_address_changes.html
 #, python-format
@@ -13899,10 +13907,6 @@ msgstr "ruta anterior"
 #: logistics/templates/assign_routes_address_changes.html
 msgid "Previous"
 msgstr "Anterior"
-
-#: logistics/templates/assign_routes_address_changes.html
-msgid "Reason for the special route (optional)"
-msgstr "Motivo de la ruta especial (opcional)"
 
 #: logistics/templates/assign_routes_address_changes.html
 msgid "All the address changes waiting to run are already routed."

@@ -2,6 +2,17 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-3 Rutear cambios de dirección: cada producto con su ruta
+
+- **En «Rutear cambios de dirección» cada producto tiene su propia ruta** (CRM-3): los productos de un mismo cambio pueden ir a rutas distintas aunque la dirección sea la misma, como en «Asignar suscripciones a rutas». Hay una fila por producto; el nombre, la dirección y las fechas del cambio ocupan las filas de todos sus productos
+- Un cambio aparece entre los que faltan rutear mientras alguno de sus productos no tenga ruta escrita ni ruta anterior en esa dirección. Un producto sin ruta escrita vuelve a la que tenía en esa dirección, aunque otro producto del mismo cambio tenga una escrita
+- **Las rutas que ya estaban cargadas pasan a cada producto en papel de su cambio:** no hay que volver a escribirlas
+- Una ruta especial sigue creando una sola incidencia «Cambio de dirección con error» por cambio, que nombra los productos que van a ruta especial. Si sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»
+- En el admin, la tarea programada muestra sus productos con la ruta de cada uno
+- Se saca una traducción repetida que hacía fallar la compilación de las traducciones
+- Deployment: se requiere migración (`support.0048`: la ruta pasa de la tarea programada a cada uno de sus productos, y se copian las ya cargadas); compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
 
 - **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno

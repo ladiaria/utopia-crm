@@ -28,7 +28,7 @@ from core.choices import PRODUCT_WEEKDAYS
 from core.mixins import BreadcrumbsMixin
 from core.utils import read_uploaded_csv_rows
 from logistics.models import Route, RouteChange, Edition
-from support.models import Issue, ScheduledTask
+from support.models import Issue, ScheduledTask, ScheduledTaskProduct
 
 from util.dates import next_business_day, format_date
 from .labels import LogisticsLabel, LogisticsLabel96x30, Roll, Roll96x30
@@ -223,12 +223,15 @@ def assign_routes_future(request):
     return _assign_routes_page(request, subscription_products)
 
 
-def _special_route_reason(task, route, reason):
-    """The notes of the 'address change with error' issue: the reason typed, after a description of the change."""
-    notes = _("Address change to {} from {}, routed in advance to the special route {}.").format(
+def _special_route_reason(task, special_rows, reason):
+    """
+    The notes of the 'address change with error' issue: the reason typed, after a description of the change and of the
+    products that go to a special route.
+    """
+    notes = _("Address change to {} from {}, routed in advance to special routes: {}.").format(
         " ".join(filter(None, [task.address.address_1, task.address.address_2, task.address.city])),
         task.execution_date.strftime("%d/%m/%Y"),
-        route.number,
+        ", ".join(f"{row.subscriptionproduct.product.name} {row.route.number}" for row in special_rows),
     )
     return f"{notes}\n{reason}" if reason else notes
 
@@ -237,78 +240,97 @@ def _save_address_change_routes(request):
     """
     Saves the routes typed in assign_routes_address_changes, all or nothing.
 
-    Each row is a pending address change (`task-<id>` holds the route number, `original-<id>` the one it had when the
-    page was loaded). Only the rows whose value changed are saved, so a page left open does not undo what someone else
+    Each row is a paper product of a pending address change (`route-<task id>-<product id>` holds the route number,
+    `original-<task id>-<product id>` the one it had when the page was loaded): the products of one change can go to
+    different routes. Only the rows whose value changed are saved, so a page left open does not undo what someone else
     assigned meanwhile; an emptied row removes the route.
 
     A special route creates an 'address change with error' issue (ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR), not a 'not
-    delivered' one: the contact does not receive at that address yet. Its reason (`reason-<id>`) is optional and goes
-    after a description of the change. A change that already has an open one does not get another. If the issue can't
-    be created, nothing is saved.
+    delivered' one: the contact does not receive at that address yet. There is one per change, whatever the number of
+    its products on special routes. Its reason (`reason-<task id>`) is optional and goes after a description of the
+    change. A change that already has an open one does not get another. If the issue can't be created, nothing is
+    saved.
 
-    Returns the list of errors (empty when it saved), how many address changes were saved and how many issues were
-    created.
+    Returns the list of errors (empty when it saved), how many products were saved and how many issues were created.
     """
     special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
     typed_routes = {}
     for name, value in request.POST.items():
-        if name.startswith("task-"):
-            task_id = name.replace("task-", "")
-            if value.strip() != request.POST.get(f"original-{task_id}", "").strip():
-                typed_routes[task_id] = value.strip()
-    tasks = pending_address_changes().filter(pk__in=[task_id for task_id in typed_routes if task_id.isdigit()])
-    tasks = {str(task.pk): task for task in tasks.select_related("contact", "address", "subscription", "issue")}
+        if name.startswith("route-"):
+            key = name.replace("route-", "")
+            task_id, _sep, sp_id = key.partition("-")
+            if task_id.isdigit() and sp_id.isdigit():
+                if value.strip() != request.POST.get(f"original-{key}", "").strip():
+                    typed_routes[(int(task_id), int(sp_id))] = value.strip()
+    rows = ScheduledTaskProduct.objects.filter(
+        scheduledtask__in=pending_address_changes().filter(pk__in={task_id for task_id, _sp_id in typed_routes}),
+        subscriptionproduct_id__in={sp_id for _task_id, sp_id in typed_routes},
+        subscriptionproduct__product__type="S",
+        subscriptionproduct__product__digital=False,
+    ).select_related(
+        "scheduledtask__contact",
+        "scheduledtask__address",
+        "scheduledtask__subscription",
+        "scheduledtask__issue",
+        "subscriptionproduct__product",
+        "subscriptionproduct__subscription",
+    )
+    rows = {(row.scheduledtask_id, row.subscriptionproduct_id): row for row in rows}
     routes = {route.number: route for route in Route.objects.all()}
 
     errors, changes = [], []
-    for task_id, value in typed_routes.items():
-        task = tasks.get(task_id)
-        if task is None:
-            errors.append(
-                _("Address change {}: it already ran or no longer exists. Reload the page.").format(task_id)
-            )
+    for key, value in typed_routes.items():
+        row = rows.get(key)
+        if row is None:
+            errors.append(_("Address change {}: it already ran or no longer exists. Reload the page.").format(key[0]))
             continue
-        contact_name = task.contact.get_full_name()
+        who = "{} ({})".format(row.scheduledtask.contact.get_full_name(), row.subscriptionproduct.product.name)
         if not value:
-            changes.append((task, None))
+            changes.append((row, None))
             continue
         if not value.isdigit():
-            errors.append(_("Contact {}: '{}' is not valid, use only whole numbers").format(contact_name, value))
+            errors.append(_("Contact {}: '{}' is not valid, use only whole numbers").format(who, value))
             continue
         route = routes.get(int(value))
         if route is None:
-            errors.append(_("Contact {}: Route {} does not exist").format(contact_name, value))
+            errors.append(_("Contact {}: Route {} does not exist").format(who, value))
             continue
-        changes.append((task, route))
+        changes.append((row, route))
     if errors:
         return errors, 0, 0
+
+    # One issue per change, for all its products that go to a special route
+    special_rows = defaultdict(list)
+    for row, route in changes:
+        row.route = route
+        if route is not None and route.number in special_routes_list:
+            special_rows[row.scheduledtask_id].append(row)
 
     subcategory_slug = getattr(settings, "ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR", "address-change-error")
     issues_created = 0
     try:
         with transaction.atomic():
-            for task, route in changes:
-                task.route = route
-                needs_issue = route is not None and route.number in special_routes_list
-                if needs_issue and not (task.issue and not task.issue.has_terminal_status()):
-                    subscription = task.subscription or (
-                        task.subscription_products.select_related("subscription").first().subscription
-                    )
-                    issue = create_issue_for_special_route(
-                        subscription,
-                        route_number=route.number,
-                        user=request.user,
-                        custom_notes=_special_route_reason(
-                            task, route, request.POST.get(f"reason-{task.pk}", "").strip()
-                        ),
-                        subcategory_slug=subcategory_slug,
-                        address=task.address,
-                    )
-                    if issue is None:
-                        raise _SpecialRouteIssueNotCreated(task.contact.get_full_name())
-                    task.issue = issue
-                    issues_created += 1
-                task.save()
+            for row, _route in changes:
+                row.save(update_fields=["route"])
+            for task_rows in special_rows.values():
+                task = task_rows[0].scheduledtask
+                if task.issue and not task.issue.has_terminal_status():
+                    continue
+                issue = create_issue_for_special_route(
+                    task.subscription or task_rows[0].subscriptionproduct.subscription,
+                    route_numbers=[row.route.number for row in task_rows],
+                    user=request.user,
+                    custom_notes=_special_route_reason(
+                        task, task_rows, request.POST.get(f"reason-{task.pk}", "").strip()
+                    ),
+                    subcategory_slug=subcategory_slug,
+                    address=task.address,
+                )
+                if issue is None:
+                    raise _SpecialRouteIssueNotCreated(task.contact.get_full_name())
+                task.issue = issue
+                task.save(update_fields=["issue"])
+                issues_created += 1
     except _SpecialRouteIssueNotCreated as e:
         return [
             _(
@@ -351,15 +373,16 @@ def _next_address_changes(tasks):
 @login_required
 def assign_routes_address_changes(request):
     """
-    Assigns routes in advance to the address changes that have not run yet, so the products get the route when the
-    change runs (ScheduledTask.route). The order is never known in advance: it stays empty. One route per address
-    change, for all its products: the new address is a single one. A special route creates an 'address change with
-    error' issue.
+    Assigns routes in advance to the paper products of the address changes that have not run yet, so they get the
+    route when the change runs (ScheduledTaskProduct.route). One route per product, as in Assign routes: the products of
+    one change can go to different routes. The order is never known in advance: it stays empty. A special route creates
+    an 'address change with error' issue.
 
-    A change without a route sends each product back to the route it had at that address, if any (the way back from
-    the beach house): the ones where every product has one count as routed.
+    A product without a route goes back to the one it had at that address, if any (the way back from the beach house):
+    the changes where every product has one count as routed.
 
-    Shows the changes that are not routed; with ?show=all, also the routed ones, to correct them.
+    Shows the changes that are not routed, with all their products; with ?show=all, also the routed ones, to correct
+    them.
     """
     show_all = request.GET.get("show") == "all"
     errors = []
@@ -383,19 +406,21 @@ def assign_routes_address_changes(request):
     if not show_all:
         tasks = [task for task in tasks if not task.routed]
     next_changes = _next_address_changes(tasks)
+    tabindex = 0
     for task in tasks:
         task.next_change = next_changes[task.pk]
+        task.form_reason = request.POST.get(f"reason-{task.pk}", "") if errors else ""
         for sp in task.paper_products:
-            sp.back_route = task.back_routes.get(sp.pk)
-        current_route = str(task.route.number) if task.route else ""
-        if errors:
-            # Nothing was saved: show what was typed, so it is not lost
-            task.form_route = request.POST.get(f"task-{task.pk}", current_route)
-            task.form_original = request.POST.get(f"original-{task.pk}", current_route)
-            task.form_reason = request.POST.get(f"reason-{task.pk}", "")
-        else:
-            task.form_route = task.form_original = current_route
-            task.form_reason = ""
+            key = f"{task.pk}-{sp.pk}"
+            current_route = str(sp.task_row.route.number) if sp.task_row.route else ""
+            if errors:
+                # Nothing was saved: show what was typed, so it is not lost
+                sp.form_route = request.POST.get(f"route-{key}", current_route)
+                sp.form_original = request.POST.get(f"original-{key}", current_route)
+            else:
+                sp.form_route = sp.form_original = current_route
+            tabindex += 1
+            sp.tabindex = tabindex
     return render(
         request,
         "assign_routes_address_changes.html",

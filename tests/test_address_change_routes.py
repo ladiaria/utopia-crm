@@ -1,13 +1,14 @@
 """
 Tests for routing address changes in advance (CRM-3).
 
-An address change that has not run yet can get a route (ScheduledTask.route) in Logistics > Route address changes.
-When it runs, its products get the new address with that route and an empty order. Without a route, each product goes
-back to the route it had at that address (the way back from the beach house), or is left without one. The screen shows
-the start date and the date of the next change of the same products.
+Each paper product of an address change that has not run yet can get a route (ScheduledTaskProduct.route) in
+Logistics > Route address changes: the products of one change can go to different routes. When it runs, each product
+gets the new address with its route and an empty order. A product without a route goes back to the route it had at that
+address (the way back from the beach house), or is left without one. The screen shows the start date and the date of
+the next change of the same products.
 
-A special route creates an "address change with error" issue, with an optional reason. If it is still open when the
-change runs, it becomes "not delivered"; a resolved one stays as it is.
+A special route creates an "address change with error" issue, one per change, with an optional reason. If it is still
+open when the change runs, it becomes "not delivered"; a resolved one stays as it is.
 
 The products and routes are built by hand: the base repo ships no catalogue fixture.
 """
@@ -22,7 +23,7 @@ from django.urls import reverse
 from core.models import SubscriptionProduct
 from logistics.models import Route, RouteChange
 from logistics.utils import pending_address_changes, unrouted_address_changes
-from support.models import Issue, IssueStatus, IssueSubcategory, ScheduledTask
+from support.models import Issue, IssueStatus, IssueSubcategory, ScheduledTask, ScheduledTaskProduct
 from tests.factories.core_factories import AddressFactory, ContactFactory, ProductFactory, SubscriptionFactory
 
 SPECIAL_ROUTE = 950
@@ -39,6 +40,9 @@ class AddressChangeRoutesTest(TestCase):
         cls.user = User.objects.create_superuser(username="logistica", password="secret", email="l@example.com")
         cls.paper = ProductFactory(
             name="Diario lunes", slug="crm3-lunes", type="S", weekday=1, offerable=True, digital=False, active=True
+        )
+        cls.paper_2 = ProductFactory(
+            name="Diario martes", slug="crm3-martes", type="S", weekday=2, offerable=True, digital=False, active=True
         )
         cls.digital = ProductFactory(
             name="Web", slug="crm3-web", type="S", offerable=True, digital=True, active=True
@@ -78,34 +82,50 @@ class AddressChangeRoutesTest(TestCase):
 
     def _address_change(self, address, days, products=None, route=None):
         task = ScheduledTask.objects.create(
-            contact=self.contact,
-            category="AC",
-            execution_date=date.today() + timedelta(days=days),
-            address=address,
-            route=route,
+            contact=self.contact, category="AC", execution_date=date.today() + timedelta(days=days), address=address
         )
         task.subscription_products.add(*(products or [self.sp]))
+        if route:
+            self._route(task, route)
         return task
 
+    def _route(self, task, route, sp=None):
+        """Routes a product of the change (self.sp unless told otherwise), as the screen does."""
+        ScheduledTaskProduct.objects.filter(scheduledtask=task, subscriptionproduct=sp or self.sp).update(route=route)
+
+    def _task_route(self, task, sp=None):
+        return ScheduledTaskProduct.objects.get(scheduledtask=task, subscriptionproduct=sp or self.sp).route
+
+    def _key(self, key):
+        """A task alone stands for its row of self.sp; (task, product) for any other."""
+        task, sp = key if isinstance(key, tuple) else (key, self.sp)
+        return f"{task.pk}-{sp.pk}"
+
     def _post(self, values, original=None, reasons=None):
-        data = {f"task-{task.pk}": value for task, value in values.items()}
-        data.update({f"original-{task.pk}": value for task, value in (original or {}).items()})
+        data = {f"route-{self._key(key)}": value for key, value in values.items()}
+        data.update({f"original-{self._key(key)}": value for key, value in (original or {}).items()})
         data.update({f"reason-{task.pk}": value for task, value in (reasons or {}).items()})
         return self.client.post(self.url, data)
+
+    def _second_paper_product(self):
+        """Another paper product of the same subscription, at home in its own route, moving to the beach too."""
+        sp_2 = SubscriptionProduct.objects.create(
+            subscription=self.sp.subscription, product=self.paper_2, address=self.home, route=self.beach_route, copies=1
+        )
+        self.to_beach.subscription_products.add(sp_2)
+        return sp_2
 
     def _way_back(self):
         """Goes to the beach with the beach route and returns the pending way back home, without a route."""
         back_home = self._address_change(self.home, days=90)
-        self.to_beach.route = self.beach_route
-        self.to_beach.save()
+        self._route(self.to_beach, self.beach_route)
         self.to_beach.execute()
         return back_home
 
     # Running the change
 
     def test_a_change_with_a_route_leaves_the_products_with_it_and_no_order(self):
-        self.to_beach.route = self.beach_route
-        self.to_beach.save()
+        self._route(self.to_beach, self.beach_route)
         self.to_beach.execute()
         self.sp.refresh_from_db()
         self.assertEqual((self.sp.address, self.sp.route, self.sp.order), (self.beach, self.beach_route, None))
@@ -158,23 +178,18 @@ class AddressChangeRoutesTest(TestCase):
     def test_assigns_the_route(self):
         response = self._post({self.to_beach: str(BEACH_ROUTE)}, {self.to_beach: ""})
         self.assertEqual(response.status_code, 302)
-        self.to_beach.refresh_from_db()
-        self.assertEqual(self.to_beach.route, self.beach_route)
+        self.assertEqual(self._task_route(self.to_beach), self.beach_route)
 
     def test_emptying_the_route_removes_it(self):
-        self.to_beach.route = self.beach_route
-        self.to_beach.save()
+        self._route(self.to_beach, self.beach_route)
         self._post({self.to_beach: ""}, {self.to_beach: str(BEACH_ROUTE)})
-        self.to_beach.refresh_from_db()
-        self.assertIsNone(self.to_beach.route)
+        self.assertIsNone(self._task_route(self.to_beach))
 
     def test_an_untouched_row_does_not_undo_what_someone_else_assigned(self):
         # The page was loaded without a route; meanwhile someone assigned one
-        self.to_beach.route = self.beach_route
-        self.to_beach.save()
+        self._route(self.to_beach, self.beach_route)
         self._post({self.to_beach: ""}, {self.to_beach: ""})
-        self.to_beach.refresh_from_db()
-        self.assertEqual(self.to_beach.route, self.beach_route)
+        self.assertEqual(self._task_route(self.to_beach), self.beach_route)
 
     def test_wrong_values_save_nothing(self):
         other = self._address_change(self.beach, days=20)
@@ -182,18 +197,60 @@ class AddressChangeRoutesTest(TestCase):
             with self.subTest(wrong=wrong):
                 response = self._post({self.to_beach: str(BEACH_ROUTE), other: wrong}, {self.to_beach: "", other: ""})
                 self.assertEqual(response.status_code, 200)
-                self.to_beach.refresh_from_db()
-                self.assertIsNone(self.to_beach.route)
+                self.assertIsNone(self._task_route(self.to_beach))
                 # What was typed is still there
                 tasks = {task.pk: task for task in response.context["tasks"]}
-                self.assertEqual(tasks[other.pk].form_route, wrong)
+                self.assertEqual(tasks[other.pk].paper_products[0].form_route, wrong)
 
     def test_a_change_that_already_ran_is_not_saved(self):
         self.to_beach.execute()
         response = self._post({self.to_beach: str(BEACH_ROUTE)}, {self.to_beach: ""})
         self.assertEqual(response.status_code, 200)
-        self.to_beach.refresh_from_db()
-        self.assertIsNone(self.to_beach.route)
+        self.assertIsNone(self._task_route(self.to_beach))
+
+    def test_a_digital_product_is_not_routed_here(self):
+        self.to_beach.subscription_products.add(self.digital_sp)
+        row = (self.to_beach, self.digital_sp)
+        response = self._post({row: str(BEACH_ROUTE)}, {row: ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(self._task_route(self.to_beach, sp=self.digital_sp))
+
+    # Products of one change on different routes
+
+    def test_the_products_of_a_change_can_go_to_different_routes(self):
+        sp_2 = self._second_paper_product()
+        response = self._post(
+            {self.to_beach: str(BEACH_ROUTE), (self.to_beach, sp_2): str(HOME_ROUTE)},
+            {self.to_beach: "", (self.to_beach, sp_2): ""},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.to_beach.execute()
+        self.sp.refresh_from_db()
+        sp_2.refresh_from_db()
+        self.assertEqual((self.sp.route, sp_2.route), (self.beach_route, self.home_route))
+        self.assertEqual((self.sp.address, sp_2.address), (self.beach, self.beach))
+
+    def test_the_list_shows_one_row_per_paper_product(self):
+        sp_2 = self._second_paper_product()
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["tasks"][0].paper_products, [self.sp, sp_2])
+        self.assertContains(response, f'name="route-{self.to_beach.pk}-{sp_2.pk}"')
+        self.assertNotContains(response, f'name="route-{self.to_beach.pk}-{self.digital_sp.pk}"')
+
+    def test_a_change_with_a_product_without_route_is_not_routed(self):
+        self._second_paper_product()
+        self._route(self.to_beach, self.beach_route)
+        self.assertEqual([task.pk for task in unrouted_address_changes()], [self.to_beach.pk])
+
+    def test_a_product_without_route_goes_back_while_the_other_keeps_the_one_typed(self):
+        sp_2 = self._second_paper_product()
+        back_home = self._way_back()
+        back_home.subscription_products.add(sp_2)
+        self._route(back_home, self.special_route, sp=sp_2)
+        back_home.execute()
+        self.sp.refresh_from_db()
+        sp_2.refresh_from_db()
+        self.assertEqual((self.sp.route, sp_2.route), (self.home_route, self.special_route))
 
     # The way back
 
@@ -211,7 +268,7 @@ class AddressChangeRoutesTest(TestCase):
         self.assertEqual([task.pk for task in tasks], [self.to_beach.pk])
         response = self.client.get(self.url, {"show": "all"})
         tasks = {task.pk: task for task in response.context["tasks"]}
-        self.assertEqual(tasks[back_home.pk].back_routes, {self.sp.pk: self.home_route})
+        self.assertEqual(tasks[back_home.pk].paper_products[0].back_route, self.home_route)
 
     def test_the_way_back_is_routed_once_at_the_beach(self):
         self._way_back()
@@ -220,8 +277,7 @@ class AddressChangeRoutesTest(TestCase):
 
     def test_a_route_typed_wins_over_the_previous_one(self):
         back_home = self._way_back()
-        back_home.route = self.beach_route
-        back_home.save()
+        self._route(back_home, self.beach_route)
         back_home.execute()
         self.sp.refresh_from_db()
         self.assertEqual(self.sp.route, self.beach_route)
@@ -245,8 +301,7 @@ class AddressChangeRoutesTest(TestCase):
     def test_a_new_address_has_no_previous_route(self):
         elsewhere = AddressFactory(contact=self.contact, address_1="Otra 789")
         move = self._address_change(elsewhere, days=20)
-        self.to_beach.route = self.beach_route
-        self.to_beach.save()
+        self._route(self.to_beach, self.beach_route)
         self.to_beach.execute()
         move.execute()
         self.sp.refresh_from_db()
@@ -258,7 +313,7 @@ class AddressChangeRoutesTest(TestCase):
         response = self._post({self.to_beach: str(SPECIAL_ROUTE)}, {self.to_beach: ""})
         self.assertEqual(response.status_code, 302)
         self.to_beach.refresh_from_db()
-        self.assertEqual(self.to_beach.route, self.special_route)
+        self.assertEqual(self._task_route(self.to_beach), self.special_route)
         issue = self.to_beach.issue
         self.assertEqual(
             (issue.sub_category, issue.category, issue.address), (self.address_change_error, "S", self.beach)
@@ -266,6 +321,26 @@ class AddressChangeRoutesTest(TestCase):
         self.assertIn(self.to_beach.execution_date.strftime("%d/%m/%Y"), issue.notes)
         # Not a "not delivered" one: the contact does not receive at that address yet
         self.assertFalse(Issue.objects.filter(sub_category=self.not_delivered).exists())
+
+    def test_one_issue_per_change_for_all_its_special_routes(self):
+        sp_2 = self._second_paper_product()
+        self._post(
+            {self.to_beach: str(SPECIAL_ROUTE), (self.to_beach, sp_2): str(SPECIAL_ROUTE)},
+            {self.to_beach: "", (self.to_beach, sp_2): ""},
+        )
+        self.assertEqual(Issue.objects.filter(contact=self.contact).count(), 1)
+        self.to_beach.refresh_from_db()
+        self.assertIn(f"Diario martes {SPECIAL_ROUTE}", self.to_beach.issue.notes)
+
+    def test_a_special_route_on_one_product_turns_the_issue_into_not_delivered(self):
+        sp_2 = self._second_paper_product()
+        self._post(
+            {self.to_beach: str(BEACH_ROUTE), (self.to_beach, sp_2): str(SPECIAL_ROUTE)},
+            {self.to_beach: "", (self.to_beach, sp_2): ""},
+        )
+        self.to_beach.refresh_from_db()
+        self.to_beach.execute()
+        self.assertEqual(Issue.objects.get(pk=self.to_beach.issue_id).sub_category, self.not_delivered)
 
     def test_the_reason_is_optional_and_goes_after_the_description(self):
         self._post({self.to_beach: str(SPECIAL_ROUTE)}, {self.to_beach: ""}, {self.to_beach: "Balneario sin reparto"})
@@ -285,8 +360,7 @@ class AddressChangeRoutesTest(TestCase):
             {self.to_beach: str(SPECIAL_ROUTE), other: str(BEACH_ROUTE)}, {self.to_beach: "", other: ""}
         )
         self.assertEqual(response.status_code, 200)
-        other.refresh_from_db()
-        self.assertIsNone(other.route)
+        self.assertIsNone(self._task_route(other))
         self.assertFalse(Issue.objects.exists())
 
     def test_running_turns_the_open_issue_into_not_delivered(self):
