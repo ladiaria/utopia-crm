@@ -53,8 +53,9 @@ def _save_assigned_routes(request):
 
     Each row is a SubscriptionProduct (`sp-<id>` holds the route number). A subscription with rows going to a special
     route (SPECIAL_ROUTES_FOR_SELLERS_LIST) gets a single "not delivered" issue, like when rerouting, with the reason
-    typed in the confirmation modal (`issue-notes-<subscription id>`), which is required. If any row fails (a route
-    that does not exist, a special route without a reason, an issue that can't be created), nothing is saved.
+    typed in the confirmation modal (`issue-notes-<subscription id>`). The reason is optional: without it the issue
+    gets the automatic notes, which name the user. If any row fails (a route that does not exist, an issue that can't
+    be created), nothing is saved.
 
     Returns the list of errors (empty when it saved) and the special route numbers that got an issue.
     """
@@ -87,16 +88,6 @@ def _save_assigned_routes(request):
         if route.number in special_routes_list:
             special_by_subscription[sp.subscription].append(route.number)
 
-    notes_by_subscription = {}
-    for subscription, route_numbers in special_by_subscription.items():
-        notes = request.POST.get(f"issue-notes-{subscription.pk}", "").strip()
-        if not notes:
-            errors.append(
-                _("Contact {}: write the reason for the special route {}").format(
-                    subscription.contact.get_full_name(), ", ".join(map(str, sorted(set(route_numbers))))
-                )
-            )
-        notes_by_subscription[subscription] = notes
     if errors:
         return errors, []
 
@@ -113,7 +104,7 @@ def _save_assigned_routes(request):
                 issue = create_issue_for_special_route(
                     subscription,
                     user=request.user,
-                    custom_notes=notes_by_subscription[subscription],
+                    custom_notes=request.POST.get(f"issue-notes-{subscription.pk}", ""),
                     route_numbers=route_numbers,
                 )
                 if issue is None:
