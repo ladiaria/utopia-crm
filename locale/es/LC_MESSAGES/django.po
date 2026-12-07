@@ -2354,14 +2354,10 @@ msgstr ""
 "Informativo: el tipo de renovación que cuenta es el de la suscripción."
 
 #: core/models.py
-msgid ""
-"In corporate subscriptions, proposes each affiliate's end date (start date "
-"plus these months). With the MercadoPago product sync, it is also the plan's"
-" billing frequency."
+msgid "With the MercadoPago product sync, it is the plan's billing frequency."
 msgstr ""
-"En las suscripciones corporativas, propone la fecha de fin de cada afiliado "
-"(inicio más estos meses). Con la sincronización de productos con "
-"MercadoPago, también es la frecuencia de cobro del plan."
+"Con la sincronización de productos con MercadoPago, es la frecuencia de cobro "
+"del plan."
 
 #: core/models.py
 msgid ""
@@ -14230,3 +14226,88 @@ msgid ""
 "%(count)d contacts of %(seller)s were released from campaign %(campaign)s."
 msgstr ""
 "Se liberaron %(count)d contactos de %(seller)s de la campaña %(campaign)s."
+
+#: core/forms.py
+msgid ""
+"A subscription can't be changed to corporate or affiliate. A corporate "
+"subscription is created as such from the contact, with \"Create corporate "
+"subscription\", and its affiliates from it."
+msgstr ""
+"Una suscripción no se puede pasar a corporativa ni a afiliada. Una "
+"suscripción corporativa se crea como tal desde el contacto, con «Crear "
+"suscripción corporativa», y sus afiliadas desde ella."
+
+#: core/forms.py
+msgid ""
+"This corporate subscription has active affiliates: it can't stop being "
+"corporate while they are active."
+msgstr ""
+"Esta suscripción corporativa tiene afiliadas activas: no puede dejar de ser "
+"corporativa mientras estén activas."
+
+#: core/forms.py
+msgid "What a corporate subscription is and who it is for"
+msgstr "Qué es una suscripción corporativa y para quién es"
+
+#: support/views/corporate_subscriptions.py
+#: templates/components/sidebar_items/_support.html
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Corporate subscriptions"
+msgstr "Suscripciones corporativas"
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Corporate subscription"
+msgstr "Suscripción corporativa"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Active corporate subscriptions"
+msgstr "Corporativas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Contracted subscriptions"
+msgstr "Suscripciones contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Active affiliates"
+msgstr "Afiliadas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Free slots"
+msgstr "Lugares libres"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Contracted"
+msgstr "Contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "No end date"
+msgstr "Sin fecha de fin"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "By products"
+msgstr "Según productos"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+#, python-format
+msgid "%(months)s month"
+msgid_plural "%(months)s months"
+msgstr[0] "%(months)s mes"
+msgstr[1] "%(months)s meses"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "No corporate subscriptions found."
+msgstr "No hay suscripciones corporativas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "This corporate subscription has no active affiliates."
+msgstr "Esta suscripción corporativa no tiene afiliadas activas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Affiliates that already ended"
+msgstr "Afiliadas que ya terminaron"

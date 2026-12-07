@@ -3,7 +3,6 @@ import json
 from datetime import date, datetime, time, timedelta
 
 import pandas as pd
-from dateutil.relativedelta import relativedelta
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -1956,12 +1955,13 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
         if self.corporate_subscription.type != "C":
             messages.error(request, "Esta suscripción no es corporativa")
             return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
+        # An affiliate lasts as long as its corporate subscription: an inactive one can't have new ones
+        if not self.corporate_subscription.active:
+            messages.error(request, "Esta suscripción corporativa no está activa")
+            return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
 
-        # Check the affiliate limit
-        current_affiliates = (
-            Subscription.objects.filter(parent_subscription=self.corporate_subscription).count() + 1
-        )  # Include the parent subscription
-        if current_affiliates >= self.corporate_subscription.number_of_subscriptions:
+        # Check the affiliate limit (only active affiliates take a slot)
+        if self.corporate_subscription.get_available_affiliate_slots() <= 0:
             messages.error(request, "Ya se ha alcanzado el límite de suscripciones afiliadas")
             return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
 
@@ -1985,7 +1985,6 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
     def get_context_data(self, **kwargs):
         """Add subscription details to the template context."""
         context = super().get_context_data(**kwargs)
-        current_affiliates = Subscription.objects.filter(parent_subscription=self.corporate_subscription).count() + 1
         affiliate_subscriptions = Subscription.objects.filter(
             parent_subscription=self.corporate_subscription,
             type="A",
@@ -1994,8 +1993,8 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
         context.update(
             {
                 'corporate_subscription': self.corporate_subscription,
-                'current_affiliates': current_affiliates,
-                'available_slots': self.corporate_subscription.number_of_subscriptions - current_affiliates,
+                'current_affiliates': self.corporate_subscription.get_used_affiliate_slots(),
+                'available_slots': self.corporate_subscription.get_available_affiliate_slots(),
                 'affiliate_subscriptions': affiliate_subscriptions,
             }
         )
@@ -2003,10 +2002,7 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
 
     def get_initial(self):
         initial = super().get_initial()
-        start_date = now().date()
-        end_date = start_date + relativedelta(months=self.product.duration_months)
-        initial['start_date'] = start_date.strftime("%Y-%m-%d")
-        initial['end_date'] = end_date.strftime("%Y-%m-%d")
+        initial['start_date'] = now().date().strftime("%Y-%m-%d")
         return initial
 
     def get_success_url(self):

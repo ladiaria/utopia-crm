@@ -1,0 +1,167 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Corporate subscriptions" %}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Corporate subscriptions" %}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="row">
+    <div class="col-md-3 col-sm-6">
+      <div class="info-box">
+        <span class="info-box-icon bg-info"><i class="fas fa-building"></i></span>
+        <div class="info-box-content">
+          <span class="info-box-text">{% trans "Active corporate subscriptions" %}</span>
+          <span class="info-box-number">{{ totals.count }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="info-box">
+        <span class="info-box-icon bg-primary"><i class="fas fa-users"></i></span>
+        <div class="info-box-content">
+          <span class="info-box-text">{% trans "Contracted subscriptions" %}</span>
+          <span class="info-box-number">{{ totals.seats }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="info-box">
+        <span class="info-box-icon bg-success"><i class="fas fa-user-check"></i></span>
+        <div class="info-box-content">
+          <span class="info-box-text">{% trans "Active affiliates" %}</span>
+          <span class="info-box-number">{{ totals.affiliates }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="info-box">
+        <span class="info-box-icon bg-secondary"><i class="fas fa-user-plus"></i></span>
+        <div class="info-box-content">
+          <span class="info-box-text">{% trans "Free slots" %}</span>
+          <span class="info-box-number">{{ totals.free_slots }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <form method="get" class="form-inline">
+        <select name="status" class="form-control form-control-sm mr-2">
+          <option value="active" {% if status != "all" %}selected{% endif %}>{% trans "Active" %}</option>
+          <option value="all" {% if status == "all" %}selected{% endif %}>{% trans "All" %}</option>
+        </select>
+        <input type="text"
+               name="q"
+               value="{{ q }}"
+               class="form-control form-control-sm mr-2"
+               placeholder="{% trans "Contact name" %}">
+        <button type="submit" class="btn btn-sm btn-primary">
+          <i class="fas fa-search"></i> {% trans "Search" %}
+        </button>
+      </form>
+    </div>
+    <div class="card-body table-responsive p-0">
+      <table class="table table-bordered table-striped table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{% trans "Contact" %}</th>
+            <th>{% trans "Products" %}</th>
+            <th>{% trans "Start date" %}</th>
+            <th>{% trans "End date" %}</th>
+            <th class="text-right">{% trans "Frequency" %}</th>
+            <th class="text-right">{% trans "Price" %}</th>
+            <th>{% trans "Payment type" %}</th>
+            <th>{% trans "Next billing" %}</th>
+            <th class="text-right">{% trans "Contracted" %}</th>
+            <th class="text-right">{% trans "Active affiliates" %}</th>
+            <th class="text-right">{% trans "Free slots" %}</th>
+            <th>{% trans "Status" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for subscription in corporate_subscriptions %}
+            <tr>
+              <td>
+                <a href="{% url "contact_detail" subscription.contact.id %}">{{ subscription.contact.get_full_name }}</a>
+              </td>
+              <td>
+                {% for product in subscription.products.all %}
+                  {{ product.name }}
+                  {% if not forloop.last %},{% endif %}
+                {% endfor %}
+              </td>
+              <td>{{ subscription.start_date|date:"d/m/Y" }}</td>
+              <td>
+                {% if subscription.end_date %}
+                  {{ subscription.end_date|date:"d/m/Y" }}
+                {% else %}
+                  <span class="text-muted">{% trans "No end date" %}</span>
+                {% endif %}
+              </td>
+              <td class="text-right">
+                {% blocktrans count months=subscription.frequency %}{{ months }} month{% plural %}{{ months }} months{% endblocktrans %}
+              </td>
+              <td class="text-right">
+                {% if subscription.override_price %}
+                  {{ subscription.override_price }}
+                {% else %}
+                  <span class="text-muted">{% trans "By products" %}</span>
+                {% endif %}
+              </td>
+              <td>{{ subscription.get_payment_type_display|default_if_none:"-" }}</td>
+              <td>
+                {% if subscription.next_billing and subscription.next_billing < today %}
+                  <span class="text-danger" title="{% trans "Overdue" %}">{{ subscription.next_billing|date:"d/m/Y" }}</span>
+                {% else %}
+                  {{ subscription.next_billing|date:"d/m/Y"|default:"-" }}
+                {% endif %}
+              </td>
+              <td class="text-right">{{ subscription.number_of_subscriptions }}</td>
+              <td class="text-right">{{ subscription.active_affiliates }}</td>
+              <td class="text-right">{{ subscription.free_slots }}</td>
+              <td>
+                {% if subscription.active %}
+                  <span class="badge badge-success">{% trans "Active" %}</span>
+                {% else %}
+                  <span class="badge badge-secondary">{% trans "Inactive" %}</span>
+                {% endif %}
+              </td>
+              <td class="text-right">
+                <a href="{% url "corporate_subscription_detail" subscription.id %}"
+                   class="btn btn-sm btn-default">{% trans "View" %}</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="13" class="text-center text-muted">{% trans "No corporate subscriptions found." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if is_paginated %}
+      <div class="card-footer clearfix">
+        <ul class="pagination pagination-sm m-0 float-right">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="?p={{ page_obj.previous_page_number }}&status={{ status }}&q={{ q|urlencode }}">&laquo;</a>
+            </li>
+          {% endif %}
+          <li class="page-item disabled">
+            <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+          </li>
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="?p={{ page_obj.next_page_number }}&status={{ status }}&q={{ q|urlencode }}">&raquo;</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+{% endblock content %}

@@ -54,6 +54,28 @@ def subscription_post_save_signal(sender, instance, **kwargs):
             contact.add_product_history(instance, product, 'P' if instance.status == 'PA' else 'I', instance.campaign)
 
 
+@receiver(pre_save, sender=Subscription)
+def subscription_pre_save_signal(sender, instance, **kwargs):
+    # Remembers how a corporate subscription was, so its affiliates can follow an unsubscription (post_save below)
+    instance._corporate_before = None
+    if instance.pk and instance.type == "C":
+        instance._corporate_before = Subscription.objects.filter(pk=instance.pk).values("end_date", "active").first()
+
+
+@receiver(post_save, sender=Subscription)
+def corporate_subscription_post_save_signal(sender, instance, created, **kwargs):
+    if instance.type != "C":
+        return
+    if created:
+        old_subscription = instance.updated_from
+        if old_subscription and old_subscription.type == "C":
+            instance.take_over_affiliates(old_subscription)
+        return
+    before = getattr(instance, "_corporate_before", None)
+    if before:
+        instance.sync_affiliates_with_parent(before["end_date"], before["active"])
+
+
 # Address signals.
 # TODO: do test cases using the matrix below:
 #
