@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-14 La función del próximo cambio de dirección, a mano para otros paquetes
+
+- **La función que busca el próximo cambio de dirección de un contacto** (la que usa «Rutear cambios de dirección» para mostrar la vuelta de la playa) pasa a las utilidades de logística, para que un paquete de customización la use. la diaria la usa para mostrar los cambios de dirección programados en sus planillas de rutas (CRM-14)
+- Las listas de cambios de dirección pendientes traen también la dirección y la suscripción de cada producto, sin una consulta por fila
+- No cambia nada en pantalla
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-07 — CRM-3 Rutear cambios de dirección: cada producto con su ruta
 
 - **En «Rutear cambios de dirección» cada producto tiene su propia ruta** (CRM-3): los productos de un mismo cambio pueden ir a rutas distintas aunque la dirección sea la misma, como en «Asignar suscripciones a rutas». Hay una fila por producto; el nombre, la dirección y las fechas del cambio ocupan las filas de todos sus productos

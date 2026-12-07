@@ -93,7 +93,13 @@ def with_paper_products(tasks):
                 queryset=ScheduledTaskProduct.objects.filter(
                     subscriptionproduct__product__type="S", subscriptionproduct__product__digital=False
                 )
-                .select_related("subscriptionproduct__product", "subscriptionproduct__route", "route")
+                .select_related(
+                    "subscriptionproduct__product",
+                    "subscriptionproduct__route",
+                    "subscriptionproduct__address",
+                    "subscriptionproduct__subscription",
+                    "route",
+                )
                 .order_by("subscriptionproduct__product__weekday", "subscriptionproduct__product__name", "id"),
                 to_attr="paper_rows",
             )
@@ -113,6 +119,37 @@ def with_paper_products(tasks):
         # The way back from the beach house is routed, though nobody routed it: its products go back to their routes
         task.routed = all(sp.task_row.route or sp.back_route for sp in task.paper_products)
     return tasks
+
+
+def next_address_changes(tasks):
+    """
+    For each address change, the next pending one of the same contact, on a later date, that changes at least one of
+    the same products: usually the way back (from the beach house, say). Returns {task id: next task or None}.
+    """
+    from core.models import SubscriptionProduct
+
+    candidates = list(
+        ScheduledTask.objects.filter(
+            category="AC", completed=False, contact_id__in={task.contact_id for task in tasks}
+        )
+        .select_related("address")
+        .prefetch_related(Prefetch("subscription_products", queryset=SubscriptionProduct.objects.only("id")))
+        .order_by("execution_date", "id")
+    )
+    products = {candidate.pk: {sp.pk for sp in candidate.subscription_products.all()} for candidate in candidates}
+    next_changes = {}
+    for task in tasks:
+        next_changes[task.pk] = next(
+            (
+                candidate
+                for candidate in candidates
+                if candidate.contact_id == task.contact_id
+                and candidate.execution_date > task.execution_date
+                and products[candidate.pk] & products.get(task.pk, set())
+            ),
+            None,
+        )
+    return next_changes
 
 
 def unrouted_address_changes():

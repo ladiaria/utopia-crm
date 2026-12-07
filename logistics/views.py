@@ -10,7 +10,7 @@ from django.http import HttpResponseRedirect, HttpResponse, HttpResponseNotFound
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from django.db import transaction
-from django.db.models import Sum, Exists, OuterRef, Prefetch
+from django.db.models import Sum, Exists, OuterRef
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import F, Q
@@ -28,12 +28,17 @@ from core.choices import PRODUCT_WEEKDAYS
 from core.mixins import BreadcrumbsMixin
 from core.utils import read_uploaded_csv_rows
 from logistics.models import Route, RouteChange, Edition
-from support.models import Issue, ScheduledTask, ScheduledTaskProduct
+from support.models import Issue, ScheduledTaskProduct
 
 from util.dates import next_business_day, format_date
 from .labels import LogisticsLabel, LogisticsLabel96x30, Roll, Roll96x30
 from .filters import OrderRouteFilter, AddressGeorefFilter
-from .utils import create_issue_for_special_route, pending_address_changes, with_paper_products
+from .utils import (
+    create_issue_for_special_route,
+    next_address_changes,
+    pending_address_changes,
+    with_paper_products,
+)
 
 
 def _not_a_whole_number(sp, value):
@@ -341,35 +346,6 @@ def _save_address_change_routes(request):
     return [], len(changes), issues_created
 
 
-def _next_address_changes(tasks):
-    """
-    For each address change, the next pending one of the same contact, on a later date, that changes at least one of
-    the same products: usually the way back (from the beach house, say). Returns {task id: next task or None}.
-    """
-    candidates = list(
-        ScheduledTask.objects.filter(
-            category="AC", completed=False, contact_id__in={task.contact_id for task in tasks}
-        )
-        .select_related("address")
-        .prefetch_related(Prefetch("subscription_products", queryset=SubscriptionProduct.objects.only("id")))
-        .order_by("execution_date", "id")
-    )
-    products = {candidate.pk: {sp.pk for sp in candidate.subscription_products.all()} for candidate in candidates}
-    next_changes = {}
-    for task in tasks:
-        next_changes[task.pk] = next(
-            (
-                candidate
-                for candidate in candidates
-                if candidate.contact_id == task.contact_id
-                and candidate.execution_date > task.execution_date
-                and products[candidate.pk] & products.get(task.pk, set())
-            ),
-            None,
-        )
-    return next_changes
-
-
 @login_required
 def assign_routes_address_changes(request):
     """
@@ -405,7 +381,7 @@ def assign_routes_address_changes(request):
     tasks = with_paper_products(pending_address_changes().order_by("execution_date", "contact__name", "id"))
     if not show_all:
         tasks = [task for task in tasks if not task.routed]
-    next_changes = _next_address_changes(tasks)
+    next_changes = next_address_changes(tasks)
     tabindex = 0
     for task in tasks:
         task.next_change = next_changes[task.pk]
