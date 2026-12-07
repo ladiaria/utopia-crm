@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-7 Dar de baja un vendedor: sus contactos vuelven al reparto y sus agendas pasan a otro
+
+- **La pantalla «Liberar contactos de vendedores» pasa a ser «Dar de baja vendedor»** (CRM-7), accesible sólo para el grupo **Admins**: muestra antes de confirmar qué se va a mover por cada campaña activa (contactos que vuelven al reparto, contactos que van con agenda y agendas pendientes), pide el vendedor activo que recibe las agendas y recién ejecuta al confirmar por formulario
+- **Al dar de baja:** los contactos abiertos de campañas activas sin agenda pendiente (no contactado, contactado, no se pudo contactar, pasar a la mañana y pasar a la tarde, sin resolución de cierre/venta) vuelven al reparto; las agendas pendientes pasan al vendedor elegido junto con su contacto de campaña; y el vendedor queda inactivo. Si tiene usuario con incidencias abiertas, se muestra el aviso con enlace al resumen de gestión de comunidad
+- **No se tocan** las ventas concretadas ni su crédito (productos de suscripción, registros de venta, historial), los contactos terminados o con resolución de cierre, las actividades completadas ni las campañas inactivas
+- En el admin, «¿Es interno?» queda de sólo lectura para vendedores activos con enlace a la pantalla de baja (sigue editable al crear o reactivar). La liberación por campaña sigue disponible por separado sólo para Admins y por POST, y el contador de «Asignar contactos a vendedores» ahora incluye los contactos abiertos liberados con resoluciones en curso
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Gemini
+
 ## 2026-12-07 — CRM-10 Rutas especiales: se cobra lo que se entrega, y se ven en el menú
 
 - **Un producto en una ruta excluida de la facturación (las rutas especiales: «Mal dirección», «Muy lejos»…) no se factura, pero el resto de la suscripción sí** (CRM-10). Con el papel en «Mal dirección» y el digital, se cobra el digital; antes no se cobraba nada. Los descuentos que eran sólo para el producto en ruta especial tampoco se aplican. Si todos los productos están en rutas especiales, no se factura, como antes

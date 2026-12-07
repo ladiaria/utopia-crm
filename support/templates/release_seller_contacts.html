@@ -1,36 +1,61 @@
-{% extends 'adminlte/base.html' %}
-{% load  i18n %}
-
-{% block title %}{% trans "Release contacts from sellers" %}{% endblock %}
-
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Offboard seller" %}
+{% endblock title %}
 {% block no_heading %}
-<h1>Liberar contactos</h1>
-{% endblock %}
-
+  <h1>{% trans "Campaign Management" %}</h1>
+{% endblock no_heading %}
 {% block content %}
-<div class="card">
-  <div class="card-header">
-    <h2 class="card-title">{% trans "Release contacts that have not been worked from sellers to be available to other sellers on their respective campaigns" %}</h2>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">{% trans "Offboard seller" %}</h2>
+    </div>
+    <div class="card-body">
+      <div class="callout callout-info">
+        <p class="mb-2">
+          {% trans "Select an active seller to offboard them or release contacts from a single active campaign:" %}
+        </p>
+        <ul class="mb-0">
+          <li>
+            <strong>{% trans "Offboard" %}:</strong>
+            {% trans 'opens a confirmation screen before changing anything, shows what will move in active campaigns, asks who receives pending agendas, and deactivates the seller (unchecking "Is internal?" without deleting the seller record or their sales history).' %}
+          </li>
+          <li>
+            <strong>{% trans "By campaign" %}:</strong>
+            {% trans "releases open contacts without pending agendas from a single active campaign while keeping pending agendas and leaving the seller active." %}
+          </li>
+        </ul>
+      </div>
+      <table class="table table-bordered table-striped">
+        <thead>
+          <tr>
+            <th>{% trans "Seller" %}</th>
+            <th class="text-right">{% trans "Open campaign contacts" %}</th>
+            <th class="text-right">{% trans "Pending agendas" %}</th>
+            <th class="text-right">{% trans "Actions" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for seller in seller_list %}
+            <tr>
+              <td>{{ seller.name }}</td>
+              <td class="text-right">{{ seller.open_contacts_count }}</td>
+              <td class="text-right">{{ seller.pending_agendas_count }}</td>
+              <td class="text-right">
+                <a href="{% url 'release_seller_contacts_by_campaign' seller.id %}"
+                   class="btn btn-sm btn-default">{% trans "By campaign" %}</a>
+                <a href="{% url 'release_seller_contacts' seller.id %}"
+                   class="btn btn-sm btn-danger ml-1">{% trans "Offboard" %}</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted">{% trans "No active internal sellers found." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div class="card-body">
-    <table class="table table-bordered table-striped">
-      <tr>
-        <th width="auto">{% trans "Seller" %}</th>
-        <th width="10%"></th>
-        <th width="10%"></th>
-      </tr>
-      {% for seller in seller_list %}
-        <tr class="{% cycle 'row1' 'row2' %}">
-          <td>{{ seller.name }}</td>
-          <td>
-            <a href="{% url 'release_seller_contacts_by_campaign' seller.id %}" class="btn btn-primary">Por campaña</a>
-          </td>
-          <td>
-            <a href="{% url 'release_seller_contacts' seller.id %}" onclick="return confirm('¿Liberar {{seller.contacts_not_worked}} contactos de {{seller.name}}? Esta acción no puede deshacerse.')" class="btn btn-primary">{% blocktrans with seller.contacts_not_worked as contacts_not_worked %}Release {{contacts_not_worked}} contacts{% endblocktrans %}</a>
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
-  </div>
-</div>
-{% endblock %}
+{% endblock content %}

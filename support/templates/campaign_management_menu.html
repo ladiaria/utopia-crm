@@ -262,19 +262,21 @@ $(function() {
                                 </div>
                             </div>
                         </div>
+                        {% if request.user|in_group_exclusive:"Admins" %}
                         <div class="col-lg-4 col-6 campaign-card-col">
                             <div class="card">
                                 <div class="card-header">
-                                    <h3 class="card-title">{% trans "Release seller contacts" %}</h3>
+                                    <h3 class="card-title">{% trans "Offboard seller" %}</h3>
                                 </div>
                                 <div class="card-body">
-                                    <p>{% trans "Release unworked contacts from a seller so they can be reassigned." %}</p>
+                                    <p>{% trans "Release a seller's open campaign contacts, reassign their pending agendas, and deactivate them." %}</p>
                                     <div class="text-right">
-                                        <a href="{% url 'release_seller_contacts' %}" class="btn btn-default">{% trans "Go to release" %}</a>
+                                        <a href="{% url 'release_seller_contacts' %}" class="btn btn-default">{% trans "Go to offboarding" %}</a>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
                         {% if request.user|in_group_exclusive:"Admins" or perms.core.can_upload_do_not_call_numbers %}
                         <div class="col-lg-4 col-6 campaign-card-col">
                             <div class="card">
