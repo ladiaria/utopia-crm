@@ -12,9 +12,21 @@
       <h2 class="card-title">{% trans "Offboard seller" %}</h2>
     </div>
     <div class="card-body">
-      <p class="text-muted">
-        {% trans "Select an active seller to review what will move before offboarding them, or release contacts from a single active campaign." %}
-      </p>
+      <div class="callout callout-info">
+        <p class="mb-2">
+          {% trans "Select an active seller to offboard them or release contacts from a single active campaign:" %}
+        </p>
+        <ul class="mb-0">
+          <li>
+            <strong>{% trans "Offboard" %}:</strong>
+            {% trans 'opens a confirmation screen before changing anything, shows what will move in active campaigns, asks who receives pending agendas, and deactivates the seller (unchecking "Is internal?" without deleting the seller record or their sales history).' %}
+          </li>
+          <li>
+            <strong>{% trans "By campaign" %}:</strong>
+            {% trans "releases open contacts without pending agendas from a single active campaign while keeping pending agendas and leaving the seller active." %}
+          </li>
+        </ul>
+      </div>
       <table class="table table-bordered table-striped">
         <thead>
           <tr>

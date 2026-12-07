@@ -21,9 +21,6 @@
             </div>
           {% endif %}
           {% if preview.campaigns %}
-            <p>
-              {% trans "Only active campaigns are affected. Open contacts without a pending agenda will return to the unassigned pool; pending agendas and their campaign contacts will be reassigned to the selected seller." %}
-            </p>
             <table class="table table-sm table-bordered table-striped">
               <thead>
                 <tr>
@@ -65,9 +62,28 @@
               <a href="{% url 'community_manager_overview' %}" class="alert-link">{% trans "community management overview" %}</a>.
             </div>
           {% endif %}
-          <div class="alert alert-info">
-            <i class="icon fas fa-info-circle"></i>
-            {% trans "Releasing campaign contacts lowers this seller's called and contacted campaign statistics. Completed sales, subscription products, sales records, completed activities, and inactive campaigns are left untouched." %}
+          <div class="callout callout-info">
+            <h5 class="mb-2">
+              <i class="icon fas fa-info-circle"></i> {% trans "What will happen when you confirm" %}
+            </h5>
+            <ul class="mb-0">
+              <li>
+                <strong>{% trans "Open contacts without a pending agenda (active campaigns):" %}</strong>
+                {% trans "their seller is removed so they return to the unassigned pool in Assign contacts to sellers to be distributed among active sellers. Releasing them lowers this seller's called and contacted campaign statistics." %}
+              </li>
+              <li>
+                <strong>{% trans "Pending agendas (active campaigns) and their campaign contacts:" %}</strong>
+                {% trans "scheduled calls have no unassigned queue in the CRM—if an agenda were left without a seller, it would disappear from every console and nobody would call the contact back. Because of this, pending agendas must be assigned to another active seller, and each agenda's campaign contact moves with it (instead of returning to the pool) so two sellers do not call the same person." %}
+              </li>
+              <li>
+                <strong>{% trans "The seller record:" %}</strong>
+                {% trans 'the seller is not deleted. It is deactivated by unchecking "Is internal?", so the seller stops appearing in assignment lists while preserving all history and sales credit. If the seller returns later, they can be reactivated in Django Admin. Their Django user account (if any) is not deactivated here.' %}
+              </li>
+              <li>
+                <strong>{% trans "What is left untouched:" %}</strong>
+                {% trans "completed sales and sales credit (subscription products, sales records, product history), finished contacts or contacts with closing resolutions, completed activities, inactive campaigns, and open support issues." %}
+              </li>
+            </ul>
           </div>
           <form method="post">
             {% csrf_token %}
@@ -80,6 +96,9 @@
               <div class="form-group">
                 <label for="{{ form.agenda_seller.id_for_label }}">{{ form.agenda_seller.label }}</label>
                 {{ form.agenda_seller }}
+                <small class="form-text text-muted">
+                  {% trans "Required when the seller has pending agendas: scheduled calls have no unassigned pool in the CRM, so another active seller must take them over together with their campaign contacts." %}
+                </small>
                 {% if form.agenda_seller.errors %}
                   <div class="text-danger small mt-1">
                     {% for error in form.agenda_seller.errors %}{{ error }}{% endfor %}
