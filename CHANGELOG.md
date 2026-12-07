@@ -2,7 +2,7 @@
 
 ## v0.5.1
 
-## 2026-12-07 — CRM-1 Al asignar una ruta especial se crea la incidencia «No entregado», con su motivo
+## 2026-12-03 — CRM-1 Al asignar una ruta especial se crea la incidencia «No entregado», con su motivo
 
 - **Asignar una ruta especial desde «Asignar suscripciones a rutas» o «Rutear suscripciones futuras» crea una incidencia «No entregado» para la suscripción**, igual que al rerutear: una por suscripción, aunque vayan varios días a la ruta especial (CRM-1)
 - **Antes de guardar se puede escribir el motivo, que queda como nota de la incidencia.** Se escribe en una ventana con todas las suscripciones que van a una ruta especial, con un campo para copiar el mismo motivo en todas. Si se cierra esa ventana, no se guarda nada; si una ruta no existe, tampoco, y la pantalla vuelve con lo que se había escrito
