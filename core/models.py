@@ -2309,21 +2309,6 @@ class Subscription(models.Model):
         """
         return self.products.count() if self.pk else 0
 
-    def take_over_affiliates(self, old_subscription):
-        """
-        A corporate subscription that replaces another one (a product change, a partial unsubscription) keeps its
-        affiliates and its seats: the old one is going to end, its active affiliates go on with this one. An affiliate
-        that had the old one's end date (it was following it) takes this one's.
-        """
-        if self.number_of_subscriptions < old_subscription.number_of_subscriptions:
-            self.number_of_subscriptions = old_subscription.number_of_subscriptions
-            Subscription.objects.filter(pk=self.pk).update(number_of_subscriptions=self.number_of_subscriptions)
-        for affiliate in old_subscription.affiliate_subscriptions.filter(active=True):
-            affiliate.parent_subscription = self
-            if affiliate.end_date == old_subscription.end_date:
-                affiliate.end_date = self.end_date
-            affiliate.save()
-
     def sync_affiliates_with_parent(self, previous_end_date, was_active):
         """
         Affiliates have no end date of their own: they last as long as their corporate subscription. When it gets

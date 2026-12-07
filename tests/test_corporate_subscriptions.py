@@ -1,14 +1,21 @@
 from datetime import date, timedelta
 
 from django.contrib.auth.models import Permission, User
+from django.contrib.messages.storage.fallback import FallbackStorage
 from django.db import connection
 from django.forms.utils import ErrorDict
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from core.forms import SubscriptionAdminForm
 from core.models import Subscription
+from support.views.subscriptions import (
+    add_retention_discount,
+    book_additional_product,
+    partial_unsubscription,
+    product_change,
+)
 from tests.factory import create_contact, create_subscription
 
 
@@ -116,24 +123,6 @@ class TestAffiliatesFollowTheirCorporate(TestCase):
         normal.save()
         self.assertIsNone(self.reload(self.affiliate).end_date)
 
-    def test_a_corporate_that_replaces_another_one_keeps_its_affiliates_and_seats(self):
-        # A product change books the end of the old one first, then creates the new one
-        end_date = date.today() + timedelta(1)
-        self.corporate.end_date = end_date
-        self.corporate.save()
-        new_corporate = Subscription.objects.create(
-            contact=self.corporate.contact, type="C", start_date=end_date, updated_from=self.corporate
-        )
-        affiliate = self.reload(self.affiliate)
-        self.assertEqual(affiliate.parent_subscription, new_corporate)
-        self.assertIsNone(affiliate.end_date)
-        self.assertEqual(self.reload(new_corporate).number_of_subscriptions, 3)
-
-        # And the old one ending no longer touches it
-        self.corporate.active = False
-        self.corporate.save()
-        self.assertTrue(self.reload(self.affiliate).active)
-
     def test_only_active_affiliates_take_a_slot(self):
         self.assertEqual(self.corporate.get_available_affiliate_slots(), 1)
         self.affiliate.active = False
@@ -199,3 +188,40 @@ class TestCorporateSubscriptionViews(TestCase):
         self.assertRedirects(
             response, reverse("contact_detail", args=[self.corporate.contact.id]), fetch_redirect_response=False
         )
+
+
+class TestCorporateOnlyFullUnsubscription(TestCase):
+    """
+    A corporate subscription and its affiliates can only be fully unsubscribed: the flows that replace a subscription
+    with a new one send back to the contact. The views are called directly: with a customization package installed,
+    their URL names may point to its own versions.
+    """
+
+    views = (partial_unsubscription, product_change, book_additional_product, add_retention_discount)
+
+    def setUp(self):
+        self.user = User.objects.create_user("support", "support@example.com", "x", is_staff=True)
+        self.corporate = create_corporate("Corporate")
+        self.affiliate = create_affiliate(self.corporate, "Affiliate")
+
+    def get(self, view, subscription):
+        request = RequestFactory().get("/")
+        request.user = self.user
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        return view(request, subscription.id), request
+
+    def test_the_replacement_flows_send_a_corporate_or_affiliate_back_to_the_contact(self):
+        for subscription in (self.corporate, self.affiliate):
+            for view in self.views:
+                with self.subTest(view=view.__name__, type=subscription.type):
+                    response, request = self.get(view, subscription)
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(response.url, reverse("contact_detail", args=[subscription.contact_id]))
+                    self.assertEqual(len(list(request._messages)), 1)
+        self.assertFalse(Subscription.objects.filter(updated_from__in=[self.corporate, self.affiliate]).exists())
+
+    def test_a_normal_subscription_still_gets_in(self):
+        normal = create_subscription(create_contact("Normal", "29000808"))
+        response, _request = self.get(partial_unsubscription, normal)
+        self.assertEqual(response.status_code, 200)

@@ -53,20 +53,24 @@ A `pre_save` on `Subscription` stores how a `C` was (`end_date`, `active`) in `i
 Each affiliate is saved with `save()`, not `update()`, so its own signals run: product history and the web user sync
 that removes access. A corporate subscription has only a few affiliates.
 
-### 3. A corporate subscription that replaces another one keeps its affiliates
+### 3. Corporate and affiliate subscriptions can only be fully unsubscribed
 
-**Files:** `core/models.py`, `core/signals.py`
+**Files:** `support/views/subscriptions.py`,
+`support/templates/contact_detail/tabs/includes/_overview_subscription_list_item.html`,
+`support/templates/book_unsubscription.html`
 
-Replacement flows (`partial_unsubscription`, `product_change`, `book_additional_product` and the ones in customization
-packages) set an end date on the old subscription and create the new one with `updated_from`. Without anything else,
-ending the old one would now end its affiliates (change 2). So when a `C` is created with `updated_from` pointing to
-another `C`, `Subscription.take_over_affiliates()`:
+The replacement flows (`partial_unsubscription`, `product_change`, `book_additional_product`,
+`add_retention_discount`) set an end date on the old subscription and create a new one with `updated_from`. On a
+corporate subscription that would leave the affiliates hanging from the old one, which now ends them (change 2). Until
+someone needs those operations on a corporate contract, they are not allowed: to change its products, it is
+unsubscribed and a new one is created.
 
-- moves the old one's active affiliates to the new one (`parent_subscription`), and an affiliate that had the old
-  one's end date takes the new one's;
-- keeps the old `number_of_subscriptions` if the new one has fewer seats.
-
-`override_price` is not copied, as before: a replacement may mean renegotiating the price.
+- `corporate_replacement_redirect(request, subscription)` returns, for `type` `C` or `A`, a redirect to the contact
+  with an error message, and `None` otherwise. The four views call it right after loading the subscription.
+  Customization packages call it from their own versions of these flows.
+- The subscription card hides "Offer retention" and "Add" for `C` and `A`, and the unsubscription screen hides the
+  "Partial unsubscription", "Product change" and "Add product" tabs. The seller console buttons are left as they are:
+  the view stops them.
 
 ### 4. Affiliates without an end date, and only active ones take a seat
 
@@ -115,15 +119,20 @@ The new strings, added by hand at the end (running `makemessages` renumbers the 
 ## 📁 Files Modified
 
 - **`core/forms.py`** — `clean_corporate_type_change` in `SubscriptionAdminForm`
-- **`core/models.py`** — `take_over_affiliates`, `sync_affiliates_with_parent`, slots count only active affiliates,
+- **`core/models.py`** — `sync_affiliates_with_parent`, slots count only active affiliates,
   `duration_months` help text
 - **`core/signals.py`** — `pre_save` and `post_save` for corporate subscriptions
+- **`support/templates/contact_detail/tabs/includes/_overview_subscription_list_item.html`**,
+  **`support/templates/book_unsubscription.html`** — no replacement buttons for corporate and affiliate subscriptions
 - **`support/forms.py`** — `AffiliateSubscriptionForm` without `end_date`
-- **`support/views/subscriptions.py`** — `AffiliateSubscriptionCreateView`: no proposed end date, no affiliates on an
+- **`support/views/subscriptions.py`** — `corporate_replacement_redirect` in the four replacement flows;
+  `AffiliateSubscriptionCreateView`: no proposed end date, no affiliates on an
   inactive corporate subscription, slots through the model methods
 - **`support/templates/subscriptions/affiliate_subscriptions.html`** — no end date field, explanatory callout
 - **`support/urls.py`**, **`support/views/__init__.py`** — the two new views
 - **`templates/components/sidebar_items/_support.html`** — menu entry
+- **`tests/test_retention_address.py`** — its subscription is `type="N"`: the factory picks a random type, and retention
+  is no longer allowed on `C` and `A`
 - **`locale/es/LC_MESSAGES/django.po`**, **`CHANGELOG.md`**
 
 ## 📁 Files Created
@@ -132,8 +141,9 @@ The new strings, added by hand at the end (running `makemessages` renumbers the 
 - **`support/views/corporate_subscriptions.py`** — `CorporateSubscriptionListView`, `CorporateSubscriptionDetailView`
 - **`support/templates/subscriptions/corporate_subscription_list.html`**
 - **`support/templates/subscriptions/corporate_subscription_detail.html`**
-- **`tests/test_corporate_subscriptions.py`** — 17 tests: admin type changes and the docs link, affiliates following
-  the parent's end date and deactivation, replacement keeping affiliates and seats, slots, list permission, totals,
+- **`tests/test_corporate_subscriptions.py`** — 19 tests: admin type changes and the docs link, affiliates following
+  the parent's end date and deactivation, the four replacement flows sending corporate and affiliate subscriptions
+  back (and a normal one still getting in), slots, list permission, totals,
   fixed query count, detail, and no affiliates on an inactive corporate subscription
 
 ## 📚 Technical Details
@@ -163,9 +173,11 @@ The new strings, added by hand at the end (running `makemessages` renumbers the 
    - Fill every seat of a corporate subscription, then deactivate one affiliate.
    - **Verify:** "Add affiliate" works again and the list shows one free slot.
 
-4. **Replacement:**
-   - Change the product of a corporate subscription with affiliates (product change flow).
-   - **Verify:** the new subscription has the affiliates and the same seats, and they stay active when the old one ends.
+4. **Only full unsubscription:**
+   - On the contact of a corporate subscription, and of one of its affiliates, look at the subscription card, then open
+     `/support/product_change/<id>/` by hand.
+   - **Verify:** no "Add" or "Offer retention" buttons, the unsubscription screen has only the "Unsubscription" tab,
+     and the URL sends back to the contact with the error message.
 
 5. **List:**
    - Open Support › Corporate subscriptions with a user without `can_add_corporate_subscription`: **verify** 403 and no
@@ -184,13 +196,17 @@ The new strings, added by hand at the end (running `makemessages` renumbers the 
 - **Block only the change, not the current type.** The subscriptions that already became corporate are left alone until
   finance decides what they are; blocking the current type would make them uneditable.
 - **Block `A` too:** an affiliate only makes sense created from its corporate subscription, with `parent_subscription`.
+- **Only full unsubscriptions (Tanya, 07/12):** moving affiliates and seats to a replacement subscription is code
+  nobody asked for yet, and the price of a corporate contract may need renegotiating anyway. Unsubscribing and creating
+  a new one is explicit.
 - **No end date means recurring.** A corporate subscription used to be "billed once" (mandatory end date); without an
   end date it is now a contract that goes on until it is ended, and its affiliates with it.
 
 ## 🚀 Future Improvements
 
 - Nightly billing for corporate subscriptions (phase 2 of CRM-11, after finance answers).
-- Decide whether `override_price` should be copied when a corporate subscription is replaced.
+- If product changes or partial unsubscriptions on corporate contracts are ever needed, the new subscription must take
+  over the active affiliates (`parent_subscription`), the seats and probably `override_price`.
 
 ---
 

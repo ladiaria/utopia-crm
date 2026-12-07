@@ -844,9 +844,30 @@ def reactivate_subscription(request, subscription_id):
     )
 
 
+def corporate_replacement_redirect(request, subscription):
+    """
+    A corporate subscription and its affiliates can only be fully unsubscribed: the flows that replace a subscription
+    with a new one (partial unsubscription, product change, additional product, retention) are not allowed on them.
+    Returns the redirect to the contact with an error, or None if the flow can go on.
+    """
+    if subscription.type not in ("C", "A"):
+        return None
+    messages.error(
+        request,
+        _(
+            "A corporate subscription, or an affiliate one, can only be fully unsubscribed. To change its products, "
+            "unsubscribe it and create a new one."
+        ),
+    )
+    return HttpResponseRedirect(reverse("contact_detail", args=[subscription.contact_id]))
+
+
 @staff_member_required
 def partial_unsubscription(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     if old_subscription.is_obsolete():
         messages.warning(request, _("WARNING: This subscription has already been closed"))
         return HttpResponseRedirect(reverse("contact_detail", args=[old_subscription.contact.id]))
@@ -992,6 +1013,9 @@ def new_products_from_post(request, form, contact):
 @staff_member_required
 def product_change(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     if old_subscription.is_obsolete():
         messages.warning(request, _("WARNING: This subscription has already been closed"))
         return HttpResponseRedirect(reverse("contact_detail", args=[old_subscription.contact.id]))
@@ -1114,6 +1138,9 @@ def product_change(request, subscription_id):
 @staff_member_required
 def book_additional_product(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     from_seller_console = "url" in request.GET
     if old_subscription.frequency != 1:
         messages.error(request, "La periodicidad de la suscripción debe ser mensual")
@@ -1247,6 +1274,9 @@ def add_retention_discount(request, subscription_id):
     Similar to product_change but focused on retention scenarios.
     """
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
 
     # Get existing retention discounts to exclude (only show discounts not already applied)
     existing_discount_ids = old_subscription.products.filter(

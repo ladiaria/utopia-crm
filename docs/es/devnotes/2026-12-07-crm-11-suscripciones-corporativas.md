@@ -54,20 +54,24 @@ Un `pre_save` de `Subscription` guarda cómo estaba una `C` (`end_date`, `active
 Cada afiliada se guarda con `save()` y no con `update()`, para que corran sus propias señales: el historial de
 productos y la sincronización con el usuario web, que le saca el acceso. Una corporativa tiene pocas afiliadas.
 
-### 3. Una corporativa que reemplaza a otra se queda con sus afiliadas
+### 3. A las corporativas y a las afiliadas sólo se les puede dar la baja completa
 
-**Archivos:** `core/models.py`, `core/signals.py`
+**Archivos:** `support/views/subscriptions.py`,
+`support/templates/contact_detail/tabs/includes/_overview_subscription_list_item.html`,
+`support/templates/book_unsubscription.html`
 
-Los flujos de reemplazo (`partial_unsubscription`, `product_change`, `book_additional_product` y los de los paquetes de
-customización) le ponen fecha de fin a la suscripción vieja y crean la nueva con `updated_from`. Sin nada más, dar de
-baja la vieja ahora daría de baja a sus afiliadas (cambio 2). Por eso, cuando se crea una `C` con `updated_from`
-apuntando a otra `C`, `Subscription.take_over_affiliates()`:
+Los flujos de reemplazo (`partial_unsubscription`, `product_change`, `book_additional_product`,
+`add_retention_discount`) le ponen fecha de fin a la suscripción vieja y crean una nueva con `updated_from`. En una
+corporativa, eso dejaría a las afiliadas colgando de la vieja, que ahora las da de baja (cambio 2). Hasta que alguien
+necesite esas operaciones en un contrato corporativo, no se permiten: para cambiarle los productos, se da de baja y se
+crea una nueva.
 
-- pasa las afiliadas activas de la vieja a la nueva (`parent_subscription`), y una afiliada que tenía la fecha de fin
-  de la vieja toma la de la nueva;
-- conserva el `number_of_subscriptions` de la vieja si la nueva tiene menos lugares.
-
-`override_price` no se copia, como antes: un reemplazo puede implicar renegociar el precio.
+- `corporate_replacement_redirect(request, subscription)` devuelve, para `type` `C` o `A`, una redirección al contacto
+  con un mensaje de error, y `None` en otro caso. Las cuatro vistas la llaman apenas cargan la suscripción. Los paquetes
+  de customización la llaman desde sus propias versiones de estos flujos.
+- La tarjeta de la suscripción oculta «Ofrecer retención» y «Agregar» para `C` y `A`, y la pantalla de baja oculta las
+  pestañas «Baja parcial», «Cambio de producto» y «Agregar producto». Los botones de la consola de vendedores quedan
+  como están: los frena la vista.
 
 ### 4. Afiliadas sin fecha de fin, y sólo las activas ocupan lugar
 
@@ -116,16 +120,21 @@ Los textos nuevos, agregados a mano al final (correr `makemessages` renumera tod
 ## 📁 Archivos Modificados
 
 - **`core/forms.py`** — `clean_corporate_type_change` en `SubscriptionAdminForm`
-- **`core/models.py`** — `take_over_affiliates`, `sync_affiliates_with_parent`, los lugares cuentan sólo afiliadas
+- **`core/models.py`** — `sync_affiliates_with_parent`, los lugares cuentan sólo afiliadas
   activas, texto de ayuda de `duration_months`
 - **`core/signals.py`** — `pre_save` y `post_save` para las corporativas
+- **`support/templates/contact_detail/tabs/includes/_overview_subscription_list_item.html`**,
+  **`support/templates/book_unsubscription.html`** — sin botones de reemplazo para corporativas y afiliadas
 - **`support/forms.py`** — `AffiliateSubscriptionForm` sin `end_date`
-- **`support/views/subscriptions.py`** — `AffiliateSubscriptionCreateView`: sin fecha de fin propuesta, sin afiliadas
+- **`support/views/subscriptions.py`** — `corporate_replacement_redirect` en los cuatro flujos de reemplazo;
+  `AffiliateSubscriptionCreateView`: sin fecha de fin propuesta, sin afiliadas
   en una corporativa inactiva, lugares a través de los métodos del modelo
 - **`support/templates/subscriptions/affiliate_subscriptions.html`** — sin el campo de fecha de fin, con recuadro
   explicativo
 - **`support/urls.py`**, **`support/views/__init__.py`** — las dos vistas nuevas
 - **`templates/components/sidebar_items/_support.html`** — entrada del menú
+- **`tests/test_retention_address.py`** — su suscripción es `type="N"`: la factory elige el tipo al azar, y la retención
+  ya no se permite en `C` ni en `A`
 - **`locale/es/LC_MESSAGES/django.po`**, **`CHANGELOG.md`**
 
 ## 📁 Archivos Creados
@@ -134,8 +143,9 @@ Los textos nuevos, agregados a mano al final (correr `makemessages` renumera tod
 - **`support/views/corporate_subscriptions.py`** — `CorporateSubscriptionListView`, `CorporateSubscriptionDetailView`
 - **`support/templates/subscriptions/corporate_subscription_list.html`**
 - **`support/templates/subscriptions/corporate_subscription_detail.html`**
-- **`tests/test_corporate_subscriptions.py`** — 17 tests: cambios de tipo en el admin y el enlace a la documentación,
-  afiliadas que siguen la fecha de fin y la baja de la principal, reemplazo que conserva afiliadas y lugares, lugares,
+- **`tests/test_corporate_subscriptions.py`** — 19 tests: cambios de tipo en el admin y el enlace a la documentación,
+  afiliadas que siguen la fecha de fin y la baja de la principal, los cuatro flujos de reemplazo que mandan de vuelta a
+  corporativas y afiliadas (y una normal que sigue entrando), lugares,
   permiso de la lista, totales, cantidad fija de consultas, detalle, y sin afiliadas en una corporativa inactiva
 
 ## 📚 Detalles Técnicos
@@ -165,10 +175,11 @@ Los textos nuevos, agregados a mano al final (correr `makemessages` renumera tod
    - Llenar todos los lugares de una corporativa y después desactivar una afiliada.
    - **Verificar:** «Agregar afiliada» vuelve a funcionar y la lista muestra un lugar libre.
 
-4. **Reemplazo:**
-   - Cambiarle el producto a una corporativa con afiliadas (flujo de cambio de producto).
-   - **Verificar:** la suscripción nueva tiene las afiliadas y los mismos lugares, y siguen activas cuando la vieja
-     termina.
+4. **Sólo baja completa:**
+   - En el contacto de una corporativa, y en el de una de sus afiliadas, mirar la tarjeta de la suscripción y después
+     abrir `/support/product_change/<id>/` a mano.
+   - **Verificar:** no están los botones «Agregar» ni «Ofrecer retención», la pantalla de baja tiene sólo la pestaña
+     «Baja», y la URL vuelve al contacto con el mensaje de error.
 
 5. **Lista:**
    - Entrar a Soporte › Suscripciones corporativas con un usuario sin `can_add_corporate_subscription`: **verificar**
@@ -188,13 +199,17 @@ Los textos nuevos, agregados a mano al final (correr `makemessages` renumera tod
 - **Se bloquea sólo el cambio, no el tipo actual.** Las suscripciones que ya pasaron a corporativa quedan como están
   hasta que finanzas decida qué son; bloquear el tipo actual las dejaría sin poder editarse.
 - **Se bloquea también `A`:** una afiliada sólo tiene sentido creada desde su corporativa, con `parent_subscription`.
+- **Sólo bajas completas (Tanya, 07/12):** pasar las afiliadas y los lugares a una suscripción de reemplazo es código
+  que nadie pidió todavía, y el precio de un contrato corporativo quizás haya que renegociarlo igual. Dar de baja y crear
+  una nueva es explícito.
 - **Sin fecha de fin es recurrente.** Una corporativa era «se factura una sola vez» (fecha de fin obligatoria); sin
   fecha de fin ahora es un contrato que sigue hasta que se da de baja, y sus afiliadas con él.
 
 ## 🚀 Mejoras Futuras
 
 - Facturación nocturna de las corporativas (fase 2 de CRM-11, después de que conteste finanzas).
-- Decidir si `override_price` se copia cuando se reemplaza una corporativa.
+- Si algún día hacen falta cambios de producto o bajas parciales en contratos corporativos, la suscripción nueva tiene
+  que quedarse con las afiliadas activas (`parent_subscription`), los lugares y probablemente `override_price`.
 
 ---
 

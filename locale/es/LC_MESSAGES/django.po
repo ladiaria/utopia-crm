@@ -14311,3 +14311,11 @@ msgstr "Esta suscripción corporativa no tiene afiliadas activas."
 #: support/templates/subscriptions/corporate_subscription_detail.html
 msgid "Affiliates that already ended"
 msgstr "Afiliadas que ya terminaron"
+
+#: support/views/subscriptions.py
+msgid ""
+"A corporate subscription, or an affiliate one, can only be fully "
+"unsubscribed. To change its products, unsubscribe it and create a new one."
+msgstr ""
+"A una suscripción corporativa, o a una afiliada, sólo se le puede dar la "
+"baja completa. Para cambiarle los productos, dala de baja y creá una nueva."

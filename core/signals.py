@@ -64,12 +64,7 @@ def subscription_pre_save_signal(sender, instance, **kwargs):
 
 @receiver(post_save, sender=Subscription)
 def corporate_subscription_post_save_signal(sender, instance, created, **kwargs):
-    if instance.type != "C":
-        return
-    if created:
-        old_subscription = instance.updated_from
-        if old_subscription and old_subscription.type == "C":
-            instance.take_over_affiliates(old_subscription)
+    if instance.type != "C" or created:
         return
     before = getattr(instance, "_corporate_before", None)
     if before:
