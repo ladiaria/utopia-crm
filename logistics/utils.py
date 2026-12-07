@@ -79,34 +79,45 @@ def previous_routes(products_by_task, tasks):
 
 def with_paper_products(tasks):
     """
-    The address changes with their paper products in `paper_products` and, in `back_routes`, the route each product
-    goes back to when the change runs without one assigned in advance (see previous_routes). Returns a list.
+    The address changes with their paper products in `paper_products`. Each product carries `task_row`, its
+    ScheduledTaskProduct, whose route is the one assigned in advance, and `back_route`, the route it goes back to when
+    it has none assigned (see previous_routes). A change is `routed` when every paper product has one or the other.
+    Returns a list.
     """
-    from core.models import SubscriptionProduct
+    from support.models import ScheduledTaskProduct
 
     tasks = list(
-        tasks.select_related("contact", "address", "route", "issue").prefetch_related(
+        tasks.select_related("contact", "address", "issue").prefetch_related(
             Prefetch(
-                "subscription_products",
-                queryset=SubscriptionProduct.objects.filter(product__type="S", product__digital=False)
-                .select_related("product", "route")
-                .order_by("product__weekday", "product__name"),
-                to_attr="paper_products",
+                "product_rows",
+                queryset=ScheduledTaskProduct.objects.filter(
+                    subscriptionproduct__product__type="S", subscriptionproduct__product__digital=False
+                )
+                .select_related("subscriptionproduct__product", "subscriptionproduct__route", "route")
+                .order_by("subscriptionproduct__product__weekday", "subscriptionproduct__product__name", "id"),
+                to_attr="paper_rows",
             )
         )
     )
-    back_routes = previous_routes({task.pk: task.paper_products for task in tasks}, {task.pk: task for task in tasks})
     for task in tasks:
-        task.back_routes = back_routes.get(task.pk, {})
-        # A change whose products all go back to a route they had there is routed, though it has no route of its own
-        task.routed = bool(task.route_id) or len(task.back_routes) == len(task.paper_products)
+        task.paper_products = []
+        for row in task.paper_rows:
+            sp = row.subscriptionproduct
+            sp.task_row = row
+            task.paper_products.append(sp)
+    without_route = {task.pk: [sp for sp in task.paper_products if sp.task_row.route is None] for task in tasks}
+    back_routes = previous_routes(without_route, {task.pk: task for task in tasks})
+    for task in tasks:
+        for sp in task.paper_products:
+            sp.back_route = back_routes.get(task.pk, {}).get(sp.pk)
+        # The way back from the beach house is routed, though nobody routed it: its products go back to their routes
+        task.routed = all(sp.task_row.route or sp.back_route for sp in task.paper_products)
     return tasks
 
 
 def unrouted_address_changes():
     """The pending address changes that will leave some product without a route when they run."""
-    tasks = with_paper_products(pending_address_changes().filter(route__isnull=True))
-    return [task for task in tasks if not task.routed]
+    return [task for task in with_paper_products(pending_address_changes()) if not task.routed]
 
 
 def create_issue_for_special_route(
