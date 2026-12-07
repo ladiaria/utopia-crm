@@ -2,6 +2,32 @@
 
 ## v0.5.1
 
+## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
+
+- **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno
+- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta a una dirección donde los productos nunca estuvieron funciona como siempre: quedan sin ruta
+- **Una ruta especial crea una incidencia de Servicio «Cambio de dirección con error»**, no «No entregado», porque la persona todavía no recibe en esa dirección. El motivo es opcional: la incidencia ya dice a qué dirección, desde qué fecha y con qué ruta. Si la incidencia sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»; si ya la resolvieron, queda como está
+- **Las vueltas ya quedan ruteadas:** un cambio sin ruta devuelve cada producto a la ruta que tenía en esa dirección, si ya estuvo ahí (la vuelta de la playa). La pantalla muestra «ruta anterior» al lado de cada producto, y esos cambios no aparecen entre los que faltan rutear. Una ruta escrita a mano gana
+- Guarda todo o nada: con un número que no es entero o una ruta que no existe, no se guarda ninguna fila
+- Deployment: se requieren migraciones (la ruta y la incidencia en las tareas programadas, la dirección en los cambios de ruta); configurar `ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR`; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros
+
+- **En «Asignar suscripciones a rutas», «Rutear suscripciones futuras», «Cambiar ruta» y «Ordenar ruta», la ruta y el orden aceptan sólo números enteros** (CRM-2). Con una coma, un punto o un signo menos, el campo se pone en rojo y no deja guardar hasta corregirlo. Lo escrito no se cambia solo: sacarle la coma a «50,5» dejaría «505», que es otra ruta
+- Si igual llega un valor así, la pantalla avisa en qué fila está el error en vez de dar un error del sistema, como pasaba al cambiar u ordenar rutas y al cambiar las rutas de una suscripción
+- **En «Ordenar ruta», las instrucciones de reparto ya no se borran.** El campo sólo aceptaba números: una instrucción con texto se veía vacía y se borraba al cambiar el orden de esa fila
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — CRM-1 Al asignar una ruta especial se crea la incidencia «No entregado», con su motivo
+
+- **Asignar una ruta especial desde «Asignar suscripciones a rutas» o «Rutear suscripciones futuras» crea una incidencia «No entregado» para la suscripción**, igual que al rerutear: una por suscripción, aunque vayan varios días a la ruta especial (CRM-1)
+- **Antes de guardar se pide el motivo, que es obligatorio y queda como nota de la incidencia.** Se pide en una ventana con todas las suscripciones que van a una ruta especial, con un campo para copiar el mismo motivo en todas. Si se cierra esa ventana, no se guarda nada; si falta un motivo o una ruta no existe, tampoco, y la pantalla vuelve con lo que se había escrito
+- Después de guardar, «Rutear suscripciones futuras» vuelve a esa misma pantalla (antes iba a la de las activas) y las dos mantienen el filtro por producto
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-04 — CRM-5 Sólo administradores y managers pueden quitarle el email a un contacto, también desde la pantalla de edición
 
 - **Desde la pantalla de edición del contacto, sólo administradores y managers pueden quitarle el email a un contacto que ya tiene uno** (CRM-5). La regla existía desde octubre de 2025, pero quedó sólo en el admin cuando la pantalla de edición cambió de formulario en diciembre de 2025

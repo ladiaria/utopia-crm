@@ -1,10 +1,123 @@
 # coding=utf-8
 from django.conf import settings
+from django.db.models import Exists, OuterRef, Prefetch
 from django.utils.translation import gettext_lazy as _
-from support.models import Issue, IssueSubcategory, IssueStatus
+from support.models import Issue, IssueSubcategory, IssueStatus, ScheduledTask
 
 
-def create_issue_for_special_route(subscription, route_number=None, user=None, custom_notes=None, route_numbers=None):
+def pending_address_changes():
+    """
+    The address changes that have not run yet and that logistics can route in advance: the ones with an address (one
+    whose address was deleted cannot run) and at least one paper product (digital products never get a route).
+    """
+    paper_products = ScheduledTask.subscription_products.through.objects.filter(
+        scheduledtask_id=OuterRef("pk"),
+        subscriptionproduct__product__type="S",
+        subscriptionproduct__product__digital=False,
+    )
+    return ScheduledTask.objects.filter(category="AC", completed=False, address__isnull=False).filter(
+        Exists(paper_products)
+    )
+
+
+def _address_text(address):
+    """An address as RouteChange.old_address stores it."""
+    return "{} {}".format(address.address_1, address.address_2 or "")
+
+
+def previous_routes(products_by_task, tasks):
+    """
+    The route each product had at the address of its address change, to go back to it when the change runs without a
+    route assigned in advance: the way back from the beach house gets the routes of home, product by product.
+
+    products_by_task is {task id: [SubscriptionProduct]} and tasks is {task id: ScheduledTask}. A product that is
+    still at that address keeps its current route; otherwise its latest RouteChange from that address gives the old
+    one. RouteChanges older than RouteChange.address are matched by the address text. Special and inactive routes are
+    never given back: those go through Assign routes, which creates their issue.
+
+    Returns {task id: {SubscriptionProduct id: Route}}, only with the products that have one.
+    """
+    from logistics.models import RouteChange
+
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    contact_ids = {task.contact_id for task in tasks.values()}
+    product_ids = {sp.product_id for sps in products_by_task.values() for sp in sps}
+    latest = {}
+    if contact_ids and product_ids:
+        route_changes = (
+            RouteChange.objects.filter(contact_id__in=contact_ids, product_id__in=product_ids)
+            .select_related("old_route")
+            .order_by("dt", "id")
+        )
+        for rc in route_changes:
+            if rc.address_id:
+                latest[(rc.contact_id, rc.product_id, rc.address_id)] = rc.old_route
+            else:
+                latest[(rc.contact_id, rc.product_id, rc.old_address or "", rc.old_city or "")] = rc.old_route
+
+    def usable(route):
+        return route is not None and route.active and route.number not in special_routes_list
+
+    result = {}
+    for task_id, sps in products_by_task.items():
+        task = tasks[task_id]
+        if task.address is None:
+            continue
+        routes = {}
+        for sp in sps:
+            if sp.address_id == task.address_id:
+                route = sp.route
+            else:
+                route = latest.get((task.contact_id, sp.product_id, task.address_id)) or latest.get(
+                    (task.contact_id, sp.product_id, _address_text(task.address), task.address.city or "")
+                )
+            if usable(route):
+                routes[sp.pk] = route
+        result[task_id] = routes
+    return result
+
+
+def with_paper_products(tasks):
+    """
+    The address changes with their paper products in `paper_products` and, in `back_routes`, the route each product
+    goes back to when the change runs without one assigned in advance (see previous_routes). Returns a list.
+    """
+    from core.models import SubscriptionProduct
+
+    tasks = list(
+        tasks.select_related("contact", "address", "route", "issue").prefetch_related(
+            Prefetch(
+                "subscription_products",
+                queryset=SubscriptionProduct.objects.filter(product__type="S", product__digital=False)
+                .select_related("product", "route")
+                .order_by("product__weekday", "product__name"),
+                to_attr="paper_products",
+            )
+        )
+    )
+    back_routes = previous_routes({task.pk: task.paper_products for task in tasks}, {task.pk: task for task in tasks})
+    for task in tasks:
+        task.back_routes = back_routes.get(task.pk, {})
+        # A change whose products all go back to a route they had there is routed, though it has no route of its own
+        task.routed = bool(task.route_id) or len(task.back_routes) == len(task.paper_products)
+    return tasks
+
+
+def unrouted_address_changes():
+    """The pending address changes that will leave some product without a route when they run."""
+    tasks = with_paper_products(pending_address_changes().filter(route__isnull=True))
+    return [task for task in tasks if not task.routed]
+
+
+def create_issue_for_special_route(
+    subscription,
+    route_number=None,
+    user=None,
+    custom_notes=None,
+    route_numbers=None,
+    subcategory_slug=None,
+    address=None,
+):
     """
     Creates an Issue when a subscription product is changed to a special route.
 
@@ -18,6 +131,8 @@ def create_issue_for_special_route(subscription, route_number=None, user=None, c
         user: The user who made the change (optional, will be set as manager)
         custom_notes: Custom notes for the issue (optional, uses automatic message if not provided)
         route_numbers: A list of route numbers to create a single issue for multiple changes
+        subcategory_slug: The issue subcategory (optional, ISSUE_SUBCATEGORY_NOT_DELIVERED by default)
+        address: The address the issue is about (optional)
 
     Returns:
         Issue object if created, None otherwise
@@ -39,7 +154,7 @@ def create_issue_for_special_route(subscription, route_number=None, user=None, c
 
     try:
         # Get the subcategory from settings
-        subcategory_slug = getattr(settings, 'ISSUE_SUBCATEGORY_NOT_DELIVERED', 'not-delivered')
+        subcategory_slug = subcategory_slug or getattr(settings, 'ISSUE_SUBCATEGORY_NOT_DELIVERED', 'not-delivered')
         subcategory = IssueSubcategory.objects.get(slug=subcategory_slug)
     except IssueSubcategory.DoesNotExist:
         # If subcategory doesn't exist, we can't create the issue
@@ -74,6 +189,7 @@ def create_issue_for_special_route(subscription, route_number=None, user=None, c
         manager=user,
         assigned_to=None,  # Not assigned to anyone
         notes=notes,
+        address=address,
     )
 
     return issue

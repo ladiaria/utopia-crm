@@ -9,7 +9,8 @@ from django.shortcuts import render, reverse, get_object_or_404
 from django.http import HttpResponseRedirect, HttpResponse, HttpResponseNotFound
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
-from django.db.models import Sum, Exists, OuterRef
+from django.db import transaction
+from django.db.models import Sum, Exists, OuterRef, Prefetch
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import F, Q
@@ -27,63 +28,159 @@ from core.choices import PRODUCT_WEEKDAYS
 from core.mixins import BreadcrumbsMixin
 from core.utils import read_uploaded_csv_rows
 from logistics.models import Route, RouteChange, Edition
-from support.models import Issue
+from support.models import Issue, ScheduledTask
 
 from util.dates import next_business_day, format_date
 from .labels import LogisticsLabel, LogisticsLabel96x30, Roll, Roll96x30
 from .filters import OrderRouteFilter, AddressGeorefFilter
-from .utils import create_issue_for_special_route
+from .utils import create_issue_for_special_route, pending_address_changes, with_paper_products
 
 
-@login_required
-def assign_routes(request):
-    """
-    Assigns routes to contacts that have no route. The assignation is per SubscriptionProduct.
-    """
-    product_list = Product.objects.filter(type="S", offerable=True)
-    product_id, product = "all", None
-    if request.POST:
-        for name, value in list(request.POST.items()):
-            if name.startswith("sp") and value:
-                try:
-                    # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
-                    sp_id = name.replace("sp-", "")
-                    # Next we get the SubscriptionProject object from the DB
-                    sp = SubscriptionProduct.objects.get(pk=sp_id)
-                    # Finally we set the value of whatever route we set, and then save the sp
-                    route = Route.objects.get(number=int(value))
-                    sp.route = route
-                    sp.order = None
-                    sp.special_instructions = request.POST.get("instructions-{}".format(sp_id), None)
-                    sp.label_message = request.POST.get("message-{}".format(sp_id), None)
-                    sp.save()
-                except Route.DoesNotExist:
-                    messages.error(
-                        request,
-                        _(
-                            "Contact {} - Product {}: Route {} does not exist".format(
-                                sp.subscription.contact.get_full_name(), sp.product.name, value
-                            )
-                        ),
-                    )
-        return HttpResponseRedirect(reverse("assign_routes"))
-
-    subscription_products = (
-        SubscriptionProduct.objects.filter(
-            subscription__active=True, route__isnull=True, product__type="S", product__offerable=True
-        )
-        .exclude(product__digital=True)
-        .select_related("subscription__contact", "address")
-        .order_by("subscription__contact")
+def _not_a_whole_number(sp, value):
+    """The error for a route or order typed with something that is not a digit (a comma, a dot, a minus sign)."""
+    return _("Contact {} - Product {}: '{}' is not valid, use only whole numbers").format(
+        sp.subscription.contact.get_full_name(), sp.product.name, value
     )
-    if request.GET:
-        product_id = request.GET.get("product_id", "all")
-        if product_id != "all":
-            product = Product.objects.get(pk=product_id)
-            subscription_products = subscription_products.filter(product=product)
-        exclude = request.GET.get("exclude", None)
-        if exclude:
-            subscription_products = subscription_products.exclude(product_id=exclude)
+
+
+class _SpecialRouteIssueNotCreated(Exception):
+    """create_issue_for_special_route returned no issue (its subcategory or status is missing)."""
+
+
+def _save_assigned_routes(request):
+    """
+    Saves the routes typed in assign_routes / assign_routes_future, all or nothing.
+
+    Each row is a SubscriptionProduct (`sp-<id>` holds the route number). A subscription with rows going to a special
+    route (SPECIAL_ROUTES_FOR_SELLERS_LIST) gets a single "not delivered" issue, like when rerouting, with the reason
+    typed in the confirmation modal (`issue-notes-<subscription id>`), which is required. If any row fails (a route
+    that does not exist, a special route without a reason, an issue that can't be created), nothing is saved.
+
+    Returns the list of errors (empty when it saved) and the special route numbers that got an issue.
+    """
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    typed_routes = {}
+    for name, value in request.POST.items():
+        if name.startswith("sp-") and value.strip():
+            typed_routes[name.replace("sp-", "")] = value.strip()
+    sps = SubscriptionProduct.objects.filter(pk__in=[sp_id for sp_id in typed_routes if sp_id.isdigit()])
+    sps = {str(sp.pk): sp for sp in sps.select_related("subscription__contact", "product")}
+    routes = {route.number: route for route in Route.objects.all()}
+
+    errors, assignments, special_by_subscription = [], [], defaultdict(list)
+    for sp_id, value in typed_routes.items():
+        sp = sps.get(sp_id)
+        if sp is None:
+            continue
+        if not value.isdigit():
+            errors.append(_not_a_whole_number(sp, value))
+            continue
+        route = routes.get(int(value))
+        if route is None:
+            errors.append(
+                _("Contact {} - Product {}: Route {} does not exist").format(
+                    sp.subscription.contact.get_full_name(), sp.product.name, value
+                )
+            )
+            continue
+        assignments.append((sp, route))
+        if route.number in special_routes_list:
+            special_by_subscription[sp.subscription].append(route.number)
+
+    notes_by_subscription = {}
+    for subscription, route_numbers in special_by_subscription.items():
+        notes = request.POST.get(f"issue-notes-{subscription.pk}", "").strip()
+        if not notes:
+            errors.append(
+                _("Contact {}: write the reason for the special route {}").format(
+                    subscription.contact.get_full_name(), ", ".join(map(str, sorted(set(route_numbers))))
+                )
+            )
+        notes_by_subscription[subscription] = notes
+    if errors:
+        return errors, []
+
+    special_routes_done = set()
+    try:
+        with transaction.atomic():
+            for sp, route in assignments:
+                sp.route = route
+                sp.order = None
+                sp.special_instructions = request.POST.get(f"instructions-{sp.pk}", None)
+                sp.label_message = request.POST.get(f"message-{sp.pk}", None)
+                sp.save()
+            for subscription, route_numbers in special_by_subscription.items():
+                issue = create_issue_for_special_route(
+                    subscription,
+                    user=request.user,
+                    custom_notes=notes_by_subscription[subscription],
+                    route_numbers=route_numbers,
+                )
+                if issue is None:
+                    # Missing issue subcategory or status: assigning the route without its issue is what this
+                    # screen must not do, so undo everything
+                    raise _SpecialRouteIssueNotCreated(subscription.contact.get_full_name())
+                special_routes_done.update(route_numbers)
+    except _SpecialRouteIssueNotCreated as e:
+        return [
+            _(
+                "Contact {}: the 'not delivered' issue could not be created, check the issue status and subcategory "
+                "settings. No route was saved."
+            ).format(e)
+        ], []
+    return [], sorted(special_routes_done)
+
+
+def _assign_routes_page(request, subscription_products):
+    """
+    The page shared by assign_routes and assign_routes_future: the form, its POST and the product filter.
+    """
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    errors = []
+    if request.method == "POST":
+        errors, special_routes_done = _save_assigned_routes(request)
+        if not errors:
+            if special_routes_done:
+                messages.warning(
+                    request,
+                    _("Routes updated. Issues created for special routes: {}").format(
+                        ", ".join(map(str, special_routes_done))
+                    ),
+                )
+            else:
+                messages.success(request, _("Routes updated successfully"))
+            return HttpResponseRedirect(request.get_full_path())
+        for error in errors:
+            messages.error(request, error)
+
+    product_list = Product.objects.filter(type="S", offerable=True)
+    product = None
+    product_id = request.GET.get("product_id", "all")
+    if product_id != "all":
+        product = get_object_or_404(Product, pk=product_id)
+        subscription_products = subscription_products.filter(product=product)
+    exclude = request.GET.get("exclude", None)
+    if exclude:
+        subscription_products = subscription_products.exclude(product_id=exclude)
+
+    subscription_products = list(subscription_products)
+    issue_notes = {}
+    if errors:
+        # Nothing was saved: show what was typed, so it is not lost, and reopen the reasons modal
+        for sp in subscription_products:
+            sp.form_route = request.POST.get(f"sp-{sp.pk}", "")
+            sp.form_message = request.POST.get(f"message-{sp.pk}", "")
+            sp.form_instructions = request.POST.get(f"instructions-{sp.pk}", "")
+        issue_notes = {
+            name.replace("issue-notes-", ""): value
+            for name, value in request.POST.items()
+            if name.startswith("issue-notes-")
+        }
+    else:
+        for sp in subscription_products:
+            sp.form_route = sp.route.number if sp.route else ""
+            sp.form_message = sp.label_message or ""
+            sp.form_instructions = sp.special_instructions or ""
     return render(
         request,
         "assign_routes.html",
@@ -91,43 +188,35 @@ def assign_routes(request):
             "subscription_products": subscription_products,
             "product_list": product_list,
             "product": product,
+            "special_routes_list": special_routes_list,
+            "issue_notes": issue_notes,
+            "has_errors": bool(errors),
         },
     )
 
 
 @login_required
+def assign_routes(request):
+    """
+    Assigns routes to the active subscriptions' products that have none. The assignation is per SubscriptionProduct.
+    """
+    subscription_products = (
+        SubscriptionProduct.objects.filter(
+            subscription__active=True, route__isnull=True, product__type="S", product__offerable=True
+        )
+        .exclude(product__digital=True)
+        .select_related("subscription__contact", "address", "product")
+        .order_by("subscription__contact")
+    )
+    return _assign_routes_page(request, subscription_products)
+
+
+@login_required
 def assign_routes_future(request):
     """
-    Assigns routes to contacts that have no route. The assignation is per SubscriptionProduct.
+    Assigns routes to the products of the subscriptions that start in the future and have none. The assignation is per
+    SubscriptionProduct.
     """
-    product_list = Product.objects.filter(type="S", offerable=True)
-    product_id, product = "all", None
-    if request.POST:
-        for name, value in list(request.POST.items()):
-            if name.startswith("sp") and value:
-                try:
-                    # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
-                    sp_id = name.replace("sp-", "")
-                    # Next we get the SubscriptionProject object from the DB
-                    sp = SubscriptionProduct.objects.get(pk=sp_id)
-                    # Finally we set the value of whatever route we set, and then save the sp
-                    route = Route.objects.get(number=int(value))
-                    sp.route = route
-                    sp.order = None
-                    sp.special_instructions = request.POST.get("instructions-{}".format(sp_id), None)
-                    sp.label_message = request.POST.get("message-{}".format(sp_id), None)
-                    sp.save()
-                except Route.DoesNotExist:
-                    messages.error(
-                        request,
-                        _(
-                            "Contact {} - Product {}: Route {} does not exist".format(
-                                sp.subscription.contact.get_full_name(), sp.product.name, value
-                            )
-                        ),
-                    )
-        return HttpResponseRedirect(reverse("assign_routes"))
-
     subscription_products = (
         SubscriptionProduct.objects.filter(
             subscription__active=False,
@@ -137,24 +226,192 @@ def assign_routes_future(request):
             subscription__start_date__gte=date.today(),
         )
         .exclude(product__digital=True)
-        .select_related("subscription__contact", "address")
+        .select_related("subscription__contact", "address", "product")
         .order_by("subscription__contact")
     )
-    if request.GET:
-        product_id = request.GET.get("product_id", "all")
-        if product_id != "all":
-            product = Product.objects.get(pk=product_id)
-            subscription_products = subscription_products.filter(product=product)
-        exclude = request.GET.get("exclude", None)
-        if exclude:
-            subscription_products = subscription_products.exclude(product_id=exclude)
+    return _assign_routes_page(request, subscription_products)
+
+
+def _special_route_reason(task, route, reason):
+    """The notes of the 'address change with error' issue: the reason typed, after a description of the change."""
+    notes = _("Address change to {} from {}, routed in advance to the special route {}.").format(
+        " ".join(filter(None, [task.address.address_1, task.address.address_2, task.address.city])),
+        task.execution_date.strftime("%d/%m/%Y"),
+        route.number,
+    )
+    return f"{notes}\n{reason}" if reason else notes
+
+
+def _save_address_change_routes(request):
+    """
+    Saves the routes typed in assign_routes_address_changes, all or nothing.
+
+    Each row is a pending address change (`task-<id>` holds the route number, `original-<id>` the one it had when the
+    page was loaded). Only the rows whose value changed are saved, so a page left open does not undo what someone else
+    assigned meanwhile; an emptied row removes the route.
+
+    A special route creates an 'address change with error' issue (ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR), not a 'not
+    delivered' one: the contact does not receive at that address yet. Its reason (`reason-<id>`) is optional and goes
+    after a description of the change. A change that already has an open one does not get another. If the issue can't
+    be created, nothing is saved.
+
+    Returns the list of errors (empty when it saved), how many address changes were saved and how many issues were
+    created.
+    """
+    special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+    typed_routes = {}
+    for name, value in request.POST.items():
+        if name.startswith("task-"):
+            task_id = name.replace("task-", "")
+            if value.strip() != request.POST.get(f"original-{task_id}", "").strip():
+                typed_routes[task_id] = value.strip()
+    tasks = pending_address_changes().filter(pk__in=[task_id for task_id in typed_routes if task_id.isdigit()])
+    tasks = {str(task.pk): task for task in tasks.select_related("contact", "address", "subscription", "issue")}
+    routes = {route.number: route for route in Route.objects.all()}
+
+    errors, changes = [], []
+    for task_id, value in typed_routes.items():
+        task = tasks.get(task_id)
+        if task is None:
+            errors.append(
+                _("Address change {}: it already ran or no longer exists. Reload the page.").format(task_id)
+            )
+            continue
+        contact_name = task.contact.get_full_name()
+        if not value:
+            changes.append((task, None))
+            continue
+        if not value.isdigit():
+            errors.append(_("Contact {}: '{}' is not valid, use only whole numbers").format(contact_name, value))
+            continue
+        route = routes.get(int(value))
+        if route is None:
+            errors.append(_("Contact {}: Route {} does not exist").format(contact_name, value))
+            continue
+        changes.append((task, route))
+    if errors:
+        return errors, 0, 0
+
+    subcategory_slug = getattr(settings, "ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR", "address-change-error")
+    issues_created = 0
+    try:
+        with transaction.atomic():
+            for task, route in changes:
+                task.route = route
+                needs_issue = route is not None and route.number in special_routes_list
+                if needs_issue and not (task.issue and not task.issue.has_terminal_status()):
+                    subscription = task.subscription or (
+                        task.subscription_products.select_related("subscription").first().subscription
+                    )
+                    issue = create_issue_for_special_route(
+                        subscription,
+                        route_number=route.number,
+                        user=request.user,
+                        custom_notes=_special_route_reason(
+                            task, route, request.POST.get(f"reason-{task.pk}", "").strip()
+                        ),
+                        subcategory_slug=subcategory_slug,
+                        address=task.address,
+                    )
+                    if issue is None:
+                        raise _SpecialRouteIssueNotCreated(task.contact.get_full_name())
+                    task.issue = issue
+                    issues_created += 1
+                task.save()
+    except _SpecialRouteIssueNotCreated as e:
+        return [
+            _(
+                "Contact {}: the 'address change with error' issue could not be created, check the issue status and "
+                "subcategory settings. No route was saved."
+            ).format(e)
+        ], 0, 0
+    return [], len(changes), issues_created
+
+
+def _next_address_changes(tasks):
+    """
+    For each address change, the next pending one of the same contact, on a later date, that changes at least one of
+    the same products: usually the way back (from the beach house, say). Returns {task id: next task or None}.
+    """
+    candidates = list(
+        ScheduledTask.objects.filter(
+            category="AC", completed=False, contact_id__in={task.contact_id for task in tasks}
+        )
+        .select_related("address")
+        .prefetch_related(Prefetch("subscription_products", queryset=SubscriptionProduct.objects.only("id")))
+        .order_by("execution_date", "id")
+    )
+    products = {candidate.pk: {sp.pk for sp in candidate.subscription_products.all()} for candidate in candidates}
+    next_changes = {}
+    for task in tasks:
+        next_changes[task.pk] = next(
+            (
+                candidate
+                for candidate in candidates
+                if candidate.contact_id == task.contact_id
+                and candidate.execution_date > task.execution_date
+                and products[candidate.pk] & products.get(task.pk, set())
+            ),
+            None,
+        )
+    return next_changes
+
+
+@login_required
+def assign_routes_address_changes(request):
+    """
+    Assigns routes in advance to the address changes that have not run yet, so the products get the route when the
+    change runs (ScheduledTask.route). The order is never known in advance: it stays empty. One route per address
+    change, for all its products: the new address is a single one. A special route creates an 'address change with
+    error' issue.
+
+    A change without a route sends each product back to the route it had at that address, if any (the way back from
+    the beach house): the ones where every product has one count as routed.
+
+    Shows the changes that are not routed; with ?show=all, also the routed ones, to correct them.
+    """
+    show_all = request.GET.get("show") == "all"
+    errors = []
+    if request.method == "POST":
+        errors, saved, issues_created = _save_address_change_routes(request)
+        if not errors:
+            if issues_created:
+                messages.warning(
+                    request,
+                    _("Routes updated: {}. 'Address change with error' issues created: {}").format(
+                        saved, issues_created
+                    ),
+                )
+            else:
+                messages.success(request, _("Routes updated: {}").format(saved))
+            return HttpResponseRedirect(request.get_full_path())
+        for error in errors:
+            messages.error(request, error)
+
+    tasks = with_paper_products(pending_address_changes().order_by("execution_date", "contact__name", "id"))
+    if not show_all:
+        tasks = [task for task in tasks if not task.routed]
+    next_changes = _next_address_changes(tasks)
+    for task in tasks:
+        task.next_change = next_changes[task.pk]
+        for sp in task.paper_products:
+            sp.back_route = task.back_routes.get(sp.pk)
+        current_route = str(task.route.number) if task.route else ""
+        if errors:
+            # Nothing was saved: show what was typed, so it is not lost
+            task.form_route = request.POST.get(f"task-{task.pk}", current_route)
+            task.form_original = request.POST.get(f"original-{task.pk}", current_route)
+            task.form_reason = request.POST.get(f"reason-{task.pk}", "")
+        else:
+            task.form_route = task.form_original = current_route
+            task.form_reason = ""
     return render(
         request,
-        "assign_routes.html",
+        "assign_routes_address_changes.html",
         {
-            "subscription_products": subscription_products,
-            "product_list": product_list,
-            "product": product,
+            "tasks": tasks,
+            "show_all": show_all,
+            "special_routes_list": getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", []),
         },
     )
 
@@ -201,6 +458,9 @@ def order_route(request, route_id=1):
                 sp_id = name.replace("sp-order-", "")
                 # Next we get the SubscriptionProject object from the DB
                 sp = SubscriptionProduct.objects.get(pk=sp_id)
+                if not value.isdigit():
+                    messages.error(request, _not_a_whole_number(sp, value))
+                    continue
                 # Finally we set the value of whatever route we set, and then save the sp
                 if sp.order != int(value):
                     sp.order = int(value)
@@ -308,6 +568,11 @@ def change_route(request, route_id=1):
     if request.POST:
         issues_created = []
         for name, value in list(request.POST.items()):
+            if name.startswith("sp-") and value and not value.isdigit():
+                sp = SubscriptionProduct.objects.filter(pk=name.replace("sp-", "")).first()
+                if sp:
+                    messages.error(request, _not_a_whole_number(sp, value))
+                continue
             if name.startswith("sp-") and value and int(value) != route_object.number:
                 try:
                     # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
@@ -1842,6 +2107,9 @@ def change_subscription_routes(request, subscription_id):
                     # Get the subscription product ID
                     sp_id = name.replace("sp-", "")
                     sp = SubscriptionProduct.objects.get(pk=sp_id)
+                    if not value.isdigit():
+                        messages.error(request, _not_a_whole_number(sp, value))
+                        continue
 
                     # Get the new route
                     new_route = Route.objects.get(number=int(value))

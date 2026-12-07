@@ -64,7 +64,7 @@ class ScheduledTaskAdmin(SimpleHistoryAdmin):
     list_display = ["contact", "execution_date", "category", "completed"]
     readonly_fields = ["subscription_products"]
     ordering = ["-execution_date"]
-    raw_id_fields = ["address", "ends", "contact", "subscription"]
+    raw_id_fields = ["address", "ends", "contact", "subscription", "route", "issue"]
 
 
 @admin.register(IssueStatus)
