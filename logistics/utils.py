@@ -16,7 +16,7 @@ def create_issue_for_special_route(subscription, route_number=None, user=None, c
         subscription: The Subscription object
         route_number: A single route number (for backward compatibility)
         user: The user who made the change (optional, will be set as manager)
-        custom_notes: Custom notes for the issue (optional, uses automatic message if not provided)
+        custom_notes: Custom notes for the issue (optional; without them, an automatic message that names the user)
         route_numbers: A list of route numbers to create a single issue for multiple changes
 
     Returns:
@@ -63,6 +63,10 @@ def create_issue_for_special_route(subscription, route_number=None, user=None, c
             notes = _("Generated automatically for change of route to special route (route {})").format(route_str)
         else:
             notes = _("Generated automatically for change of routes to special routes ({})").format(route_str)
+        if user is not None:
+            # Without a reason, the notes at least say who sent the subscription to the special route
+            user_name = user.get_full_name() or user.get_username()
+            notes = _("{notes}. Changed by {user}").format(notes=notes, user=user_name)
 
     # Create the issue
     issue = Issue.objects.create(

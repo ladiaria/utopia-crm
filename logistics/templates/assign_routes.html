@@ -11,8 +11,8 @@
         window.location = url + "?product_id=" + optionValue;
       });
 
-      // Rows going to a special route need a reason, asked in a modal that is part of the same form: the routes,
-      // the reasons and the issues are saved in one submit, or nothing is saved.
+      // Rows going to a special route are listed in a modal, part of the same form, where a reason can be typed
+      // (optional): the routes, the reasons and the issues are saved in one submit, or nothing is saved.
       var specialRoutes = JSON.parse($("#special-routes").text()).map(Number);
       var notes = JSON.parse($("#issue-notes").text());
       var $form = $("#assign-routes-form");
@@ -44,7 +44,7 @@
       }
 
       function buildReasons() {
-        // Keep what was already typed, then rebuild: a hidden required field left behind would block the submit
+        // Keep what was already typed, then rebuild: a row no longer going to a special route must not send a reason
         $list.find("textarea").each(function() {
           notes[$(this).data("subscription-id")] = $(this).val();
         });
@@ -78,10 +78,6 @@
       });
 
       $("#special-routes-confirm").on("click", function() {
-        if (!$form[0].checkValidity()) {
-          $form[0].reportValidity();
-          return;
-        }
         confirmed = true;
         $(this).prop("disabled", true);
         $form.submit();
@@ -147,7 +143,7 @@
       {% if special_routes_list %}
         <div class="alert alert-warning">
           <i class="fas fa-exclamation-triangle"></i>
-          {% trans "Assigning a special route" %} ({{ special_routes_list|join:", " }}) {% trans "creates a “not delivered” issue for the subscription. Before saving, you will be asked for the reason." %}
+          {% trans "Assigning a special route" %} ({{ special_routes_list|join:", " }}) {% trans "creates a “not delivered” issue for the subscription. Before saving, you can write the reason." %}
         </div>
       {% endif %}
       <form action="" method="post" id="assign-routes-form">
@@ -235,7 +231,7 @@
               </div>
               <div class="modal-body">
                 <p>
-                  {% trans "A “not delivered” issue will be created for each of these subscriptions. Write the reason: it will be the issue's notes." %}
+                  {% trans "A “not delivered” issue will be created for each of these subscriptions. The reason you write will be the issue's notes; if you leave it empty, the notes will say who assigned the route." %}
                 </p>
                 <p class="text-muted">
                   {% trans "Nothing is saved until you confirm. If you close this window, no route or issue is saved." %}
@@ -273,8 +269,7 @@
           <p class="text-muted small mb-1 products"></p>
           <textarea class="form-control"
                     rows="2"
-                    required
-                    placeholder="{% trans 'Reason for the special route (required)' %}"></textarea>
+                    placeholder="{% trans 'Reason for the special route (optional)' %}"></textarea>
         </div>
       </template>
     </div>
