@@ -1277,3 +1277,19 @@ class IssueStatusAdminForm(UniqueNameAdminFormMixin, forms.ModelForm):
             self.add_error("confirm_terminal_change", msg % {"count": count})
         self.affected_issues_count = count
         return cleaned_data
+
+
+class SellerOffboardingForm(forms.Form):
+    agenda_seller = forms.ModelChoiceField(
+        queryset=Seller.objects.none(),
+        required=False,
+        label=_("Seller who receives pending agendas"),
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+
+    def __init__(self, *args, seller, require_agenda_seller=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["agenda_seller"]
+        field.queryset = Seller.objects.filter(internal=True).exclude(pk=seller.pk).order_by("name")
+        field.required = require_agenda_seller
+        field.empty_label = _("Select a seller...")

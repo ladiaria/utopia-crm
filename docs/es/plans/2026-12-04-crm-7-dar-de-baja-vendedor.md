@@ -39,12 +39,13 @@ Decisiones de Tanya y Martín (2026-12-04):
 
 | Modelo | Acción | Criterio |
 | --- | --- | --- |
-| `ContactCampaignStatus` sin agenda pendiente | `seller=None` | `status__in=OPEN_CAMPAIGN_STATUSES + [CONTACTED]`, `campaign_resolution__isnull=True` |
-| `Activity` pendiente (agenda) | `seller=<destino>` | `status__in=[PENDING, DELAYED]`, `seller=<vendedor>` |
+| `ContactCampaignStatus` sin agenda pendiente | `seller=None` | `campaign__active=True`, `status__in=RELEASABLE_CAMPAIGN_STATUSES` (1, 2, 3, 6, 7), excluyendo resoluciones de cierre (`CLOSED_CAMPAIGN_RESOLUTIONS`: `S1, S2, AS, DN, LO, NI, UN, CW, LS, EP`) |
+| `Activity` pendiente (agenda) | `seller=<destino>` | `campaign__active=True`, `status__in=[PENDING, DELAYED]`, `seller=<vendedor>` |
 | `ContactCampaignStatus` de un contacto con agenda | `seller=<destino>` | mismo `contact` y `campaign` que una agenda que se reasigna, y abierto según la fila 1 |
 | `Seller` | `internal=False` | — |
+| `ContactCampaignStatus` y `Activity` de campañas inactivas | **no se tocan** | Alcance sólo sobre campañas activas (`campaign__active=True`) |
 | `SubscriptionProduct.seller`, `SalesRecord`, `ContactProductHistory`, actividades completadas | **no se tocan** | Son el crédito de la venta y el historial |
-| `ContactCampaignStatus` terminados (4, 5) o con resolución | **no se tocan** | Ahí está la venta: lo cuentan las estadísticas (`all_views.py:2536`) |
+| `ContactCampaignStatus` terminados (4, 5) o con resolución de cierre/venta | **no se tocan** | Ahí está la venta y el cierre: lo cuentan las estadísticas (`all_views.py:2536`) |
 | `Issue.assigned_to` del usuario del vendedor | **no se toca acá** | Se avisa con link al overview (`CRM-8`) |
 | `VendedorWhatsApp` (ladiaria) | fuera de esta tarea | MR aparte en ladiaria |
 
@@ -54,17 +55,19 @@ agenda y el que recibe el contacto en el reparto lo llamarían los dos.
 `OPEN_CAMPAIGN_STATUSES` (`core/choices.py:115`) son 1, 3, 6 y 7. Los 6 y 7 con `seller=None` los reparte
 `AssignSellerView` por turno (`all_views.py:309`), así que no hay que hacer nada especial con ellos.
 
-### A verificar antes de implementar: el estado 2 sin agenda
+Las resoluciones en curso (`None`, `""`, `CL`, `NF`, `SC`, `SP`) siguen abiertas: en producción casi todos los estados 2
+y 3 tienen `CL`, `NF` o `SC`. También se ajusta `list_campaigns_with_no_seller` (`all_views.py`) para que el contador de
+la columna «Contactos» incluya esos contactos liberados (sin excluir los que tienen resolución en curso).
+
+### Verificado en producción antes de implementar: el estado 2 sin agenda
 
 La cola «nuevos» de la consola (`Campaign.get_not_contacted`, `core/models.py:3192`) sólo toma los estados 1 y 3. Un
 `ContactCampaignStatus` en estado 2 **sin agenda pendiente** no aparece en ninguna cola: ni del vendedor que se va ni
 del que lo reciba en el reparto. Ya era invisible antes de la baja, así que liberarlo no lo empeora, pero tampoco lo
 vuelve a trabajar.
 
-1. Contar en prod cuántos hay (estado 2, con vendedor, sin `Activity` pendiente del mismo contacto y campaña).
-2. Si son pocos o ninguno: liberarlos con su estado, como el resto.
-3. Si son muchos: proponerle a Tanya pasarlos a estado 1 al liberarlos. Las actividades quedan en la ficha, así que no
-   se pierde la conversación. Ojo: baja el «contactados» de las estadísticas de la campaña.
+Verificado en producción (2026-12-07): en campañas activas hay sólo **3** registros en estado 2 (`SC`) sin agenda
+pendiente (más 1 con `S1`, que es venta y no se toca). Como son casi inexistentes, se liberan manteniendo su estado 2.
 
 ### Consecuencia conocida: las estadísticas del vendedor que se va
 

@@ -13928,3 +13928,220 @@ msgid ""
 msgstr ""
 "Los productos en estas rutas no se entregan ni se facturan hasta que se los "
 "pase a otra ruta."
+
+
+#: support/admin.py support/templates/campaign_management_menu.html
+#: support/templates/release_seller_contacts.html
+#: support/templates/seller_offboarding_confirm.html
+#: support/views/seller_offboarding.py
+#: templates/components/sidebar_items/_campaign_management.html
+msgid "Offboard seller"
+msgstr "Dar de baja vendedor"
+
+#: support/services/seller_offboarding.py
+msgid "You must select a seller to receive the pending agendas."
+msgstr "Tenés que elegir un vendedor para recibir las agendas pendientes."
+
+#: support/services/seller_offboarding.py
+msgid ""
+"The seller receiving the agendas must be different from the seller being "
+"offboarded."
+msgstr ""
+"El vendedor que recibe las agendas debe ser distinto del vendedor que se da "
+"de baja."
+
+#: support/services/seller_offboarding.py
+msgid "The seller receiving the agendas must be an active internal seller."
+msgstr "El vendedor que recibe las agendas debe ser un vendedor interno activo."
+
+#: support/forms.py
+msgid "Seller who receives pending agendas"
+msgstr "Vendedor que recibe las agendas pendientes"
+
+#: support/forms.py
+msgid "Select a seller..."
+msgstr "Elegí un vendedor..."
+
+#: support/admin.py
+msgid ""
+"Active internal sellers cannot be deactivated here. To offboard this seller "
+"and release their open contacts and pending agendas, use the {link} screen."
+msgstr ""
+"Los vendedores internos activos no se pueden desactivar acá. Para dar de baja "
+"a este vendedor y liberar sus contactos abiertos y agendas pendientes, usá "
+"la pantalla {link}."
+
+#: support/templates/campaign_management_menu.html
+msgid ""
+"Release a seller's open campaign contacts, reassign their pending agendas, "
+"and deactivate them."
+msgstr ""
+"Liberar los contactos de campaña abiertos de un vendedor, reasignar sus "
+"agendas pendientes y desactivarlo."
+
+#: support/templates/campaign_management_menu.html
+msgid "Go to offboarding"
+msgstr "Ir a dar de baja"
+
+#: support/templates/release_seller_contacts.html
+msgid ""
+"Select an active seller to review what will move before offboarding them, or "
+"release contacts from a single active campaign."
+msgstr ""
+"Elegí un vendedor activo para revisar qué se va a mover antes de darlo de "
+"baja, o liberá contactos de una sola campaña activa."
+
+#: support/templates/release_seller_contacts.html
+msgid "Open campaign contacts"
+msgstr "Contactos abiertos en campañas"
+
+#: support/templates/release_seller_contacts.html
+msgid "Pending agendas"
+msgstr "Agendas pendientes"
+
+#: support/templates/release_seller_contacts.html
+msgid "By campaign"
+msgstr "Por campaña"
+
+#: support/templates/release_seller_contacts.html
+msgid "Offboard"
+msgstr "Dar de baja"
+
+#: support/templates/release_seller_contacts.html
+msgid "No active internal sellers found."
+msgstr "No hay vendedores internos activos."
+
+#: support/templates/seller_offboarding_confirm.html
+#, python-format
+msgid "Confirm offboarding of %(name)s"
+msgstr "Confirmar baja de %(name)s"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "This seller is already marked as inactive (internal is unchecked)."
+msgstr "Este vendedor ya figura como inactivo (no es interno)."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"Only active campaigns are affected. Open contacts without a pending agenda "
+"will return to the unassigned pool; pending agendas and their campaign "
+"contacts will be reassigned to the selected seller."
+msgstr ""
+"Sólo se tocan campañas activas. Los contactos abiertos sin agenda pendiente "
+"vuelven al reparto; las agendas pendientes y sus contactos de campaña pasan "
+"al vendedor elegido."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Contacts returned to pool"
+msgstr "Contactos que vuelven al reparto"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Contacts kept with agenda"
+msgstr "Contactos que van con agenda"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"This seller has no open campaign contacts or pending agendas in active "
+"campaigns."
+msgstr ""
+"Este vendedor no tiene contactos abiertos ni agendas pendientes en campañas "
+"activas."
+
+#: support/templates/seller_offboarding_confirm.html
+#, python-format
+msgid ""
+"This seller's user has %(counter)s open issue assigned. Open issues are not "
+"released here; manage them from the"
+msgid_plural ""
+"This seller's user has %(counter)s open issues assigned. Open issues are not "
+"released here; manage them from the"
+msgstr[0] ""
+"El usuario de este vendedor tiene %(counter)s incidencia abierta asignada. "
+"Las incidencias no se liberan acá; gestionalas desde el"
+msgstr[1] ""
+"El usuario de este vendedor tiene %(counter)s incidencias abiertas asignadas."
+" Las incidencias no se liberan acá; gestionalas desde el"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "community management overview"
+msgstr "resumen de gestión de comunidad"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"Releasing campaign contacts lowers this seller's called and contacted "
+"campaign statistics. Completed sales, subscription products, sales records, "
+"completed activities, and inactive campaigns are left untouched."
+msgstr ""
+"Liberar contactos de campaña baja las estadísticas de llamados y contactados "
+"de este vendedor. Las ventas concretadas, los productos de suscripción, los "
+"registros de venta, las actividades completadas y las campañas inactivas no "
+"se tocan."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Confirm offboarding"
+msgstr "Confirmar baja"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Release seller contacts by campaign"
+msgstr "Liberar contactos de vendedor por campaña"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+#, python-format
+msgid "Release contacts by campaign: %(name)s"
+msgstr "Liberar contactos por campaña: %(name)s"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid ""
+"Only open contacts without a pending agenda in the selected active campaign "
+"are returned to the pool. Contacts with pending agendas stay with the "
+"seller, and the seller remains active."
+msgstr ""
+"Sólo vuelven al reparto los contactos abiertos sin agenda pendiente en la "
+"campaña activa elegida. Los contactos con agenda pendiente quedan con el "
+"vendedor, y el vendedor sigue activo."
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Contacts to release"
+msgstr "Contactos a liberar"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Kept with pending agenda"
+msgstr "Quedan con agenda pendiente"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+#, python-format
+msgid "Release %(counter)s contact"
+msgid_plural "Release %(counter)s contacts"
+msgstr[0] "Liberar %(counter)s contacto"
+msgstr[1] "Liberar %(counter)s contactos"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Nothing to release"
+msgstr "Nada para liberar"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "This seller has no open contacts in active campaigns."
+msgstr "Este vendedor no tiene contactos abiertos en campañas activas."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(seller)s was offboarded: %(released)d contacts returned to the pool, "
+"%(agendas)d agendas and %(with_agenda)d campaign contacts reassigned to "
+"%(target)s."
+msgstr ""
+"Se dio de baja a %(seller)s: %(released)d contactos volvieron al reparto, "
+"%(agendas)d agendas y %(with_agenda)d contactos de campaña pasaron a "
+"%(target)s."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(seller)s was offboarded: %(released)d contacts returned to the pool."
+msgstr "Se dio de baja a %(seller)s: %(released)d contactos volvieron al reparto."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(count)d contacts of %(seller)s were released from campaign %(campaign)s."
+msgstr ""
+"Se liberaron %(count)d contactos de %(seller)s de la campaña %(campaign)s."
