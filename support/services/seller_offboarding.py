@@ -11,7 +11,8 @@ from core.choices import (
     RELEASABLE_CAMPAIGN_STATUSES,
 )
 from core.models import Activity, ContactCampaignStatus
-from support.models import Issue, Seller
+from support.models import Seller
+from support.services.community_issues import open_issues_assigned_to
 
 logger = logging.getLogger(__name__)
 
@@ -102,9 +103,7 @@ def seller_offboarding_preview(seller):
 
     open_issues_count = 0
     if seller.user_id:
-        open_issues_count = (
-            Issue.objects.filter(assigned_to_id=seller.user_id).exclude(status__is_terminal=True).count()
-        )
+        open_issues_count = open_issues_assigned_to(seller.user_id).count()
 
     return {
         "campaigns": campaigns,

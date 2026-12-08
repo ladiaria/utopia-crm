@@ -14319,3 +14319,121 @@ msgid ""
 msgstr ""
 "A una suscripción corporativa, o a una afiliada, sólo se le puede dar la "
 "baja completa. Para cambiarle los productos, dala de baja y creá una nueva."
+
+#: support/services/community_issues.py
+msgid "Invalid selection."
+msgstr "Selección inválida."
+
+#: support/services/community_issues.py
+#, python-format
+msgid "Open issues released from %(username)s"
+msgstr "Incidencias abiertas liberadas de %(username)s"
+
+#: support/views/community_manager_release.py
+#: support/templates/community_manager_overview.html
+#: support/templates/community_manager_release_confirm.html
+msgid "Release issues"
+msgstr "Liberar incidencias"
+
+#: support/views/community_manager_release.py
+#, python-format
+msgid "%(count)d open issue of %(user)s was returned to the unassigned pool."
+msgid_plural ""
+"%(count)d open issues of %(user)s were returned to the unassigned pool."
+msgstr[0] ""
+"Se devolvió %(count)d incidencia abierta de %(user)s al reparto sin asignar."
+msgstr[1] ""
+"Se devolvieron %(count)d incidencias abiertas de %(user)s al reparto sin "
+"asignar."
+
+#: support/views/community_manager_release.py
+#, python-format
+msgid "%(user)s had no open issues to release."
+msgstr "%(user)s no tenía incidencias abiertas para liberar."
+
+#: support/views/community_manager_release.py
+msgid "Select at least one category or subcategory to release."
+msgstr "Seleccioná al menos una categoría o subcategoría para liberar."
+
+#: support/templates/community_manager_overview.html
+msgid "Release open issues back to the unassigned pool"
+msgstr "Devolver las incidencias abiertas al reparto sin asignar"
+
+#: support/templates/community_manager_overview.html
+msgid "Open issues of people outside the team"
+msgstr "Incidencias abiertas de personas fuera del equipo"
+
+#: support/templates/community_manager_overview.html
+msgid ""
+"These users are inactive or do not have permission for the community console, "
+"so their open issues do not appear in the team table or the unassigned pool."
+msgstr ""
+"Estos usuarios están inactivos o no tienen permiso para la consola de gestión "
+"de comunidad, por lo que sus incidencias abiertas no aparecen en la tabla "
+"del equipo ni en el reparto sin asignar."
+
+#: support/templates/community_manager_overview.html
+#: support/templates/community_manager_release_confirm.html
+msgid "No console permission"
+msgstr "Sin permiso de la consola"
+
+#: support/templates/community_manager_overview.html
+msgid ""
+"Admins can use \"Release issues\" to return a user's open issues back to the "
+"unassigned pool."
+msgstr ""
+"Los administradores pueden usar «Liberar incidencias» para devolver las "
+"incidencias abiertas de un usuario al reparto sin asignar."
+
+#: support/templates/community_manager_release_confirm.html
+#, python-format
+msgid "Confirm releasing open issues of %(name)s"
+msgstr "Confirmar liberación de incidencias abiertas de %(name)s"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Category / Subcategory"
+msgstr "Categoría / Subcategoría"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Total to release"
+msgstr "Total a liberar"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "This user has no open issues assigned."
+msgstr "Este usuario no tiene incidencias abiertas asignadas."
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Selected open issues (non-terminal):"
+msgstr "Incidencias abiertas seleccionadas (no terminales):"
+
+#: support/templates/community_manager_release_confirm.html
+msgid ""
+"their assignee is removed so they return to the unassigned pool in the "
+"community manager dashboard to be redistributed. Each change is recorded in "
+"the issue's history. Unchecked categories or subcategories remain assigned "
+"to this user."
+msgstr ""
+"se les quita la persona asignada para que vuelvan al reparto sin asignar en "
+"el panel de gestión de comunidad. Cada cambio queda registrado en el "
+"historial de la incidencia. Las categorías o subcategorías sin marcar "
+"siguen asignadas a este usuario."
+
+#: support/templates/community_manager_release_confirm.html
+msgid ""
+"resolved or closed issues (terminal statuses remain credited to this user), "
+"the issue manager, and the user's account, groups, and permissions "
+"(deactivating a user is still done in Django Admin)."
+msgstr ""
+"las incidencias resueltas o cerradas (los estados terminales siguen a nombre "
+"de este usuario), el responsable de la incidencia, y la cuenta, los grupos y "
+"los permisos del usuario (la desactivación se sigue haciendo desde el admin "
+"de Django)."
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Confirm release"
+msgstr "Confirmar liberación"
+
