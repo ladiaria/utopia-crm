@@ -5,36 +5,104 @@
       <h3 class="card-title">{% trans "Scheduled Tasks" %}</h3>
     </div>
     <div class="card-body">
-      {% if all_scheduled_tasks %}
+      {% if scheduled_task_rows %}
         <table class="table">
           <thead>
             <tr role="row">
-              <th>{% trans "Category" %}</th>
-              <th>{% trans "Creation date" %}</th>
-              <th>{% trans "Execution date" %}</th>
-              <th>{% trans "Completed" %}</th>
-              <th>{% trans "Linked task" %}</th>
+              <th>{% trans "Type" %}</th>
+              <th>{% trans "Dates" %}</th>
+              <th>{% trans "Details" %}</th>
+              <th>{% trans "Status" %}</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
-            {% for task in all_scheduled_tasks %}
+            {% for row in scheduled_task_rows %}
               <tr role="row">
-                <td>{{ task.get_category }}</td>
-                <td>{{ task.creation_date }}</td>
-                <td>{{ task.execution_date }}</td>
-                <td>{{ task.completed }}</td>
-                <td>
-                  {% if task.ends %}
-                    <a href='{% url "admin:support_scheduledtask_change" task.ends.id %}'
-                       class="btn btn-primary btn-sm">{% trans "View" %}</a>
+                <td class="text-nowrap">
+                  {% if row.kind == "address_change" %}
+                    <i class="fas fa-map-marker-alt text-primary"></i> {% trans "Address change" %}
+                  {% elif row.pause_type == "total" %}
+                    <i class="fas fa-pause-circle text-primary"></i> {% trans "Total pause" %}
                   {% else %}
-                    -
+                    <i class="far fa-pause-circle text-primary"></i> {% trans "Partial pause" %}
+                  {% endif %}
+                  <br>
+                  <small class="text-muted">{% blocktrans with date=row.creation_date|date:"d/m/Y" %}Loaded on {{ date }}{% endblocktrans %}</small>
+                </td>
+                <td class="text-nowrap">
+                  {% if row.kind == "address_change" %}
+                    {% trans "Receives at the new address from" %} <strong>{{ row.task.execution_date|date:"d/m/Y" }}</strong>
+                  {% else %}
+                    {% if row.start %}
+                      {% trans "Stops receiving on" %} <strong>{{ row.start.execution_date|date:"d/m/Y" }}</strong>
+                    {% else %}
+                      <span class="badge badge-warning"
+                            title="{% trans "The start of this pause was deleted." %}">{% trans "No start" %}</span>
+                    {% endif %}
+                    <br>
+                    {% if row.end %}
+                      {% trans "Receives again on" %} <strong>{{ row.end.execution_date|date:"d/m/Y" }}</strong>
+                    {% else %}
+                      <span class="badge badge-danger"
+                            title="{% trans "Nothing will reactivate it: the end of this pause was deleted or never created." %}">{% trans "No end scheduled" %}</span>
+                    {% endif %}
                   {% endif %}
                 </td>
                 <td>
-                  <a href='{% url "admin:support_scheduledtask_change" task.id %}'
-                     class="btn btn-primary btn-sm">{% trans "View" %}</a>
+                  {% if row.kind == "address_change" %}
+                    {% if row.task.address %}
+                      {{ row.task.address }}
+                    {% else %}
+                      <span class="text-danger">{% trans "Its address was deleted" %}</span>
+                    {% endif %}
+                    {% for route, names in row.products_by_route %}
+                      <br>
+                      <small>
+                        {% if route %}
+                          <strong>{{ route }}:</strong>
+                        {% else %}
+                          <strong class="text-muted">{% trans "No route" %}:</strong>
+                        {% endif %}
+                        {{ names|join:", " }}
+                      </small>
+                    {% endfor %}
+                  {% else %}
+                    {% if row.pause_type == "total" and row.subscription %}
+                      {% blocktrans with id=row.subscription.id %}Subscription {{ id }}{% endblocktrans %}
+                      <br>
+                    {% endif %}
+                    <small>{{ row.product_names|join:", "|default:"-" }}</small>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.kind == "address_change" %}
+                    {% if row.status == "done" %}
+                      <span class="badge badge-secondary">{% trans "Executed" context "scheduled task" %}</span>
+                    {% else %}
+                      <span class="badge badge-warning">{% trans "Pending" context "scheduled task" %}</span>
+                    {% endif %}
+                  {% elif row.status == "done" %}
+                    <span class="badge badge-secondary">{% trans "Finished" context "pause" %}</span>
+                  {% elif row.status == "ongoing" %}
+                    <span class="badge badge-info">{% trans "In progress" context "pause" %}</span>
+                  {% else %}
+                    <span class="badge badge-warning">{% trans "Scheduled" context "pause" %}</span>
+                  {% endif %}
+                </td>
+                <td class="text-nowrap text-right">
+                  {% if row.task %}
+                    <a href="{% url "admin:support_scheduledtask_change" row.task.id %}"
+                       class="btn btn-outline-primary btn-sm">{% trans "View" %}</a>
+                  {% endif %}
+                  {% if row.start %}
+                    <a href="{% url "admin:support_scheduledtask_change" row.start.id %}"
+                       class="btn btn-outline-primary btn-sm">{% trans "Start" %}</a>
+                  {% endif %}
+                  {% if row.end %}
+                    <a href="{% url "admin:support_scheduledtask_change" row.end.id %}"
+                       class="btn btn-outline-primary btn-sm">{% trans "End" %}</a>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}

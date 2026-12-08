@@ -57,6 +57,7 @@ from core.utils import (
 from util.location_utils import georef_habilitado
 
 from support.forms import ContactCampaignStatusEditForm, ImportContactsForm, CheckForExistingContactsForm
+from support.services.scheduled_task_rows import scheduled_task_rows
 
 from invoicing.models import Invoice, CreditNote
 from taggit.models import Tag
@@ -349,7 +350,6 @@ class ContactDetailView(BreadcrumbsMixin, DetailView):
         all_issues = self.object.issue_set.all().order_by("-date", "id").select_related("status", "sub_category")
         last_issues = all_issues[:5]
         last_paid_invoice = self.object.get_last_paid_invoice()
-        all_scheduled_tasks = self.object.scheduledtask_set.all().order_by("-creation_date", "id")
         all_campaigns = self.object.contactcampaignstatus_set.all().order_by("-date_created", "id")
         return {
             "addresses": addresses,
@@ -357,7 +357,7 @@ class ContactDetailView(BreadcrumbsMixin, DetailView):
             "all_issues": all_issues,
             "last_issues": last_issues,
             "last_paid_invoice": last_paid_invoice,
-            "all_scheduled_tasks": all_scheduled_tasks,
+            "scheduled_task_rows": scheduled_task_rows(self.object),
             "all_campaigns": all_campaigns,
         }
 

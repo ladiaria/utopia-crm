@@ -14437,3 +14437,74 @@ msgstr ""
 msgid "Confirm release"
 msgstr "Confirmar liberación"
 
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Dates"
+msgstr "Fechas"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+#, python-format
+msgid "Loaded on %(date)s"
+msgstr "Cargada el %(date)s"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Receives at the new address from"
+msgstr "Recibe en la dirección nueva desde el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Stops receiving on"
+msgstr "Deja de recibir el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Receives again on"
+msgstr "Vuelve a recibir el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "The start of this pause was deleted."
+msgstr "El comienzo de esta pausa se borró."
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "No start"
+msgstr "Sin comienzo"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Nothing will reactivate it: the end of this pause was deleted or never created."
+msgstr "Nada la va a reactivar: el fin de esta pausa se borró o nunca se creó."
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "No end scheduled"
+msgstr "Sin fin programado"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Its address was deleted"
+msgstr "Se borró su dirección"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+#, python-format
+msgid "Subscription %(id)s"
+msgstr "Suscripción %(id)s"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "scheduled task"
+msgid "Executed"
+msgstr "Ejecutada"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "scheduled task"
+msgid "Pending"
+msgstr "Pendiente"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "Finished"
+msgstr "Terminada"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "In progress"
+msgstr "En curso"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "Scheduled"
+msgstr "Programada"
