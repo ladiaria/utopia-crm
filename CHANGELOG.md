@@ -2,6 +2,79 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-17 Elegir una dirección sugerida ya no da error cuando el servicio de direcciones no responde
+
+- **Si el servicio de direcciones de la IDE no responde, la pantalla lo dice** (CRM-17): al elegir una sugerencia en «Nueva dirección» o en «Editar dirección», un servicio lento daba un error del servidor. Ahora aparece «El servicio de direcciones no respondió»: se puede elegir la sugerencia de nuevo en un rato, o guardar la dirección sin georreferenciar
+- **Elegir una sugerencia hace una sola consulta al servicio, no dos:** es más rápido y tiene menos chances de fallar. Las direcciones y coordenadas que se obtienen son las mismas que antes
+- Cuando el servicio no tiene el número de puerta exacto, la dirección mantiene el número elegido y queda sin coordenadas, como antes, pero sin dejar valores inválidos en el formulario
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-07 — CRM-11 Suscripciones corporativas: nacen corporativas, sus afiliadas siguen a la principal, y tienen su lista
+
+- **Una suscripción que ya existe no se puede pasar a Corporativa ni a Afiliada desde el admin** (CRM-11), y una corporativa con afiliadas activas no puede dejar de serlo. Una corporativa es un contrato que paga varias suscripciones y se crea como tal desde la ficha del contacto. El mensaje de error lleva un enlace a la documentación cuando está configurado
+- **Las afiliadas ya no tienen fecha de fin propia: siguen a su corporativa.** Si la corporativa recibe una fecha de fin, sus afiliadas activas reciben la misma; si se cancela la baja, la pierden; si la corporativa queda inactiva, se dan de baja
+- **A una corporativa, o a una afiliada, sólo se le puede dar la baja completa:** baja parcial, cambio de producto, agregar producto y retención la mandan de vuelta a la ficha con un aviso, y sus botones no aparecen. Para cambiarle los productos, se da de baja y se crea una nueva
+- **Sólo las afiliadas activas ocupan lugar**, y no se pueden agregar afiliadas a una corporativa inactiva
+- **Nueva pantalla Soporte › «Suscripciones corporativas»** (con el permiso para crearlas): los totales de las activas, una fila por corporativa con sus fechas, precio, forma de pago, próxima facturación (en rojo si está atrasada), lugares contratados, afiliadas y lugares libres, y el detalle de cada una con sus afiliadas
+- Deployment: se requiere migración (`core.0139`, sólo cambia un texto de ayuda); compilar las traducciones; opcional, el setting `CORPORATE_SUBSCRIPTION_DOCS_URL`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-07 — CRM-7 Dar de baja un vendedor: sus contactos vuelven al reparto y sus agendas pasan a otro
+
+- **La pantalla «Liberar contactos de vendedores» pasa a ser «Dar de baja vendedor»** (CRM-7), accesible sólo para el grupo **Admins**: muestra antes de confirmar qué se va a mover por cada campaña activa (contactos que vuelven al reparto, contactos que van con agenda y agendas pendientes), pide el vendedor activo que recibe las agendas y recién ejecuta al confirmar por formulario
+- **Al dar de baja:** los contactos abiertos de campañas activas sin agenda pendiente (no contactado, contactado, no se pudo contactar, pasar a la mañana y pasar a la tarde, sin resolución de cierre/venta) vuelven al reparto; las agendas pendientes pasan al vendedor elegido junto con su contacto de campaña; y el vendedor queda inactivo. Si tiene usuario con incidencias abiertas, se muestra el aviso con enlace al resumen de gestión de comunidad
+- **No se tocan** las ventas concretadas ni su crédito (productos de suscripción, registros de venta, historial), los contactos terminados o con resolución de cierre, las actividades completadas ni las campañas inactivas
+- En el admin, «¿Es interno?» queda de sólo lectura para vendedores activos con enlace a la pantalla de baja (sigue editable al crear o reactivar). La liberación por campaña sigue disponible por separado sólo para Admins y por POST, y el contador de «Asignar contactos a vendedores» ahora incluye los contactos abiertos liberados con resoluciones en curso
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Gemini
+
+## 2026-12-07 — CRM-10 Rutas especiales: se cobra lo que se entrega, y se ven en el menú
+
+- **Un producto en una ruta excluida de la facturación (las rutas especiales: «Mal dirección», «Muy lejos»…) no se factura, pero el resto de la suscripción sí** (CRM-10). Con el papel en «Mal dirección» y el digital, se cobra el digital; antes no se cobraba nada. Los descuentos que eran sólo para el producto en ruta especial tampoco se aplican. Si todos los productos están en rutas especiales, no se factura, como antes
+- **Menú «Gestión de comunidad» (antes «Atención al cliente»): un número en rojo con las suscripciones activas que tienen algún producto en una ruta especial**, en el título del menú y en Rutas
+- **En Rutas, arriba, cada ruta especial con cuántos productos tiene**, y para Logística el enlace para rerutearlos
+- Deployment: no se requieren migraciones; compilar las traducciones. Va junto con el MR de `utopia-crm-ladiaria`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-07 — CRM-3 Rutear cambios de dirección: cada producto con su ruta
+
+- **En «Rutear cambios de dirección» cada producto tiene su propia ruta** (CRM-3): los productos de un mismo cambio pueden ir a rutas distintas aunque la dirección sea la misma, como en «Asignar suscripciones a rutas». Hay una fila por producto; el nombre, la dirección y las fechas del cambio ocupan las filas de todos sus productos
+- Un cambio aparece entre los que faltan rutear mientras alguno de sus productos no tenga ruta escrita ni ruta anterior en esa dirección. Un producto sin ruta escrita vuelve a la que tenía en esa dirección, aunque otro producto del mismo cambio tenga una escrita
+- **Las rutas que ya estaban cargadas pasan a cada producto en papel de su cambio:** no hay que volver a escribirlas
+- Una ruta especial sigue creando una sola incidencia «Cambio de dirección con error» por cambio, que nombra los productos que van a ruta especial. Si sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»
+- En el admin, la tarea programada muestra sus productos con la ruta de cada uno
+- Se saca una traducción repetida que hacía fallar la compilación de las traducciones
+- Deployment: se requiere migración (`support.0048`: la ruta pasa de la tarea programada a cada uno de sus productos, y se copian las ya cargadas); compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-04 — CRM-3 Los cambios de dirección se pueden rutear antes de que se ejecuten
+
+- **Nueva pantalla Logística › «Rutear cambios de dirección»** (CRM-3): muestra los cambios de dirección que todavía no se ejecutaron, con la dirección nueva, los productos, la fecha de inicio y la del próximo cambio de esos productos (por ejemplo, la vuelta de la playa), y deja escribir la ruta de cada uno
+- **Al ejecutarse, los productos quedan con la dirección nueva y con esa ruta.** El orden queda vacío, porque no se puede saber antes. Un cambio sin ruta a una dirección donde los productos nunca estuvieron funciona como siempre: quedan sin ruta
+- **Una ruta especial crea una incidencia de Servicio «Cambio de dirección con error»**, no «No entregado», porque la persona todavía no recibe en esa dirección. El motivo es opcional: la incidencia ya dice a qué dirección, desde qué fecha y con qué ruta. Si la incidencia sigue abierta cuando el cambio se ejecuta, pasa a «No entregado»; si ya la resolvieron, queda como está
+- **Las vueltas ya quedan ruteadas:** un cambio sin ruta devuelve cada producto a la ruta que tenía en esa dirección, si ya estuvo ahí (la vuelta de la playa). La pantalla muestra «ruta anterior» al lado de cada producto, y esos cambios no aparecen entre los que faltan rutear. Una ruta escrita a mano gana
+- Guarda todo o nada: con un número que no es entero o una ruta que no existe, no se guarda ninguna fila
+- Deployment: se requieren migraciones (la ruta y la incidencia en las tareas programadas, la dirección en los cambios de ruta); configurar `ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR`; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — CRM-2 Los campos de ruta y de orden aceptan sólo números enteros
+
+- **En «Asignar suscripciones a rutas», «Rutear suscripciones futuras», «Cambiar ruta» y «Ordenar ruta», la ruta y el orden aceptan sólo números enteros** (CRM-2). Con una coma, un punto o un signo menos, el campo se pone en rojo y no deja guardar hasta corregirlo. Lo escrito no se cambia solo: sacarle la coma a «50,5» dejaría «505», que es otra ruta
+- Si igual llega un valor así, la pantalla avisa en qué fila está el error en vez de dar un error del sistema, como pasaba al cambiar u ordenar rutas y al cambiar las rutas de una suscripción
+- **En «Ordenar ruta», las instrucciones de reparto ya no se borran.** El campo sólo aceptaba números: una instrucción con texto se veía vacía y se borraba al cambiar el orden de esa fila
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-03 — CRM-1 Al asignar una ruta especial se crea la incidencia «No entregado», con su motivo
+
+- **Asignar una ruta especial desde «Asignar suscripciones a rutas» o «Rutear suscripciones futuras» crea una incidencia «No entregado» para la suscripción**, igual que al rerutear: una por suscripción, aunque vayan varios días a la ruta especial (CRM-1)
+- **Antes de guardar se puede escribir el motivo, que queda como nota de la incidencia.** Se escribe en una ventana con todas las suscripciones que van a una ruta especial, con un campo para copiar el mismo motivo en todas. Si se cierra esa ventana, no se guarda nada; si una ruta no existe, tampoco, y la pantalla vuelve con lo que se había escrito
+- **Si no se escribe motivo, la nota automática dice quién pasó la suscripción a la ruta especial.** Vale también al rerutear, con «Re-rutear» en la ficha o con «Cambiar ruta de suscripciones en rutas»
+- Después de guardar, «Rutear suscripciones futuras» vuelve a esa misma pantalla (antes iba a la de las activas) y las dos mantienen el filtro por producto
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-04 — CRM-5 Sólo administradores y managers pueden quitarle el email a un contacto, también desde la pantalla de edición
 
 - **Desde la pantalla de edición del contacto, sólo administradores y managers pueden quitarle el email a un contacto que ya tiene uno** (CRM-5). La regla existía desde octubre de 2025, pero quedó sólo en el admin cuando la pantalla de edición cambió de formulario en diciembre de 2025

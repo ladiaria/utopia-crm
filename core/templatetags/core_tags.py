@@ -213,6 +213,20 @@ def pending_sales_records():
         return 0
 
 
+@register.simple_tag
+def subscriptions_in_excluded_routes():
+    """
+    How many active subscriptions have a product in a route excluded from billing, for the sidebar badge: those
+    products are neither delivered nor billed. Same defensive shape as ``pending_email_takeovers``.
+    """
+    try:
+        from logistics.utils import products_in_excluded_routes
+
+        return products_in_excluded_routes().values("subscription").distinct().count()
+    except Exception:
+        return 0
+
+
 @register.filter(needs_autoescape=True)
 def highlight(text, query, autoescape=True):
     """

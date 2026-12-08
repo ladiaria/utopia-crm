@@ -1,0 +1,173 @@
+{% extends "adminlte/base.html" %}
+{% load static i18n %}
+{% block extra_js %}
+  <script src="{% static 'js/digits_only.js' %}"></script>
+  {{ special_routes_list|json_script:"special-routes" }}
+  <script type="text/javascript">
+    $(function() {
+      // A special route creates an "address change with error" issue: show its optional reason only then
+      var specialRoutes = JSON.parse($("#special-routes").text()).map(Number);
+
+      // One reason per change, shown while any of its products has a special route
+      function toggleReason(taskId) {
+        var isSpecial = $("input.task-route[data-task='" + taskId + "']").filter(function() {
+          return this.value !== "" && specialRoutes.indexOf(Number(this.value)) !== -1;
+        }).length > 0;
+        $(".special-route-reason[data-task='" + taskId + "']").toggleClass("d-none", !isSpecial);
+      }
+      $("input.task-route").each(function() {
+        toggleReason($(this).data("task"));
+      }).on("input", function() {
+        toggleReason($(this).data("task"));
+      });
+    });
+  </script>
+{% endblock %}
+{% block no_heading %}
+  <h1>{% trans "Logistics" %} > {% trans "Route address changes" %}</h1>
+{% endblock %}
+{% block title %}
+  {% trans "Route address changes" %}
+{% endblock title %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <h1 class="card-title">{% trans "Address changes that have not run yet" %} ({{ tasks|length }})</h1>
+      <div class="card-tools">
+        <div class="btn-group">
+          <a href="?"
+             class="btn btn-sm {% if show_all %}btn-default{% else %}btn-primary{% endif %}">{% trans "Without route" %}</a>
+          <a href="?show=all"
+             class="btn btn-sm {% if show_all %}btn-primary{% else %}btn-default{% endif %}">{% trans "All" %}</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        {% blocktrans trimmed %}
+          When the change runs, each product gets the new address with its route: the products of one change can go
+          to different routes. The order stays empty: order them once the change has run. Changes run the night before
+          their start date, so assign the routes before then.
+        {% endblocktrans %}
+        {% blocktrans trimmed %}
+          A product without a route goes back to the route it had at that address, if it was there before (the way
+          back from the beach house): the changes where every product has one are already routed and show up in All.
+        {% endblocktrans %}
+      </div>
+      {% if special_routes_list %}
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          {% blocktrans trimmed with routes=special_routes_list|join:", " %}
+            A special route ({{ routes }}) creates an "address change with error" issue, with an optional reason. If
+            it is still open when the change runs, it becomes "not delivered".
+          {% endblocktrans %}
+        </div>
+      {% endif %}
+      {% if tasks %}
+        <form action="" method="post" id="assign-address-change-routes-form">
+          {% csrf_token %}
+          <table class="table table-bordered table-head-fixed">
+            <thead>
+              <tr>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "New address" %}</th>
+                <th>{% trans "City" %}</th>
+                <th>{% trans "Department" %}</th>
+                <th>{% trans "Start of the change" %}</th>
+                <th>{% trans "Next change" %}</th>
+                <th>{% trans "Product" %}</th>
+                <th>{% trans "Route" %}</th>
+                <th>{% trans "Issue" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+                {% with rows=task.paper_products|length %}
+                  {% for sp in task.paper_products %}
+                    <tr>
+                      {% if forloop.first %}
+                        <td rowspan="{{ rows }}">
+                          <a href="{% url 'contact_detail' task.contact_id %}">{{ task.contact.get_full_name }}</a>
+                        </td>
+                        <td rowspan="{{ rows }}">
+                          {{ task.address.address_1|default_if_none:"" }}
+                          {% if task.address.address_2 %}<span class="text-muted">{{ task.address.address_2 }}</span>{% endif %}
+                        </td>
+                        <td rowspan="{{ rows }}">{{ task.address.city|default_if_none:"" }}</td>
+                        <td rowspan="{{ rows }}">{{ task.address.state|default_if_none:"" }}</td>
+                        <td rowspan="{{ rows }}" class="text-nowrap">{{ task.execution_date|date:"d/m/Y" }}</td>
+                        <td rowspan="{{ rows }}">
+                          {% if task.next_change %}
+                            <span class="text-nowrap">{{ task.next_change.execution_date|date:"d/m/Y" }}</span>
+                            {% if task.next_change.address %}
+                              <br />
+                              <span class="small text-muted">{{ task.next_change.address.address_1|default_if_none:"" }}</span>
+                            {% endif %}
+                          {% else %}
+                            <span class="text-muted">—</span>
+                          {% endif %}
+                        </td>
+                      {% endif %}
+                      <td class="small">
+                        {{ sp.product.name }}
+                        {% if not sp.task_row.route and sp.back_route %}
+                          <br />
+                          <span class="text-muted">{% trans "previous route" %} {{ sp.back_route.number }}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <input type="hidden"
+                               name="original-{{ task.id }}-{{ sp.id }}"
+                               value="{{ sp.form_original }}" />
+                        <input type="text"
+                               inputmode="numeric"
+                               pattern="[0-9]*"
+                               title="{% trans 'Only whole numbers, without commas, dots or signs' %}"
+                               autocomplete="off"
+                               class="form-control digits-only task-route"
+                               name="route-{{ task.id }}-{{ sp.id }}"
+                               data-task="{{ task.id }}"
+                               value="{{ sp.form_route }}"
+                               {% if sp.back_route and not sp.task_row.route %}placeholder="{% trans 'Previous' %}"{% endif %}
+                               tabindex="{{ sp.tabindex }}"
+                               style="min-width:65px" />
+                      </td>
+                      {% if forloop.first %}
+                        <td rowspan="{{ rows }}">
+                          <textarea class="form-control form-control-sm special-route-reason d-none"
+                                    name="reason-{{ task.id }}"
+                                    data-task="{{ task.id }}"
+                                    rows="2"
+                                    placeholder="{% trans 'Reason for the special route (optional)' %}">{{ task.form_reason }}</textarea>
+                          {% if task.issue %}
+                            <a href="{% url 'view_issue' task.issue_id %}"
+                               class="small text-nowrap"
+                               target="_blank">{% trans "Issue" %} #{{ task.issue_id }}</a>
+                          {% endif %}
+                        </td>
+                      {% endif %}
+                    </tr>
+                  {% endfor %}
+                {% endwith %}
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="text-right">
+            <input type="submit"
+                   value="{% trans "Send" %}"
+                   class="btn btn-gradient btn-primary" />
+          </div>
+        </form>
+      {% else %}
+        <p class="text-muted mb-0">
+          {% if show_all %}
+            {% trans "There are no address changes waiting to run." %}
+          {% else %}
+            {% trans "All the address changes waiting to run are already routed." %}
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

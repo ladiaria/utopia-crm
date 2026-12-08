@@ -84,13 +84,15 @@
         <p>{% trans "Sellers performance" %}</p>
       </a>
     </li>
+    {% if request.user|in_group_exclusive:"Admins" %}
     <li class="nav-item">
       <a href="{{ release_seller_contacts }}"
          class="nav-link {% if request.path == release_seller_contacts %}active{% endif %}">
-        <i class="nav-icon fas fa-user-check"></i>
-        <p>{% trans "Release seller contacts" %}</p>
+        <i class="nav-icon fas fa-user-minus"></i>
+        <p>{% trans "Offboard seller" %}</p>
       </a>
     </li>
+    {% endif %}
     {% if request.user|in_group_exclusive:"Admins" or perms.core.can_upload_do_not_call_numbers %}
     <li class="nav-item">
       <a href="{{ upload_do_not_call_numbers }}"

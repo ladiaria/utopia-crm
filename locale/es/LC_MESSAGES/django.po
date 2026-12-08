@@ -2354,14 +2354,10 @@ msgstr ""
 "Informativo: el tipo de renovación que cuenta es el de la suscripción."
 
 #: core/models.py
-msgid ""
-"In corporate subscriptions, proposes each affiliate's end date (start date "
-"plus these months). With the MercadoPago product sync, it is also the plan's"
-" billing frequency."
+msgid "With the MercadoPago product sync, it is the plan's billing frequency."
 msgstr ""
-"En las suscripciones corporativas, propone la fecha de fin de cada afiliado "
-"(inicio más estos meses). Con la sincronización de productos con "
-"MercadoPago, también es la frecuencia de cobro del plan."
+"Con la sincronización de productos con MercadoPago, es la frecuencia de cobro "
+"del plan."
 
 #: core/models.py
 msgid ""
@@ -5887,7 +5883,7 @@ msgstr "Comisiones"
 #: support/templates/upload_do_not_call_numbers.html:7
 #: templates/components/sidebar_items/_support.html:14
 msgid "Support"
-msgstr "Atención al cliente"
+msgstr "Gestión de comunidad"
 
 #: support/choices.py:16 support/choices.py:35
 #: support/templates/new_issue.html:209
@@ -7139,16 +7135,17 @@ msgstr "Remover estos productos"
 #: support/templates/campaign_management_menu.html:242
 #: support/views/all_views.py:2535
 #: templates/components/sidebar_items/_campaign_management.html:77
-#, fuzzy
-#| msgid "Edit campaign status"
 msgid "Export all campaigns status"
-msgstr "Editar estado de campaña"
+msgstr "Exportar estado de todas las campañas"
 
 #: support/templates/all_campaigns_status_export.html:21
 msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. A contact "
 "may appear more than once because it can belong to several campaigns."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. Un "
+"contacto puede aparecer más de una vez porque puede pertenecer a varias "
+"campañas."
 
 #: support/templates/all_campaigns_status_export.html:25
 msgid ""
@@ -7156,12 +7153,17 @@ msgid ""
 "seller, status) are optional: if you leave the campaign empty, the export "
 "includes every campaign."
 msgstr ""
+"Sólo «Fecha de asignación (desde)» es obligatoria. El resto de los filtros "
+"(campaña, vendedor, estado) son opcionales: si dejás la campaña vacía, la "
+"exportación incluye todas las campañas."
 
 #: support/templates/all_campaigns_status_export.html:30
 msgid ""
 "Select an 'assigned date (from)' to filter and export. Without a date "
 "nothing is returned."
 msgstr ""
+"Elegí una «Fecha de asignación (desde)» para filtrar y exportar. Sin una "
+"fecha no se devuelven resultados."
 
 #: support/templates/all_campaigns_status_export.html:40
 #: support/templates/campaign_statistics_detail.html:92
@@ -7622,12 +7624,12 @@ msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. Requires a "
 "date filter."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. "
+"Requiere un filtro de fecha."
 
 #: support/templates/campaign_management_menu.html:247
-#, fuzzy
-#| msgid "Go to import"
 msgid "Go to export"
-msgstr "Ir a importar"
+msgstr "Ir a exportar"
 
 #: support/templates/campaign_management_menu.html:255
 #: support/views/all_views.py:2807
@@ -13685,3 +13687,635 @@ msgstr "Qué busca"
 #: core/admin.py
 msgid "When it is skipped"
 msgstr "Cuándo se saltea"
+
+#: logistics/utils.py
+#, python-brace-format
+msgid "{notes}. Changed by {user}"
+msgstr "{notes}. Cambio hecho por {user}"
+
+#: logistics/views.py
+#, python-brace-format
+msgid ""
+"Contact {}: the 'not delivered' issue could not be created, check the issue "
+"status and subcategory settings. No route was saved."
+msgstr ""
+"Contacto {}: no se pudo crear la incidencia «No entregado», revisá la "
+"configuración del estado y la subcategoría de incidencias. No se guardó "
+"ninguna ruta."
+
+#: logistics/templates/assign_routes.html
+msgid "Assigning a special route"
+msgstr "Asignar una ruta especial"
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"creates a “not delivered” issue for the subscription. Before saving, you can "
+"write the reason."
+msgstr ""
+"crea una incidencia «No entregado» para la suscripción. Antes de guardar, "
+"podés escribir el motivo."
+
+#: logistics/templates/assign_routes.html
+msgid "Subscriptions going to a special route"
+msgstr "Suscripciones que van a una ruta especial"
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"A “not delivered” issue will be created for each of these subscriptions. The "
+"reason you write will be the issue's notes; if you leave it empty, the notes "
+"will say who assigned the route."
+msgstr ""
+"Para cada una de estas suscripciones se va a crear una incidencia «No "
+"entregado». El motivo que escribas va a ser la nota de la incidencia; si lo "
+"dejás vacío, la nota va a decir quién asignó la ruta."
+
+#: logistics/templates/assign_routes.html
+msgid ""
+"Nothing is saved until you confirm. If you close this window, no route or "
+"issue is saved."
+msgstr ""
+"No se guarda nada hasta que confirmes. Si cerrás esta ventana, no se guarda "
+"ninguna ruta ni incidencia."
+
+#: logistics/templates/assign_routes.html
+msgid "Confirm and save"
+msgstr "Confirmar y guardar"
+
+#: logistics/templates/assign_routes.html
+msgid "Reason for the special route (optional)"
+msgstr "Motivo de la ruta especial (opcional)"
+
+#: logistics/templates/assign_routes.html
+msgid "Same reason for all of them"
+msgstr "Mismo motivo para todas"
+
+#: logistics/templates/assign_routes.html
+msgid "Copy to the empty ones"
+msgstr "Copiar en las vacías"
+
+#: logistics/views.py
+#, python-brace-format
+msgid "Contact {} - Product {}: '{}' is not valid, use only whole numbers"
+msgstr "Contacto {} - Producto {}: «{}» no es válido, usá sólo números enteros"
+
+#: logistics/templates/assign_routes.html logistics/templates/change_route.html
+#: logistics/templates/order_route.html
+msgid "Only whole numbers, without commas, dots or signs"
+msgstr "Sólo números enteros, sin comas, puntos ni signos"
+
+#: logistics/templates/assign_routes_address_changes.html:7
+#: logistics/templates/assign_routes_address_changes.html:10
+#: templates/components/sidebar_items/_logistics.html:31
+msgid "Route address changes"
+msgstr "Rutear cambios de dirección"
+
+#: logistics/templates/assign_routes_address_changes.html:15
+msgid "Address changes that have not run yet"
+msgstr "Cambios de dirección sin ejecutar"
+
+#: logistics/templates/assign_routes_address_changes.html:19
+msgid "Without route"
+msgstr "Sin ruta"
+
+#: logistics/templates/assign_routes_address_changes.html
+msgid ""
+"When the change runs, each product gets the new address with its route: the "
+"products of one change can go to different routes. The order stays empty: "
+"order them once the change has run. Changes run the night before their start "
+"date, so assign the routes before then."
+msgstr ""
+"Al ejecutarse el cambio, cada producto toma la dirección nueva con su ruta: "
+"los productos de un mismo cambio pueden ir a rutas distintas. El orden queda "
+"vacío: ordenalos una vez ejecutado el cambio. Los cambios se ejecutan la "
+"noche anterior a su fecha de inicio, así que asigná las rutas antes."
+
+#: logistics/templates/assign_routes_address_changes.html:53
+msgid "Start of the change"
+msgstr "Fecha de inicio"
+
+#: logistics/templates/assign_routes_address_changes.html:54
+msgid "Next change"
+msgstr "Próximo cambio"
+
+#: logistics/templates/assign_routes_address_changes.html:116
+msgid "There are no address changes waiting to run."
+msgstr "No hay cambios de dirección esperando para ejecutarse."
+
+#: logistics/views.py:262
+#, python-brace-format
+msgid "Address change {}: it already ran or no longer exists. Reload the page."
+msgstr ""
+"Cambio de dirección {}: ya se ejecutó o ya no existe. Recargá la página."
+
+#: logistics/views.py:270
+#, python-brace-format
+msgid "Contact {}: '{}' is not valid, use only whole numbers"
+msgstr "Contacto {}: '{}' no es válido, usá sólo números enteros"
+
+#: logistics/views.py:274
+#, python-brace-format
+msgid "Contact {}: Route {} does not exist"
+msgstr "Contacto {}: la ruta {} no existe"
+
+#: logistics/views.py:338
+#, python-brace-format
+msgid "Routes updated: {}"
+msgstr "Rutas actualizadas: {}"
+
+#: support/models.py
+msgid ""
+"Address changes only: the route the product gets when the change runs. The "
+"order stays empty."
+msgstr ""
+"Sólo para cambios de dirección: la ruta que toma el producto al ejecutarse el"
+" cambio. El orden queda vacío."
+
+#: support/models.py
+msgid "Scheduled task product"
+msgstr "Producto de la tarea programada"
+
+#: support/models.py
+msgid "Scheduled task products"
+msgstr "Productos de la tarea programada"
+
+#: support/models.py
+msgid ""
+"Address changes only: the 'address change with error' issue created when a "
+"special route was assigned in advance. If it is still open when the change "
+"runs, it becomes 'not delivered'."
+msgstr ""
+"Sólo cambios de dirección: la incidencia «Cambio de dirección con error» que "
+"se crea al ponerle una ruta especial antes de que se ejecute. Si sigue "
+"abierta cuando el cambio se ejecuta, pasa a «No entregado»."
+
+#: support/models.py
+msgid "Became 'not delivered' when the address change ran on {}."
+msgstr "Pasó a «No entregado» al ejecutarse el cambio de dirección el {}."
+
+#: logistics/models.py
+msgid ""
+"The address the product had with the old route. A product that comes back to "
+"it gets that route."
+msgstr ""
+"La dirección que tenía el producto con la ruta anterior. Un producto que "
+"vuelve a ella toma esa ruta."
+
+#: logistics/views.py
+msgid "Address change to {} from {}, routed in advance to special routes: {}."
+msgstr ""
+"Cambio de dirección a {} desde el {}, ruteado de antemano a rutas especiales:"
+" {}."
+
+#: logistics/views.py
+msgid ""
+"Contact {}: the 'address change with error' issue could not be created, check"
+" the issue status and subcategory settings. No route was saved."
+msgstr ""
+"Contacto {}: no se pudo crear la incidencia «Cambio de dirección con error», "
+"revisá la configuración del estado y la subcategoría de incidencias. No se "
+"guardó ninguna ruta."
+
+#: logistics/views.py
+msgid "Routes updated: {}. 'Address change with error' issues created: {}"
+msgstr ""
+"Rutas actualizadas: {}. Incidencias «Cambio de dirección con error» creadas: "
+"{}"
+
+#: logistics/templates/assign_routes_address_changes.html
+msgid ""
+"A product without a route goes back to the route it had at that address, if "
+"it was there before (the way back from the beach house): the changes where "
+"every product has one are already routed and show up in All."
+msgstr ""
+"Un producto sin ruta vuelve a la ruta que tenía en esa dirección, si ya "
+"estuvo ahí (la vuelta de la playa): los cambios en que todos los productos "
+"tienen una ya están ruteados y aparecen en «Todos»."
+
+#: logistics/templates/assign_routes_address_changes.html
+#, python-format
+msgid ""
+"A special route (%(routes)s) creates an \"address change with error\" issue, "
+"with an optional reason. If it is still open when the change runs, it becomes"
+" \"not delivered\"."
+msgstr ""
+"Una ruta especial (%(routes)s) crea una incidencia «Cambio de dirección con "
+"error», con un motivo opcional. Si sigue abierta cuando el cambio se ejecuta,"
+" pasa a «No entregado»."
+
+#: logistics/templates/assign_routes_address_changes.html
+msgid "previous route"
+msgstr "ruta anterior"
+
+#: logistics/templates/assign_routes_address_changes.html
+msgid "Previous"
+msgstr "Anterior"
+
+#: logistics/templates/assign_routes_address_changes.html
+msgid "All the address changes waiting to run are already routed."
+msgstr ""
+"Todos los cambios de dirección que esperan ejecutarse ya están ruteados."
+
+#: templates/components/sidebar_items/_support.html
+msgid "Subscriptions in routes excluded from billing"
+msgstr "Suscripciones en rutas especiales, que no se facturan"
+
+#: logistics/templates/list_routes.html
+msgid "Routes excluded from billing"
+msgstr "Rutas especiales"
+
+#: logistics/templates/list_routes.html
+msgid ""
+"Products in these routes are neither delivered nor billed until they are "
+"moved to another route."
+msgstr ""
+"Los productos en estas rutas no se entregan ni se facturan hasta que se los "
+"pase a otra ruta."
+
+
+#: support/admin.py support/templates/campaign_management_menu.html
+#: support/templates/release_seller_contacts.html
+#: support/templates/seller_offboarding_confirm.html
+#: support/views/seller_offboarding.py
+#: templates/components/sidebar_items/_campaign_management.html
+msgid "Offboard seller"
+msgstr "Dar de baja vendedor"
+
+#: support/services/seller_offboarding.py
+msgid "You must select a seller to receive the pending agendas."
+msgstr "Tenés que elegir un vendedor para recibir las agendas pendientes."
+
+#: support/services/seller_offboarding.py
+msgid ""
+"The seller receiving the agendas must be different from the seller being "
+"offboarded."
+msgstr ""
+"El vendedor que recibe las agendas debe ser distinto del vendedor que se da "
+"de baja."
+
+#: support/services/seller_offboarding.py
+msgid "The seller receiving the agendas must be an active internal seller."
+msgstr "El vendedor que recibe las agendas debe ser un vendedor interno activo."
+
+#: support/forms.py
+msgid "Seller who receives pending agendas"
+msgstr "Vendedor que recibe las agendas pendientes"
+
+#: support/forms.py
+msgid "Select a seller..."
+msgstr "Elegí un vendedor..."
+
+#: support/admin.py
+msgid ""
+"Active internal sellers cannot be deactivated here. To offboard this seller "
+"and release their open contacts and pending agendas, use the {link} screen."
+msgstr ""
+"Los vendedores internos activos no se pueden desactivar acá. Para dar de baja "
+"a este vendedor y liberar sus contactos abiertos y agendas pendientes, usá "
+"la pantalla {link}."
+
+#: support/templates/campaign_management_menu.html
+msgid ""
+"Release a seller's open campaign contacts, reassign their pending agendas, "
+"and deactivate them."
+msgstr ""
+"Liberar los contactos de campaña abiertos de un vendedor, reasignar sus "
+"agendas pendientes y desactivarlo."
+
+#: support/templates/campaign_management_menu.html
+msgid "Go to offboarding"
+msgstr "Ir a dar de baja"
+
+#: support/templates/release_seller_contacts.html
+msgid ""
+"Select an active seller to offboard them or release contacts from a single "
+"active campaign:"
+msgstr ""
+"Elegí un vendedor activo para darlo de baja o liberar contactos de una sola "
+"campaña activa:"
+
+#: support/templates/release_seller_contacts.html
+msgid ""
+"opens a confirmation screen before changing anything, shows what will move in "
+"active campaigns, asks who receives pending agendas, and deactivates the "
+"seller (unchecking \"Is internal?\" without deleting the seller record or "
+"their sales history)."
+msgstr ""
+"abre una pantalla de confirmación antes de cambiar nada, muestra qué se va a "
+"mover en las campañas activas, pide quién recibe las agendas pendientes y "
+"desactiva al vendedor (desmarca «¿Es interno?» sin borrar la ficha del "
+"vendedor ni su historial de ventas)."
+
+#: support/templates/release_seller_contacts.html
+msgid ""
+"releases open contacts without pending agendas from a single active campaign "
+"while keeping pending agendas and leaving the seller active."
+msgstr ""
+"libera los contactos abiertos sin agenda pendiente de una sola campaña "
+"activa, conservando las agendas pendientes y dejando al vendedor activo."
+
+#: support/templates/release_seller_contacts.html
+msgid "Open campaign contacts"
+msgstr "Contactos abiertos en campañas"
+
+#: support/templates/release_seller_contacts.html
+msgid "Pending agendas"
+msgstr "Agendas pendientes"
+
+#: support/templates/release_seller_contacts.html
+msgid "By campaign"
+msgstr "Por campaña"
+
+#: support/templates/release_seller_contacts.html
+msgid "Offboard"
+msgstr "Dar de baja"
+
+#: support/templates/release_seller_contacts.html
+msgid "No active internal sellers found."
+msgstr "No hay vendedores internos activos."
+
+#: support/templates/seller_offboarding_confirm.html
+#, python-format
+msgid "Confirm offboarding of %(name)s"
+msgstr "Confirmar baja de %(name)s"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "This seller is already marked as inactive (internal is unchecked)."
+msgstr "Este vendedor ya figura como inactivo (no es interno)."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "What will happen when you confirm"
+msgstr "Qué va a pasar al confirmar"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Open contacts without a pending agenda (active campaigns):"
+msgstr "Contactos abiertos sin agenda pendiente (campañas activas):"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"their seller is removed so they return to the unassigned pool in Assign "
+"contacts to sellers to be distributed among active sellers. Releasing them "
+"lowers this seller's called and contacted campaign statistics."
+msgstr ""
+"se les quita el vendedor para que vuelvan al reparto en «Asignar contactos a "
+"vendedores» y puedan repartirse entre vendedores activos. Liberarlos baja "
+"las estadísticas de llamados y contactados de este vendedor."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Pending agendas (active campaigns) and their campaign contacts:"
+msgstr "Agendas pendientes (campañas activas) y sus contactos de campaña:"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"scheduled calls have no unassigned queue in the CRM—if an agenda were left "
+"without a seller, it would disappear from every console and nobody would "
+"call the contact back. Because of this, pending agendas must be assigned to "
+"another active seller, and each agenda's campaign contact moves with it "
+"(instead of returning to the pool) so two sellers do not call the same person."
+msgstr ""
+"las llamadas agendadas no tienen una cola sin asignar en el CRM: si una "
+"agenda quedara sin vendedor, desaparecería de todas las consolas y nadie "
+"volvería a llamar al contacto. Por eso las agendas pendientes deben pasar a "
+"otro vendedor activo, y el contacto de campaña de cada agenda se mueve junto "
+"con ella (en lugar de volver al reparto) para que dos vendedores no llamen a "
+"la misma persona."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "The seller record:"
+msgstr "Qué pasa con el vendedor:"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"the seller is not deleted. It is deactivated by unchecking \"Is internal?\", "
+"so the seller stops appearing in assignment lists while preserving all "
+"history and sales credit. If the seller returns later, they can be "
+"reactivated in Django Admin. Their Django user account (if any) is not "
+"deactivated here."
+msgstr ""
+"la ficha del vendedor no se borra. Se desactiva desmarcando «¿Es interno?» "
+"para que deje de aparecer en los repartos, conservando todo su historial y "
+"el crédito de sus ventas. Si vuelve a trabajar más adelante, se puede "
+"reactivar desde el admin de Django. Su usuario de Django (si tiene) no se "
+"desactiva acá."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "What is left untouched:"
+msgstr "Qué no se toca:"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"completed sales and sales credit (subscription products, sales records, "
+"product history), finished contacts or contacts with closing resolutions, "
+"completed activities, inactive campaigns, and open support issues."
+msgstr ""
+"las ventas concretadas y su crédito (productos de suscripción, registros de "
+"venta, historial de productos), los contactos terminados o con resolución de "
+"cierre, las actividades completadas, las campañas inactivas y las "
+"incidencias abiertas."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"Required when the seller has pending agendas: scheduled calls have no "
+"unassigned pool in the CRM, so another active seller must take them over "
+"together with their campaign contacts."
+msgstr ""
+"Obligatorio cuando el vendedor tiene agendas pendientes: las llamadas "
+"agendadas no tienen cola sin asignar en el CRM, así que otro vendedor activo "
+"tiene que tomarlas junto con sus contactos de campaña."
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Contacts returned to pool"
+msgstr "Contactos que vuelven al reparto"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Contacts kept with agenda"
+msgstr "Contactos que van con agenda"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid ""
+"This seller has no open campaign contacts or pending agendas in active "
+"campaigns."
+msgstr ""
+"Este vendedor no tiene contactos abiertos ni agendas pendientes en campañas "
+"activas."
+
+#: support/templates/seller_offboarding_confirm.html
+#, python-format
+msgid ""
+"This seller's user has %(counter)s open issue assigned. Open issues are not "
+"released here; manage them from the"
+msgid_plural ""
+"This seller's user has %(counter)s open issues assigned. Open issues are not "
+"released here; manage them from the"
+msgstr[0] ""
+"El usuario de este vendedor tiene %(counter)s incidencia abierta asignada. "
+"Las incidencias no se liberan acá; gestionalas desde el"
+msgstr[1] ""
+"El usuario de este vendedor tiene %(counter)s incidencias abiertas asignadas."
+" Las incidencias no se liberan acá; gestionalas desde el"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "community management overview"
+msgstr "resumen de gestión de comunidad"
+
+#: support/templates/seller_offboarding_confirm.html
+msgid "Confirm offboarding"
+msgstr "Confirmar baja"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Release seller contacts by campaign"
+msgstr "Liberar contactos de vendedor por campaña"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+#, python-format
+msgid "Release contacts by campaign: %(name)s"
+msgstr "Liberar contactos por campaña: %(name)s"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid ""
+"Only open contacts without a pending agenda in the selected active campaign "
+"are returned to the pool. Contacts with pending agendas stay with the "
+"seller, and the seller remains active."
+msgstr ""
+"Sólo vuelven al reparto los contactos abiertos sin agenda pendiente en la "
+"campaña activa elegida. Los contactos con agenda pendiente quedan con el "
+"vendedor, y el vendedor sigue activo."
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Contacts to release"
+msgstr "Contactos a liberar"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Kept with pending agenda"
+msgstr "Quedan con agenda pendiente"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+#, python-format
+msgid "Release %(counter)s contact"
+msgid_plural "Release %(counter)s contacts"
+msgstr[0] "Liberar %(counter)s contacto"
+msgstr[1] "Liberar %(counter)s contactos"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "Nothing to release"
+msgstr "Nada para liberar"
+
+#: support/templates/release_seller_contacts_by_campaign.html
+msgid "This seller has no open contacts in active campaigns."
+msgstr "Este vendedor no tiene contactos abiertos en campañas activas."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(seller)s was offboarded: %(released)d contacts returned to the pool, "
+"%(agendas)d agendas and %(with_agenda)d campaign contacts reassigned to "
+"%(target)s."
+msgstr ""
+"Se dio de baja a %(seller)s: %(released)d contactos volvieron al reparto, "
+"%(agendas)d agendas y %(with_agenda)d contactos de campaña pasaron a "
+"%(target)s."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(seller)s was offboarded: %(released)d contacts returned to the pool."
+msgstr "Se dio de baja a %(seller)s: %(released)d contactos volvieron al reparto."
+
+#: support/views/seller_offboarding.py
+#, python-format
+msgid ""
+"%(count)d contacts of %(seller)s were released from campaign %(campaign)s."
+msgstr ""
+"Se liberaron %(count)d contactos de %(seller)s de la campaña %(campaign)s."
+
+#: core/forms.py
+msgid ""
+"A subscription can't be changed to corporate or affiliate. A corporate "
+"subscription is created as such from the contact, with \"Create corporate "
+"subscription\", and its affiliates from it."
+msgstr ""
+"Una suscripción no se puede pasar a corporativa ni a afiliada. Una "
+"suscripción corporativa se crea como tal desde el contacto, con «Crear "
+"suscripción corporativa», y sus afiliadas desde ella."
+
+#: core/forms.py
+msgid ""
+"This corporate subscription has active affiliates: it can't stop being "
+"corporate while they are active."
+msgstr ""
+"Esta suscripción corporativa tiene afiliadas activas: no puede dejar de ser "
+"corporativa mientras estén activas."
+
+#: core/forms.py
+msgid "What a corporate subscription is and who it is for"
+msgstr "Qué es una suscripción corporativa y para quién es"
+
+#: support/views/corporate_subscriptions.py
+#: templates/components/sidebar_items/_support.html
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Corporate subscriptions"
+msgstr "Suscripciones corporativas"
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Corporate subscription"
+msgstr "Suscripción corporativa"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Active corporate subscriptions"
+msgstr "Corporativas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Contracted subscriptions"
+msgstr "Suscripciones contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Active affiliates"
+msgstr "Afiliadas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Free slots"
+msgstr "Lugares libres"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Contracted"
+msgstr "Contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "No end date"
+msgstr "Sin fecha de fin"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "By products"
+msgstr "Según productos"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+#, python-format
+msgid "%(months)s month"
+msgid_plural "%(months)s months"
+msgstr[0] "%(months)s mes"
+msgstr[1] "%(months)s meses"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "No corporate subscriptions found."
+msgstr "No hay suscripciones corporativas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "This corporate subscription has no active affiliates."
+msgstr "Esta suscripción corporativa no tiene afiliadas activas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Affiliates that already ended"
+msgstr "Afiliadas que ya terminaron"
+
+#: support/views/subscriptions.py
+msgid ""
+"A corporate subscription, or an affiliate one, can only be fully "
+"unsubscribed. To change its products, unsubscribe it and create a new one."
+msgstr ""
+"A una suscripción corporativa, o a una afiliada, sólo se le puede dar la "
+"baja completa. Para cambiarle los productos, dala de baja y creá una nueva."

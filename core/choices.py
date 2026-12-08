@@ -119,6 +119,9 @@ OPEN_CAMPAIGN_STATUSES = [
     CAMPAIGN_STATUS.SWITCH_TO_AFTERNOON,
 ]
 
+# Statuses of a contact that can be released or reassigned when offboarding a seller (all open statuses + contacted).
+RELEASABLE_CAMPAIGN_STATUSES = OPEN_CAMPAIGN_STATUSES + [CAMPAIGN_STATUS.CONTACTED]
+
 
 def get_contacted_statuses():
     """
@@ -169,6 +172,10 @@ SALE_RESOLUTIONS = ("S1", "S2")
 
 # Resolutions that mean the contact was reached and said no.
 REJECT_RESOLUTIONS = ("AS", "DN", "LO", "NI")
+
+# Resolutions that close a contact in a campaign (sales, rejections, unreachable/closed).
+# In-progress resolutions ("CL", "NF", "SC", "SP") remain open and can still be released or reassigned.
+CLOSED_CAMPAIGN_RESOLUTIONS = SALE_RESOLUTIONS + REJECT_RESOLUTIONS + ("UN", "CW", "LS", "EP")
 
 # How the campaign statistics panel breaks resolutions down, as (context_key, label, codes) rows.
 # The two tuples differ in their denominator: the first is a percentage over the contacts with a

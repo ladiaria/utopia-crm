@@ -147,12 +147,13 @@
         {% endif %}
       {% else %}
         {% if not subscription.is_obsolete %}
-          {% if perms.core.can_offer_retention %}
+          {# Corporate and affiliate subscriptions can only be fully unsubscribed: no retention, no added products #}
+          {% if perms.core.can_offer_retention and subscription.type != "C" and subscription.type != "A" %}
             <a href="{% url "add_retention_discount" subscription.id %}"
                class="btn btn-sm btn-primary mr-1 mb-1"><i class="fas fa-plus-circle"></i> {% trans "Offer retention" %}</a>
           {% endif %}
           {% if request.user|in_group:"Support" or request.user|in_group:"Managers" %}
-            {% if not subscription.end_date %}
+            {% if not subscription.end_date and subscription.type != "C" and subscription.type != "A" %}
               <a href="{% url "additional_product" subscription.id %}"
                  class="btn btn-sm btn-success mr-1 mb-1">
                 <i class="fas fa-plus"></i> {% trans "Add" %}

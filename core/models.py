@@ -400,10 +400,7 @@ class Product(models.Model):
         verbose_name=_("Duration in months"),
         null=True,
         blank=True,
-        help_text=_(
-            "In corporate subscriptions, proposes each affiliate's end date (start date plus these months). With "
-            "the MercadoPago product sync, it is also the plan's billing frequency."
-        ),
+        help_text=_("With the MercadoPago product sync, it is the plan's billing frequency."),
     )
     subscription_period = models.ForeignKey(
         ProductSubscriptionPeriod,
@@ -1957,6 +1954,10 @@ class Address(models.Model):
                 Subscription.objects.filter(billing_address=source).update(billing_address=self)
                 source.issue_set.update(address=self)
                 source.scheduledtask_set.update(address=self)
+                # SET_NULL, but a way back to this address finds the route the products had here through it
+                from logistics.models import RouteChange
+
+                RouteChange.objects.filter(address=source).update(address=self)
 
                 # Delete the source address. Without its default mark first: deleting a default address tells the web
                 # the contact has no address, and this one already took the mark.
@@ -2308,19 +2309,47 @@ class Subscription(models.Model):
         """
         return self.products.count() if self.pk else 0
 
+    def sync_affiliates_with_parent(self, previous_end_date, was_active):
+        """
+        Affiliates have no end date of their own: they last as long as their corporate subscription. When it gets
+        deactivated they are deactivated too, and when it gets an end date (or it changes) its active affiliates get
+        the same one. If the end date is removed (the unsubscription was cancelled), those that had it lose it.
+        Each affiliate is saved on its own so its signals run (product history, web user sync).
+        """
+        affiliates = self.affiliate_subscriptions.filter(active=True)
+        if was_active and not self.active:
+            for affiliate in affiliates:
+                affiliate.active = False
+                affiliate.save()
+            return
+        if self.end_date == previous_end_date:
+            return
+        for affiliate in affiliates:
+            if self.end_date:
+                if (
+                    affiliate.end_date is None
+                    or affiliate.end_date > self.end_date
+                    or affiliate.end_date == previous_end_date
+                ):
+                    affiliate.end_date = self.end_date
+                    affiliate.save()
+            elif affiliate.end_date == previous_end_date:
+                affiliate.end_date = None
+                affiliate.save()
+
     def get_used_affiliate_slots(self):
         """
         Returns the number of used affiliate slots for the parent subscription. It already adds the current
-        subscription.
+        subscription. An affiliate that is no longer active frees its slot.
         """
-        return self.affiliate_subscriptions.count() + 1
+        return self.affiliate_subscriptions.filter(active=True).count() + 1
 
     def get_available_affiliate_slots(self):
         """
         Returns the number of available affiliate slots for the parent subscription. It already subtracts the current
         subscription from the total number of subscriptions.
         """
-        return self.number_of_subscriptions - self.affiliate_subscriptions.count() - 1
+        return self.number_of_subscriptions - self.get_used_affiliate_slots()
 
     def edit_products_field(self):
         """
@@ -2517,19 +2546,32 @@ class Subscription(models.Model):
             self.products.filter(type__in=Product.BILLING_TYPES).order_by(*Product.billing_priority_order()).first()
         )
 
-    def get_billing_data_by_priority(self):
+    def get_first_subscription_product_by_priority(self, exclude_routes=None):
+        """
+        Returns the SubscriptionProduct of the first product by priority, leaving out the ones in `exclude_routes`
+        (route numbers), or None.
+        """
+        subscription_products = self.subscriptionproduct_set.filter(product__type__in=Product.BILLING_TYPES)
+        if exclude_routes:
+            subscription_products = subscription_products.exclude(route_id__in=exclude_routes)
+        return (
+            subscription_products.select_related("product", "address")
+            .order_by(*Product.billing_priority_order("product__"), "id")
+            .first()
+        )
+
+    def get_billing_data_by_priority(self, exclude_routes=None):
         """
         This will order products by their billing_priority attribute, and billing data included in the first
         SubscriptionProduct that matches that priority will be returned in a dictionary. This is used to complete the
-        billing information for when invoices are created.
+        billing information for when invoices are created. Products in `exclude_routes` (route numbers) are skipped.
 
         Used primarily in invoicing.
         """
         result = {}
-        product = self.get_first_product_by_priority()
-        if product:
+        sp = self.get_first_subscription_product_by_priority(exclude_routes)
+        if sp:
             result.update({"name": self.get_billing_name()})
-            sp = self.subscriptionproduct_set.filter(product=product).first()
             # TODO: "56" route should be turned into a feature and its id should not be used in a hardcoded way
             default_state = getattr(settings, "DEFAULT_STATE", None)
             default_city = getattr(settings, "DEFAULT_CITY", None)
@@ -2626,9 +2668,12 @@ class Subscription(models.Model):
 
         return invoiceitem_list
 
-    def product_summary(self, with_pauses=False):
+    def product_summary(self, with_pauses=False, exclude_routes=None):
         """
         Takes each product for this subscription and returns a list with the copies for each.
+
+        With `exclude_routes` (route numbers), the products in those routes are left out, and so are the discounts
+        that only targeted them: once bundled, a discount whose target product is gone would apply to what is left.
         """
         # products = self.products.filter(type='S')  # TODO: explain the usage of this commented line or remove it
         from .utils import process_products
@@ -2638,12 +2683,29 @@ class Subscription(models.Model):
             if with_pauses:
                 subscription_products = [sp for sp in subscription_products if sp.active]
         else:
-            subscription_products = SubscriptionProduct.objects.filter(subscription=self)
+            subscription_products = SubscriptionProduct.objects.filter(subscription=self).select_related("product")
             if with_pauses:
                 subscription_products = subscription_products.filter(active=True)
 
         dict_all_products = {str(sp.product.id): str(sp.copies) for sp in subscription_products if sp.product}
-        return process_products(dict_all_products)
+        summary = process_products(dict_all_products)
+        if not exclude_routes or not any(sp.route_id in exclude_routes for sp in subscription_products):
+            return summary
+
+        kept_products = {
+            str(sp.product.id): str(sp.copies)
+            for sp in subscription_products
+            if sp.product and sp.route_id not in exclude_routes
+        }
+        kept_summary = process_products(kept_products)
+        gone = set(summary) - set(kept_summary)
+        if gone:
+            orphan_discounts = Product.objects.filter(
+                id__in=kept_summary.keys(), type__in=("D", "P"), target_product_id__in=gone
+            ).values_list("id", flat=True)
+            for product_id in orphan_discounts:
+                kept_summary.pop(product_id, None)
+        return kept_summary
 
     def product_summary_list(self, with_pauses=False) -> list:
         summary = self.product_summary(with_pauses)

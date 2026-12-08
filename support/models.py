@@ -363,13 +363,25 @@ class ScheduledTask(models.Model):
     execution_date = models.DateField(verbose_name=_("Date of execution"))
 
     subscription = models.ForeignKey("core.Subscription", on_delete=models.CASCADE, blank=True, null=True)
-    subscription_products = models.ManyToManyField("core.SubscriptionProduct")
+    subscription_products = models.ManyToManyField("core.SubscriptionProduct", through="ScheduledTaskProduct")
 
     creation_date = models.DateField(auto_now_add=True, verbose_name=_("Creation date"))
     modification_date = models.DateField(auto_now=True, verbose_name=_("Modification date"), blank=True, null=True)
     ends = models.ForeignKey("support.ScheduledTask", blank=True, null=True, on_delete=models.SET_NULL)
     label_message = models.CharField(max_length=40, blank=True, null=True)
     special_instructions = models.TextField(blank=True, null=True)
+    issue = models.ForeignKey(
+        "support.Issue",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Issue"),
+        help_text=_(
+            "Address changes only: the 'address change with error' issue created when a special route was assigned in "
+            "advance. If it is still open when the change runs, it becomes 'not delivered'."
+        ),
+    )
     history = HistoricalRecords()
 
     def get_category(self):
@@ -445,32 +457,97 @@ class ScheduledTask(models.Model):
                 sp.save()
 
         elif self.category == 'AC':  # Address change
-            for sp in self.subscription_products.all():
+            from logistics.utils import previous_routes
+
+            rows = list(
+                self.product_rows.select_related(
+                    "subscriptionproduct__address",
+                    "subscriptionproduct__product",
+                    "subscriptionproduct__route",
+                    "route",
+                )
+            )
+            # Each product without a route assigned in advance goes back to the route it had at this address, if any
+            without_route = [row.subscriptionproduct for row in rows if row.route is None]
+            back_routes = previous_routes({self.pk: without_route}, {self.pk: self}).get(self.pk, {})
+            for row in rows:
+                sp = row.subscriptionproduct
                 if "logistics" not in getattr(settings, "DISABLED_APPS", []) and sp.route:
-                    rc = RouteChange.objects.create(
-                        product=sp.product,
-                        old_route=sp.route,
-                        contact=self.contact,
-                    )
+                    rc = RouteChange(product=sp.product, old_route=sp.route, contact=self.contact)
                     if sp.address:
+                        rc.address = sp.address
                         rc.old_address = u"{} {}".format(sp.address.address_1, sp.address.address_2 or '')
                         rc.old_city = sp.address.city or ''
-                        rc.save()
+                    rc.save()
 
                 sp.address = self.address
-                sp.route = None
+                # The route logistics assigned in advance or the one it had here before, if any. The order is never
+                # known before: it stays empty
+                sp.route = row.route or back_routes.get(sp.pk)
                 sp.order = None
                 sp.label_message = self.label_message
                 sp.special_instructions = self.special_instructions
                 sp.save()
+            self._issue_to_not_delivered([row.route for row in rows if row.route])
 
         self.completed = True
         self.save()
+
+    def _issue_to_not_delivered(self, routes):
+        """
+        The 'address change with error' issue of an address change that runs with some product on a special route
+        (`routes` are the ones assigned in advance) becomes 'not delivered': the products are at that address from now
+        on. Only while it is open: a resolved one stays as it is.
+        """
+        special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
+        issue = self.issue
+        if not issue or issue.has_terminal_status():
+            return
+        if not any(route.number in special_routes_list for route in routes):
+            return
+        subcategory_slug = getattr(settings, "ISSUE_SUBCATEGORY_NOT_DELIVERED", "not-delivered")
+        subcategory = IssueSubcategory.objects.filter(slug=subcategory_slug).first()
+        if subcategory is None:
+            return
+        issue.sub_category = subcategory
+        note = gettext("Became 'not delivered' when the address change ran on {}.").format(
+            date.today().strftime("%d/%m/%Y")
+        )
+        issue.notes = f"{issue.notes}\n{note}" if issue.notes else note
+        issue.save()
 
     class Meta:
         verbose_name = _("Scheduled task")
         verbose_name_plural = _("Scheduled tasks")
         ordering = ["execution_date"]
+
+
+class ScheduledTaskProduct(models.Model):
+    """
+    A product of a scheduled task. For address changes, it can also hold the route the product gets when the change
+    runs, assigned in advance by logistics: the products of one change can go to different routes, even though the
+    address is a single one. The order stays empty.
+
+    It is the table Django created for ScheduledTask.subscription_products, made explicit to add the route.
+    """
+
+    scheduledtask = models.ForeignKey(ScheduledTask, on_delete=models.CASCADE, related_name="product_rows")
+    subscriptionproduct = models.ForeignKey("core.SubscriptionProduct", on_delete=models.CASCADE)
+    route = models.ForeignKey(
+        "logistics.Route",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("Route"),
+        help_text=_("Address changes only: the route the product gets when the change runs. The order stays empty."),
+    )
+
+    class Meta:
+        db_table = "support_scheduledtask_subscription_products"
+        unique_together = [("scheduledtask", "subscriptionproduct")]
+        verbose_name = _("Scheduled task product")
+        verbose_name_plural = _("Scheduled task products")
 
 
 class IssueStatus(models.Model):

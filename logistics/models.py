@@ -286,6 +286,15 @@ class RouteChange(models.Model):
     old_route = models.ForeignKey(Route, on_delete=models.CASCADE, verbose_name=_('Old route'))
     old_address = models.CharField(max_length=255, null=True, blank=True, verbose_name=_('Old address'))
     old_city = models.CharField(max_length=64, null=True, blank=True, verbose_name=_('Old city'))
+    address = models.ForeignKey(
+        'core.Address',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='+',
+        verbose_name=_('Old address'),
+        help_text=_("The address the product had with the old route. A product that comes back to it gets that route."),
+    )
 
     def __str__(self):
         product_str = self.product.name if self.product else "sin producto"

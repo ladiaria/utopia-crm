@@ -1145,15 +1145,11 @@ class AffiliateSubscriptionForm(forms.ModelForm):
             format="%Y-%m-%d", attrs={'class': 'form-control', 'type': 'date', 'autocomplete': 'off'}
         ),
     )
-    end_date = forms.DateField(
-        widget=forms.DateInput(
-            format="%Y-%m-%d", attrs={'class': 'form-control', 'type': 'date', 'autocomplete': 'off'}
-        ),
-    )
 
     class Meta:
         model = Subscription
-        fields = ['contact', 'start_date', 'end_date']
+        # No end date: an affiliate lasts as long as its corporate subscription, and ends with it
+        fields = ['contact', 'start_date']
 
     def clean_contact(self):
         contact_id = self.cleaned_data['contact']
@@ -1277,3 +1273,19 @@ class IssueStatusAdminForm(UniqueNameAdminFormMixin, forms.ModelForm):
             self.add_error("confirm_terminal_change", msg % {"count": count})
         self.affected_issues_count = count
         return cleaned_data
+
+
+class SellerOffboardingForm(forms.Form):
+    agenda_seller = forms.ModelChoiceField(
+        queryset=Seller.objects.none(),
+        required=False,
+        label=_("Seller who receives pending agendas"),
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+
+    def __init__(self, *args, seller, require_agenda_seller=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["agenda_seller"]
+        field.queryset = Seller.objects.filter(internal=True).exclude(pk=seller.pk).order_by("name")
+        field.required = require_agenda_seller
+        field.empty_label = _("Select a seller...")

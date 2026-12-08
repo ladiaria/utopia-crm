@@ -22,6 +22,7 @@ from logistics.views import (
     print_unordered_subscriptions,
     print_labels_for_day,
     assign_routes_future,
+    assign_routes_address_changes,
     order_route_list,
     print_labels_for_product_date,
     addresses_with_complementary_information,
@@ -34,6 +35,9 @@ from logistics.views import (
 urlpatterns = [
     path('assign_routes/', assign_routes, name='assign_routes'),
     path('assign_routes_future/', assign_routes_future, name='assign_routes_future'),
+    path(
+        'assign_routes_address_changes/', assign_routes_address_changes, name='assign_routes_address_changes'
+    ),
     path('change_route/', change_route, name='change_route_default'),
     path('order_route/', order_route_list, name='order_route_list'),
     re_path(r'^order_route/(\d+)/$', order_route, name='order_route'),

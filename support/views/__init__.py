@@ -48,6 +48,10 @@ from .subscriptions import (  # noqa
     add_retention_discount,
     reactivate_subscription,
 )
+from .corporate_subscriptions import (  # noqa
+    CorporateSubscriptionListView,
+    CorporateSubscriptionDetailView,
+)
 from .email_takeovers import (  # noqa
     EmailTakeoverQueueView,
     EmailTakeoverResolveView,
