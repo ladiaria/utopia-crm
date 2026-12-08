@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-08 — CRM-8 Liberar las incidencias abiertas de un usuario desde la vista general del equipo
+
+- **Nuevo botón «Liberar incidencias» en Administración de GDC › «Vista general del equipo»** (CRM-8), visible sólo para el grupo **Admins** con permiso de administración de GDC (y superusuarios) cuando la persona tiene incidencias abiertas: muestra antes de confirmar el desglose por categoría y subcategoría (todo seleccionado por defecto, con opción de destildar categorías o subcategorías puntuales y totales en vivo) y recién ejecuta al confirmar por formulario
+- **Nuevo bloque «Incidencias abiertas de personas fuera del equipo»** debajo de la tabla del equipo: lista a usuarios inactivos o sin permiso para la consola de gestión de comunidad que todavía tienen incidencias abiertas asignadas (con su motivo y el mismo botón para Admins), para que ninguna incidencia quede oculta fuera del equipo y del reparto
+- **Al confirmar:** las incidencias abiertas (estados no terminales, incluidas las sin estado) de las categorías/subcategorías seleccionadas quedan sin persona asignada, vuelven al reparto del panel de supervisión y registran quién las liberó en su historial
+- **No se tocan** las incidencias resueltas o cerradas (estados terminales), las categorías/subcategorías sin marcar, el responsable de la incidencia ni la cuenta, grupos o permisos del usuario (la desactivación sigue haciéndose en el admin de Django)
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Gemini
+
 ## 2026-12-07 — CRM-17 Elegir una dirección sugerida ya no da error cuando el servicio de direcciones no responde
 
 - **Si el servicio de direcciones de la IDE no responde, la pantalla lo dice** (CRM-17): al elegir una sugerencia en «Nueva dirección» o en «Editar dirección», un servicio lento daba un error del servidor. Ahora aparece «El servicio de direcciones no respondió»: se puede elegir la sugerencia de nuevo en un rato, o guardar la dirección sin georreferenciar
