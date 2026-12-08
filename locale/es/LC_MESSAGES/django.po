@@ -2354,14 +2354,10 @@ msgstr ""
 "Informativo: el tipo de renovación que cuenta es el de la suscripción."
 
 #: core/models.py
-msgid ""
-"In corporate subscriptions, proposes each affiliate's end date (start date "
-"plus these months). With the MercadoPago product sync, it is also the plan's"
-" billing frequency."
+msgid "With the MercadoPago product sync, it is the plan's billing frequency."
 msgstr ""
-"En las suscripciones corporativas, propone la fecha de fin de cada afiliado "
-"(inicio más estos meses). Con la sincronización de productos con "
-"MercadoPago, también es la frecuencia de cobro del plan."
+"Con la sincronización de productos con MercadoPago, es la frecuencia de cobro "
+"del plan."
 
 #: core/models.py
 msgid ""
@@ -7139,16 +7135,17 @@ msgstr "Remover estos productos"
 #: support/templates/campaign_management_menu.html:242
 #: support/views/all_views.py:2535
 #: templates/components/sidebar_items/_campaign_management.html:77
-#, fuzzy
-#| msgid "Edit campaign status"
 msgid "Export all campaigns status"
-msgstr "Editar estado de campaña"
+msgstr "Exportar estado de todas las campañas"
 
 #: support/templates/all_campaigns_status_export.html:21
 msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. A contact "
 "may appear more than once because it can belong to several campaigns."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. Un "
+"contacto puede aparecer más de una vez porque puede pertenecer a varias "
+"campañas."
 
 #: support/templates/all_campaigns_status_export.html:25
 msgid ""
@@ -7156,12 +7153,17 @@ msgid ""
 "seller, status) are optional: if you leave the campaign empty, the export "
 "includes every campaign."
 msgstr ""
+"Sólo «Fecha de asignación (desde)» es obligatoria. El resto de los filtros "
+"(campaña, vendedor, estado) son opcionales: si dejás la campaña vacía, la "
+"exportación incluye todas las campañas."
 
 #: support/templates/all_campaigns_status_export.html:30
 msgid ""
 "Select an 'assigned date (from)' to filter and export. Without a date "
 "nothing is returned."
 msgstr ""
+"Elegí una «Fecha de asignación (desde)» para filtrar y exportar. Sin una "
+"fecha no se devuelven resultados."
 
 #: support/templates/all_campaigns_status_export.html:40
 #: support/templates/campaign_statistics_detail.html:92
@@ -7622,12 +7624,12 @@ msgid ""
 "Download a CSV of contact campaign statuses across all campaigns. Requires a "
 "date filter."
 msgstr ""
+"Descargá un CSV con el estado de los contactos en todas las campañas. "
+"Requiere un filtro de fecha."
 
 #: support/templates/campaign_management_menu.html:247
-#, fuzzy
-#| msgid "Go to import"
 msgid "Go to export"
-msgstr "Ir a importar"
+msgstr "Ir a exportar"
 
 #: support/templates/campaign_management_menu.html:255
 #: support/views/all_views.py:2807
@@ -14224,3 +14226,285 @@ msgid ""
 "%(count)d contacts of %(seller)s were released from campaign %(campaign)s."
 msgstr ""
 "Se liberaron %(count)d contactos de %(seller)s de la campaña %(campaign)s."
+
+#: core/forms.py
+msgid ""
+"A subscription can't be changed to corporate or affiliate. A corporate "
+"subscription is created as such from the contact, with \"Create corporate "
+"subscription\", and its affiliates from it."
+msgstr ""
+"Una suscripción no se puede pasar a corporativa ni a afiliada. Una "
+"suscripción corporativa se crea como tal desde el contacto, con «Crear "
+"suscripción corporativa», y sus afiliadas desde ella."
+
+#: core/forms.py
+msgid ""
+"This corporate subscription has active affiliates: it can't stop being "
+"corporate while they are active."
+msgstr ""
+"Esta suscripción corporativa tiene afiliadas activas: no puede dejar de ser "
+"corporativa mientras estén activas."
+
+#: core/forms.py
+msgid "What a corporate subscription is and who it is for"
+msgstr "Qué es una suscripción corporativa y para quién es"
+
+#: support/views/corporate_subscriptions.py
+#: templates/components/sidebar_items/_support.html
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Corporate subscriptions"
+msgstr "Suscripciones corporativas"
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Corporate subscription"
+msgstr "Suscripción corporativa"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Active corporate subscriptions"
+msgstr "Corporativas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Contracted subscriptions"
+msgstr "Suscripciones contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Active affiliates"
+msgstr "Afiliadas activas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Free slots"
+msgstr "Lugares libres"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "Contracted"
+msgstr "Contratadas"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "No end date"
+msgstr "Sin fecha de fin"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "By products"
+msgstr "Según productos"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+#: support/templates/subscriptions/corporate_subscription_detail.html
+#, python-format
+msgid "%(months)s month"
+msgid_plural "%(months)s months"
+msgstr[0] "%(months)s mes"
+msgstr[1] "%(months)s meses"
+
+#: support/templates/subscriptions/corporate_subscription_list.html
+msgid "No corporate subscriptions found."
+msgstr "No hay suscripciones corporativas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "This corporate subscription has no active affiliates."
+msgstr "Esta suscripción corporativa no tiene afiliadas activas."
+
+#: support/templates/subscriptions/corporate_subscription_detail.html
+msgid "Affiliates that already ended"
+msgstr "Afiliadas que ya terminaron"
+
+#: support/views/subscriptions.py
+msgid ""
+"A corporate subscription, or an affiliate one, can only be fully "
+"unsubscribed. To change its products, unsubscribe it and create a new one."
+msgstr ""
+"A una suscripción corporativa, o a una afiliada, sólo se le puede dar la "
+"baja completa. Para cambiarle los productos, dala de baja y creá una nueva."
+
+#: support/services/community_issues.py
+msgid "Invalid selection."
+msgstr "Selección inválida."
+
+#: support/services/community_issues.py
+#, python-format
+msgid "Open issues released from %(username)s"
+msgstr "Incidencias abiertas liberadas de %(username)s"
+
+#: support/views/community_manager_release.py
+#: support/templates/community_manager_overview.html
+#: support/templates/community_manager_release_confirm.html
+msgid "Release issues"
+msgstr "Liberar incidencias"
+
+#: support/views/community_manager_release.py
+#, python-format
+msgid "%(count)d open issue of %(user)s was returned to the unassigned pool."
+msgid_plural ""
+"%(count)d open issues of %(user)s were returned to the unassigned pool."
+msgstr[0] ""
+"Se devolvió %(count)d incidencia abierta de %(user)s al reparto sin asignar."
+msgstr[1] ""
+"Se devolvieron %(count)d incidencias abiertas de %(user)s al reparto sin "
+"asignar."
+
+#: support/views/community_manager_release.py
+#, python-format
+msgid "%(user)s had no open issues to release."
+msgstr "%(user)s no tenía incidencias abiertas para liberar."
+
+#: support/views/community_manager_release.py
+msgid "Select at least one category or subcategory to release."
+msgstr "Seleccioná al menos una categoría o subcategoría para liberar."
+
+#: support/templates/community_manager_overview.html
+msgid "Release open issues back to the unassigned pool"
+msgstr "Devolver las incidencias abiertas al reparto sin asignar"
+
+#: support/templates/community_manager_overview.html
+msgid "Open issues of people outside the team"
+msgstr "Incidencias abiertas de personas fuera del equipo"
+
+#: support/templates/community_manager_overview.html
+msgid ""
+"These users are inactive or do not have permission for the community console, "
+"so their open issues do not appear in the team table or the unassigned pool."
+msgstr ""
+"Estos usuarios están inactivos o no tienen permiso para la consola de gestión "
+"de comunidad, por lo que sus incidencias abiertas no aparecen en la tabla "
+"del equipo ni en el reparto sin asignar."
+
+#: support/templates/community_manager_overview.html
+#: support/templates/community_manager_release_confirm.html
+msgid "No console permission"
+msgstr "Sin permiso de la consola"
+
+#: support/templates/community_manager_overview.html
+msgid ""
+"Admins can use \"Release issues\" to return a user's open issues back to the "
+"unassigned pool."
+msgstr ""
+"Los administradores pueden usar «Liberar incidencias» para devolver las "
+"incidencias abiertas de un usuario al reparto sin asignar."
+
+#: support/templates/community_manager_release_confirm.html
+#, python-format
+msgid "Confirm releasing open issues of %(name)s"
+msgstr "Confirmar liberación de incidencias abiertas de %(name)s"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Category / Subcategory"
+msgstr "Categoría / Subcategoría"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Total to release"
+msgstr "Total a liberar"
+
+#: support/templates/community_manager_release_confirm.html
+msgid "This user has no open issues assigned."
+msgstr "Este usuario no tiene incidencias abiertas asignadas."
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Selected open issues (non-terminal):"
+msgstr "Incidencias abiertas seleccionadas (no terminales):"
+
+#: support/templates/community_manager_release_confirm.html
+msgid ""
+"their assignee is removed so they return to the unassigned pool in the "
+"community manager dashboard to be redistributed. Each change is recorded in "
+"the issue's history. Unchecked categories or subcategories remain assigned "
+"to this user."
+msgstr ""
+"se les quita la persona asignada para que vuelvan al reparto sin asignar en "
+"el panel de gestión de comunidad. Cada cambio queda registrado en el "
+"historial de la incidencia. Las categorías o subcategorías sin marcar "
+"siguen asignadas a este usuario."
+
+#: support/templates/community_manager_release_confirm.html
+msgid ""
+"resolved or closed issues (terminal statuses remain credited to this user), "
+"the issue manager, and the user's account, groups, and permissions "
+"(deactivating a user is still done in Django Admin)."
+msgstr ""
+"las incidencias resueltas o cerradas (los estados terminales siguen a nombre "
+"de este usuario), el responsable de la incidencia, y la cuenta, los grupos y "
+"los permisos del usuario (la desactivación se sigue haciendo desde el admin "
+"de Django)."
+
+#: support/templates/community_manager_release_confirm.html
+msgid "Confirm release"
+msgstr "Confirmar liberación"
+
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Dates"
+msgstr "Fechas"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+#, python-format
+msgid "Loaded on %(date)s"
+msgstr "Cargada el %(date)s"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Receives at the new address from"
+msgstr "Recibe en la dirección nueva desde el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Stops receiving on"
+msgstr "Deja de recibir el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Receives again on"
+msgstr "Vuelve a recibir el"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "The start of this pause was deleted."
+msgstr "El comienzo de esta pausa se borró."
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "No start"
+msgstr "Sin comienzo"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Nothing will reactivate it: the end of this pause was deleted or never created."
+msgstr "Nada la va a reactivar: el fin de esta pausa se borró o nunca se creó."
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "No end scheduled"
+msgstr "Sin fin programado"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgid "Its address was deleted"
+msgstr "Se borró su dirección"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+#, python-format
+msgid "Subscription %(id)s"
+msgstr "Suscripción %(id)s"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "scheduled task"
+msgid "Executed"
+msgstr "Ejecutada"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "scheduled task"
+msgid "Pending"
+msgstr "Pendiente"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "Finished"
+msgstr "Terminada"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "In progress"
+msgstr "En curso"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "Scheduled"
+msgstr "Programada"

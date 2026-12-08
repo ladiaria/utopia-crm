@@ -31,7 +31,13 @@ class TestRetentionNewProductAddress(TestCase):
 
     def setUp(self):
         self.subscription = SubscriptionFactory(
-            contact=self.contact, start_date=date(2025, 1, 1), end_date=None, active=True, payment_type="O"
+            contact=self.contact,
+            start_date=date(2025, 1, 1),
+            end_date=None,
+            active=True,
+            payment_type="O",
+            # The factory picks a random type, and retention is not allowed on corporate or affiliate ones (CRM-11)
+            type="N",
         )
         self.subscription.add_product(self.current, self.address)
 

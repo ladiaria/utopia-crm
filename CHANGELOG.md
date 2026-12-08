@@ -2,6 +2,42 @@
 
 ## v0.5.1
 
+## 2026-12-08 — CRM-4 Pestaña «Tareas» de la ficha: cada pausa en una fila, con sus fechas
+
+- **Cada pausa ocupa una sola fila** (CRM-4), con su comienzo y su fin juntos: «Deja de recibir el 10/12 · Vuelve a recibir el 20/12», qué suscripción o productos frena y su estado: Programada, En curso o Terminada. Antes eran dos filas sueltas, «Comienzo de la pausa» y «Final de la pausa», sin nada que las uniera
+- **Si a una pausa le falta una mitad, se ve**: «Sin fin programado» en rojo (nada va a reactivar esa suscripción o esos productos) o «Sin comienzo». Arreglarlas y poder cancelar una pausa entera queda para CRM-20
+- **Los cambios de dirección dicen adónde y con qué ruta**: «Recibe en la dirección nueva desde el …», la dirección y los productos agrupados por la ruta que van a tener, o «Sin ruta»
+- Estado en palabras en vez de True/False, fechas cortas, y lo que está en curso o pendiente arriba. El número de la solapa cuenta filas, no tareas. Los botones siguen llevando al admin de cada tarea. No cambia cómo se ejecutan las tareas
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-08 — CRM-8 Liberar las incidencias abiertas de un usuario desde la vista general del equipo
+
+- **Nuevo botón «Liberar incidencias» en Administración de GDC › «Vista general del equipo»** (CRM-8), visible sólo para el grupo **Admins** con permiso de administración de GDC (y superusuarios) cuando la persona tiene incidencias abiertas: muestra antes de confirmar el desglose por categoría y subcategoría (todo seleccionado por defecto, con opción de destildar categorías o subcategorías puntuales y totales en vivo) y recién ejecuta al confirmar por formulario
+- **Nuevo bloque «Incidencias abiertas de personas fuera del equipo»** debajo de la tabla del equipo: lista a usuarios inactivos o sin permiso para la consola de gestión de comunidad que todavía tienen incidencias abiertas asignadas (con su motivo y el mismo botón para Admins), para que ninguna incidencia quede oculta fuera del equipo y del reparto
+- **Al confirmar:** las incidencias abiertas (estados no terminales, incluidas las sin estado) de las categorías/subcategorías seleccionadas quedan sin persona asignada, vuelven al reparto del panel de supervisión y registran quién las liberó en su historial
+- **No se tocan** las incidencias resueltas o cerradas (estados terminales), las categorías/subcategorías sin marcar, el responsable de la incidencia ni la cuenta, grupos o permisos del usuario (la desactivación sigue haciéndose en el admin de Django)
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Gemini
+
+## 2026-12-07 — CRM-17 Elegir una dirección sugerida ya no da error cuando el servicio de direcciones no responde
+
+- **Si el servicio de direcciones de la IDE no responde, la pantalla lo dice** (CRM-17): al elegir una sugerencia en «Nueva dirección» o en «Editar dirección», un servicio lento daba un error del servidor. Ahora aparece «El servicio de direcciones no respondió»: se puede elegir la sugerencia de nuevo en un rato, o guardar la dirección sin georreferenciar
+- **Elegir una sugerencia hace una sola consulta al servicio, no dos:** es más rápido y tiene menos chances de fallar. Las direcciones y coordenadas que se obtienen son las mismas que antes
+- Cuando el servicio no tiene el número de puerta exacto, la dirección mantiene el número elegido y queda sin coordenadas, como antes, pero sin dejar valores inválidos en el formulario
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-07 — CRM-11 Suscripciones corporativas: nacen corporativas, sus afiliadas siguen a la principal, y tienen su lista
+
+- **Una suscripción que ya existe no se puede pasar a Corporativa ni a Afiliada desde el admin** (CRM-11), y una corporativa con afiliadas activas no puede dejar de serlo. Una corporativa es un contrato que paga varias suscripciones y se crea como tal desde la ficha del contacto. El mensaje de error lleva un enlace a la documentación cuando está configurado
+- **Las afiliadas ya no tienen fecha de fin propia: siguen a su corporativa.** Si la corporativa recibe una fecha de fin, sus afiliadas activas reciben la misma; si se cancela la baja, la pierden; si la corporativa queda inactiva, se dan de baja
+- **A una corporativa, o a una afiliada, sólo se le puede dar la baja completa:** baja parcial, cambio de producto, agregar producto y retención la mandan de vuelta a la ficha con un aviso, y sus botones no aparecen. Para cambiarle los productos, se da de baja y se crea una nueva
+- **Sólo las afiliadas activas ocupan lugar**, y no se pueden agregar afiliadas a una corporativa inactiva
+- **Nueva pantalla Soporte › «Suscripciones corporativas»** (con el permiso para crearlas): los totales de las activas, una fila por corporativa con sus fechas, precio, forma de pago, próxima facturación (en rojo si está atrasada), lugares contratados, afiliadas y lugares libres, y el detalle de cada una con sus afiliadas
+- Deployment: se requiere migración (`core.0139`, sólo cambia un texto de ayuda); compilar las traducciones; opcional, el setting `CORPORATE_SUBSCRIPTION_DOCS_URL`
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-07 — CRM-7 Dar de baja un vendedor: sus contactos vuelven al reparto y sus agendas pasan a otro
 
 - **La pantalla «Liberar contactos de vendedores» pasa a ser «Dar de baja vendedor»** (CRM-7), accesible sólo para el grupo **Admins**: muestra antes de confirmar qué se va a mover por cada campaña activa (contactos que vuelven al reparto, contactos que van con agenda y agendas pendientes), pide el vendedor activo que recibe las agendas y recién ejecuta al confirmar por formulario

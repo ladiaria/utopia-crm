@@ -57,6 +57,7 @@ from support.views.all_views import (
 )
 from support.views.campaign_management import bulk_delete_campaign_status, campaign_management_menu
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
+from support.views.community_manager_release import CommunityManagerReleaseIssuesView
 from support.views.seller_offboarding import (
     ReleaseSellerContactsByCampaignView,
     SellerOffboardingConfirmView,
@@ -122,6 +123,11 @@ urlpatterns = [
         name="community_manager_assign",
     ),
     path("community_manager/overview/", CommunityManagerOverviewView.as_view(), name="community_manager_overview"),
+    path(
+        "community_manager/release/<int:user_id>/",
+        CommunityManagerReleaseIssuesView.as_view(),
+        name="community_manager_release_issues",
+    ),
     path("list_issues/", IssueListView.as_view(), name="list_issues"),
     path("bulk_reassign_issue_status/", bulk_reassign_issue_status, name="bulk_reassign_issue_status"),
     path("invoicing_issues/", invoicing_issues, name="invoicing_issues"),
@@ -268,6 +274,16 @@ urlpatterns = [
         "contacts/<int:contact_id>/corporate-subscription/new/",
         views.CorporateSubscriptionCreateView.as_view(),
         name="create_corporate_subscription",
+    ),
+    path(
+        "corporate-subscriptions/",
+        views.CorporateSubscriptionListView.as_view(),
+        name="corporate_subscription_list",
+    ),
+    path(
+        "corporate-subscriptions/<int:subscription_id>/",
+        views.CorporateSubscriptionDetailView.as_view(),
+        name="corporate_subscription_detail",
     ),
     path(
         "subscription/<int:subscription_id>/affiliate/new/",
