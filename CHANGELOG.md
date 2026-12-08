@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-08 — CRM-4 Pestaña «Tareas» de la ficha: cada pausa en una fila, con sus fechas
+
+- **Cada pausa ocupa una sola fila** (CRM-4), con su comienzo y su fin juntos: «Deja de recibir el 10/12 · Vuelve a recibir el 20/12», qué suscripción o productos frena y su estado: Programada, En curso o Terminada. Antes eran dos filas sueltas, «Comienzo de la pausa» y «Final de la pausa», sin nada que las uniera
+- **Si a una pausa le falta una mitad, se ve**: «Sin fin programado» en rojo (nada va a reactivar esa suscripción o esos productos) o «Sin comienzo». Arreglarlas y poder cancelar una pausa entera queda para CRM-20
+- **Los cambios de dirección dicen adónde y con qué ruta**: «Recibe en la dirección nueva desde el …», la dirección y los productos agrupados por la ruta que van a tener, o «Sin ruta»
+- Estado en palabras en vez de True/False, fechas cortas, y lo que está en curso o pendiente arriba. El número de la solapa cuenta filas, no tareas. Los botones siguen llevando al admin de cada tarea. No cambia cómo se ejecutan las tareas
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-08 — CRM-8 Liberar las incidencias abiertas de un usuario desde la vista general del equipo
 
 - **Nuevo botón «Liberar incidencias» en Administración de GDC › «Vista general del equipo»** (CRM-8), visible sólo para el grupo **Admins** con permiso de administración de GDC (y superusuarios) cuando la persona tiene incidencias abiertas: muestra antes de confirmar el desglose por categoría y subcategoría (todo seleccionado por defecto, con opción de destildar categorías o subcategorías puntuales y totales en vivo) y recién ejecuta al confirmar por formulario
