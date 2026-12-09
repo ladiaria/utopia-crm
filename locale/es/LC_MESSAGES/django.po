@@ -2650,11 +2650,11 @@ msgstr "países"
 
 #: core/models.py:1273
 msgid "state"
-msgstr "estado"
+msgstr "departamento"
 
 #: core/models.py:1274
 msgid "states"
-msgstr "estados"
+msgstr "departamentos"
 
 #: core/models.py:1289 logistics/models.py:239
 msgid "city"
@@ -2751,7 +2751,7 @@ msgstr "País"
 #: support/templates/contact_detail/tabs/_information.html:151
 #: support/templates/contact_list.html:118 support/views/contacts.py:171
 msgid "State"
-msgstr "Estado"
+msgstr "Departamento"
 
 #: core/models.py:1382
 msgid ""
@@ -6313,6 +6313,14 @@ msgstr ""
 #: support/templates/seller_console_start_promo.html:170
 msgid "New address"
 msgstr "Nueva dirección"
+
+#: support/forms.py
+msgid "Existing address"
+msgstr "Dirección existente"
+
+#: support/templates/new_scheduled_task_address_change.html
+msgid "Current address"
+msgstr "Dirección actual"
 
 #: support/forms.py:143
 msgid "Please select an existing address or create a new one."
