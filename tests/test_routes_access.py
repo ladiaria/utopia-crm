@@ -130,7 +130,7 @@ class RoutesAccessTest(TestCase):
     # Read-only reroute screen
 
     def test_gdc_manager_sees_the_route_read_only(self):
-        sp = self._sp(self.excluded, label_message="Dejar bajo puerta")
+        sp = self._sp(self.excluded, label_message="Dejar bajo puerta", special_instructions="Timbre 2")
         self.client.force_login(self.gdc_manager)
 
         response = self.client.get(self._reroute_url(self.excluded))
@@ -139,6 +139,8 @@ class RoutesAccessTest(TestCase):
         self.assertNotContains(response, f'name="sp-{sp.pk}"')
         self.assertNotContains(response, f'name="message-{sp.pk}"')
         self.assertNotContains(response, 'type="submit"')
+        self.assertContains(response, "<td>Dejar bajo puerta</td>", html=False)
+        self.assertContains(response, "<td>Timbre 2</td>", html=False)
         self.assertContains(response, reverse("contact_detail", args=[sp.subscription.contact.pk]))
         self.assertContains(response, reverse("new_scheduled_task_address_change", args=[sp.subscription.contact.pk]))
 

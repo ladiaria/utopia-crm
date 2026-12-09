@@ -2,6 +2,12 @@
 
 ## v0.5.1
 
+## 2026-12-09 — CRM-26 «Listar» también muestra el mensaje y las instrucciones
+
+- **En «Listar» de las rutas especiales se ven el mensaje y las instrucciones de cada producto** (CRM-26), en sólo lectura, como el resto de las columnas
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-09 — CRM-26 Rutas: sólo Logística reasigna, ordena e imprime; Administradores GDC listan; «Rerutear» guarda el mensaje
 
 - **En «Rerutear» se guardan el mensaje y las instrucciones aunque no se cambie la ruta** (CRM-26). Antes sólo se guardaban si en esa fila también se cambiaba la ruta; si no, el cambio se perdía sin aviso

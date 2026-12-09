@@ -12,8 +12,8 @@
 Pedido de Martín sobre la página **Rutas** (`/logistics/routes/`) y la pantalla **Rerutear** (`change_route`):
 
 1. La alerta «Rutas especiales» tiene dos comportamientos: Logística y Admins ven **Rerutear** y la pantalla editable;
-   los Administradores GDC ven **Listar** y la misma pantalla en sólo lectura (nombre, producto, dirección, complemento
-   y ruta), con un botón para agendar un cambio de dirección.
+   los Administradores GDC ven **Listar** y la misma pantalla en sólo lectura (nombre, producto, dirección, complemento,
+   mensaje, instrucciones y ruta), con un botón para agendar un cambio de dirección.
 2. En la página Rutas, quien no es de Logística ni Admin no ve Imprimir, Orden ni Rerutear: ve **Listar**, que abre el
    listado de la ruta sin el botón de imprimir.
 3. En «Rerutear», la columna **Mensaje** «no guardaba nada»: `change_route` sólo guardaba el mensaje y las instrucciones
@@ -58,8 +58,8 @@ reasignar u ordenar rutas. Ahora lo chequea el servidor, no sólo la plantilla.
 **Archivos:** `logistics/templates/change_route.html`, `list_routes.html`, `list_routes_detailed.html`,
 `print_routes_simple.html`
 
-- `change_route.html` en sólo lectura: título «Ruta N», sin las columnas Mensaje, Instrucciones y Notas de la incidencia,
-  la ruta como texto, una columna Acciones con **Cambio de dirección** (`new_scheduled_task_address_change`) y sin el
+- `change_route.html` en sólo lectura: título «Ruta N», el mensaje, las instrucciones y la ruta como texto (agregados
+  el mismo día, a pedido de Martín), sin la columna Notas de la incidencia, una columna Acciones con **Cambio de dirección** (`new_scheduled_task_address_change`) y sin el
   botón Enviar. El nombre sigue llevando a la ficha.
 - `list_routes.html`: en la alerta, «Rerutear» para `can_reroute` y «Listar» para el resto de `can_list_route`; en la
   tabla, Imprimir, Orden y Rerutear para `can_reroute` y sólo «Listar» (a `print_routes_simple`) para el resto. Antes

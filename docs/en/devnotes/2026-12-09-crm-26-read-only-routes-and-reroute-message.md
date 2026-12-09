@@ -12,8 +12,8 @@
 Requested by Martín for the **Routes** page (`/logistics/routes/`) and the **Reroute** screen (`change_route`):
 
 1. The special routes alert behaves in two ways: Logistics and Admins see **Reroute** and the editable screen; community
-   managers ("Administradores GDC") see **List** and the same screen read-only (name, product, address, complement and
-   route), with a button to schedule an address change.
+   managers ("Administradores GDC") see **List** and the same screen read-only (name, product, address, complement,
+   message, instructions and route), with a button to schedule an address change.
 2. On the Routes page, users outside Logistics and Admins no longer see Print, Order or Reroute: they see **List**, which
    opens the route list without the print button.
 3. On the Reroute screen, the **Message** column "saved nothing": `change_route` only saved the message and the
@@ -58,8 +58,8 @@ routes. The server now checks it, not just the template.
 **Files:** `logistics/templates/change_route.html`, `list_routes.html`, `list_routes_detailed.html`,
 `print_routes_simple.html`
 
-- Read-only `change_route.html`: "Route N" title, no Message, Instructions or Issue notes columns, the route as text, an
-  Actions column with **Address change** (`new_scheduled_task_address_change`) and no Send button. The name still links
+- Read-only `change_route.html`: "Route N" title, the message, the instructions and the route as text (added the same
+  day, as Martín asked), no Issue notes column, an Actions column with **Address change** (`new_scheduled_task_address_change`) and no Send button. The name still links
   to the contact.
 - `list_routes.html`: in the alert, "Reroute" for `can_reroute` and "List" for the rest of `can_list_route`; in the
   table, Print, Order and Reroute for `can_reroute` and only "List" (to `print_routes_simple`) for everyone else. Support
