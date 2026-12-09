@@ -1,0 +1,80 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Issue releases" %}
+{% endblock title %}
+{% block no_heading %}
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h1>{% trans "Issue releases" %}</h1>
+      <p class="text-muted">{% trans "Every time someone's open issues were returned to the unassigned pool." %}</p>
+    </div>
+    <div>
+      <a href="{% url 'community_manager_overview' %}"
+         class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> {% trans "Back to team overview" %}
+      </a>
+    </div>
+  </div>
+{% endblock no_heading %}
+{% block content %}
+  <div class="card card-outline card-primary">
+    <div class="card-body p-0">
+      {% if release_logs %}
+        <table class="table table-sm table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th class="text-nowrap">{% trans "Date/time" %}</th>
+              <th>{% trans "Released from" %}</th>
+              <th>{% trans "Released by" %}</th>
+              <th class="text-right">{% trans "Issues" %}</th>
+              <th>{% trans "Selection" %}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for release_log in release_logs %}
+              <tr>
+                <td class="text-nowrap">{{ release_log.date|date:"SHORT_DATETIME_FORMAT" }}</td>
+                <td>
+                  {% if release_log.released_user %}
+                    {{ release_log.released_user.get_full_name|default:release_log.released_user.username }}
+                    <small class="text-muted">({{ release_log.released_user.username }})</small>
+                  {% else %}
+                    {{ release_log.released_username }}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if release_log.done_by %}
+                    {{ release_log.done_by.get_full_name|default:release_log.done_by.username }}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td class="text-right">{{ release_log.issue_count }}</td>
+                <td>
+                  {% if release_log.selection_labels is None %}
+                    {% trans "All open issues" %}
+                  {% else %}
+                    {{ release_log.selection_labels|join:", " }}
+                  {% endif %}
+                </td>
+                <td class="text-right text-nowrap">
+                  <a href="{% url 'issue_release_log_detail' release_log.id %}"
+                     class="btn btn-outline-primary btn-xs">
+                    <i class="fas fa-list"></i> {% trans "See issues" %}
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted m-3">{% trans "No issues have been released yet." %}</p>
+      {% endif %}
+    </div>
+    {% if is_paginated %}
+      <div class="card-footer clearfix">{% include "components/_pagination.html" %}</div>
+    {% endif %}
+  </div>
+{% endblock content %}

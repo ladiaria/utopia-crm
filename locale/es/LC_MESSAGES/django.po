@@ -14508,3 +14508,137 @@ msgstr "En curso"
 msgctxt "pause"
 msgid "Scheduled"
 msgstr "Programada"
+
+#: support/templates/issue_history.html
+msgid "Issue history"
+msgstr "Historial de la incidencia"
+
+#: support/templates/issue_history.html
+msgid "Back to issue"
+msgstr "Volver a la incidencia"
+
+#: support/templates/issue_history.html
+msgid "Changed by"
+msgstr "Quién"
+
+#: support/templates/issue_history.html
+msgid "Automatic process"
+msgstr "Proceso automático"
+
+#: support/templates/issue_history.html
+msgid "Issue created"
+msgstr "Creada"
+
+#: support/templates/issue_history.html
+msgid "Issue deleted"
+msgstr "Borrada"
+
+#: support/templates/issue_history.html
+msgid "(empty)"
+msgstr "(vacío)"
+
+#: support/templates/issue_history.html
+msgid "Saved without changes"
+msgstr "Guardada sin cambios"
+
+#: support/templates/issue_history.html
+msgid "This issue has no recorded history."
+msgstr "Esta incidencia no tiene historial registrado."
+
+#: support/services/issue_history.py
+#, python-format
+msgid "#%(id)s (deleted)"
+msgstr "#%(id)s (borrado)"
+
+#: support/models.py support/templates/issue_release_log_list.html
+msgid "Released by"
+msgstr "Liberó"
+
+#: support/models.py support/templates/issue_release_log_list.html
+msgid "Released from"
+msgstr "De quién eran"
+
+#: support/models.py
+msgid "Released from (username)"
+msgstr "De quién eran (usuario)"
+
+#: support/models.py
+msgid "Issue count"
+msgstr "Cantidad de incidencias"
+
+#: support/models.py
+msgid "Selected categories"
+msgstr "Categorías elegidas"
+
+#: support/models.py support/templates/issue_release_log_detail.html
+msgid "Issue release"
+msgstr "Liberación de incidencias"
+
+#: support/models.py support/templates/issue_release_log_list.html
+msgid "Issue releases"
+msgstr "Liberaciones de incidencias"
+
+#: support/templates/issue_release_log_list.html
+msgid "Every time someone's open issues were returned to the unassigned pool."
+msgstr "Cada vez que las incidencias abiertas de alguien volvieron al reparto."
+
+#: support/templates/issue_release_log_list.html
+msgid "Back to team overview"
+msgstr "Volver a la vista general del equipo"
+
+#: support/templates/issue_release_log_list.html
+msgid "Selection"
+msgstr "Qué se liberó"
+
+#: support/templates/issue_release_log_list.html
+msgid "All open issues"
+msgstr "Todas las abiertas"
+
+#: support/templates/issue_release_log_list.html
+msgid "See issues"
+msgstr "Ver incidencias"
+
+#: support/templates/issue_release_log_list.html
+msgid "No issues have been released yet."
+msgstr "Todavía no se liberaron incidencias."
+
+#: support/templates/issue_release_log_detail.html
+msgid "Back to releases"
+msgstr "Volver a las liberaciones"
+
+#: support/templates/issue_release_log_detail.html
+#, python-format
+msgid "Released: %(total)s · Already assigned again: %(reassigned)s"
+msgstr "Liberadas: %(total)s · Ya asignadas de nuevo: %(reassigned)s"
+
+#: support/templates/issue_release_log_detail.html support/views/issue_release_log.py
+msgid "Status now"
+msgstr "Estado actual"
+
+#: support/templates/issue_release_log_detail.html support/views/issue_release_log.py
+msgid "Currently assigned to"
+msgstr "Asignada ahora a"
+
+#: support/templates/issue_release_log_detail.html
+msgid "Unassigned"
+msgstr "Sin asignar"
+
+#: support/templates/issue_release_log_detail.html
+msgid "The issues of this release no longer exist."
+msgstr "Las incidencias de esta liberación ya no existen."
+
+#: support/views/issue_release_log.py
+msgid "Released on"
+msgstr "Liberada el"
+
+#: logistics/templates/list_routes.html
+msgid "List"
+msgstr "Listar"
+
+#: logistics/templates/change_route.html
+msgid "Subscription products in route"
+msgstr "Productos de suscripción en la ruta"
+
+#: logistics/templates/change_route.html
+msgid "To change where a product is delivered, go to the contact and schedule an address change."
+msgstr "Para cambiar dónde se entrega un producto, andá a la ficha del contacto y agendá un cambio de dirección."

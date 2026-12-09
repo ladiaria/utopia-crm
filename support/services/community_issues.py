@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from simple_history.utils import bulk_update_with_history
 
 from support.choices import get_issue_categories
-from support.models import Issue
+from support.models import Issue, IssueReleaseLog, IssueSubcategory
 
 logger = logging.getLogger(__name__)
 
@@ -190,6 +190,19 @@ def filter_issues_by_pairs(queryset, pairs):
     return queryset.filter(combined)
 
 
+def describe_selected_pairs(pairs):
+    """Readable labels ("Category / Subcategory") for the ``selected_pairs`` stored in an ``IssueReleaseLog``."""
+    category_dict = dict(get_issue_categories())
+    sub_ids = [sub_id for _cat, sub_id in pairs if sub_id is not None]
+    sub_names = dict(IssueSubcategory.objects.filter(pk__in=sub_ids).values_list("pk", "name"))
+    labels = []
+    for cat_key, sub_id in pairs:
+        cat_label = category_dict.get(cat_key, _("Uncategorized")) if cat_key else _("Uncategorized")
+        sub_label = sub_names.get(sub_id, f"#{sub_id}") if sub_id is not None else _("No subcategory")
+        labels.append(f"{cat_label} / {sub_label}")
+    return labels
+
+
 @transaction.atomic
 def release_user_issues(user, done_by=None, selected_pairs=None):
     """
@@ -197,8 +210,8 @@ def release_user_issues(user, done_by=None, selected_pairs=None):
 
     When ``selected_pairs`` is provided, only issues matching those ``(category, sub_category_id)`` pairs are
     released (an empty list releases nothing). Leaves terminal issues, ``Issue.manager``, and the user's
-    account/permissions untouched. Records history per issue via ``bulk_update_with_history`` and returns the
-    released issue IDs.
+    account/permissions untouched. Records history per issue via ``bulk_update_with_history``, keeps an
+    ``IssueReleaseLog`` with the released issues, and returns the released issue IDs.
     """
     if selected_pairs is not None:
         if len(selected_pairs) == 0:
@@ -222,6 +235,14 @@ def release_user_issues(user, done_by=None, selected_pairs=None):
             default_user=done_by,
             default_change_reason=reason[:100],
         )
+        release_log = IssueReleaseLog.objects.create(
+            done_by=done_by,
+            released_user=user,
+            released_username=user.username,
+            issue_count=len(released_ids),
+            selected_pairs=[list(pair) for pair in selected_pairs] if selected_pairs is not None else None,
+        )
+        release_log.issues.add(*released_ids)
 
     done_by_repr = f"{done_by.username} ({done_by.pk})" if done_by else "unknown"
     logger.info(

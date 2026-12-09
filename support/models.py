@@ -367,6 +367,45 @@ class Issue(models.Model):
         )
 
 
+class IssueReleaseLog(models.Model):
+    """
+    One row per release of a user's open issues back to the unassigned pool (community manager overview), so it can
+    be checked later which issues were released, when and by whom.
+    """
+
+    date = models.DateTimeField(auto_now_add=True, verbose_name=_("Date"))
+    done_by = models.ForeignKey(
+        User,
+        verbose_name=_("Released by"),
+        null=True,
+        blank=True,
+        related_name="+",
+        on_delete=models.SET_NULL,
+    )
+    released_user = models.ForeignKey(
+        User,
+        verbose_name=_("Released from"),
+        null=True,
+        blank=True,
+        related_name="+",
+        on_delete=models.SET_NULL,
+    )
+    # Kept as text too, so the log still says whose issues they were if the user is deleted.
+    released_username = models.CharField(max_length=150, verbose_name=_("Released from (username)"))
+    issues = models.ManyToManyField(Issue, related_name="release_logs", verbose_name=_("Issues"))
+    issue_count = models.PositiveIntegerField(default=0, verbose_name=_("Issue count"))
+    # [[category, sub_category_id], ...] when only some categories/subcategories were released; null means all.
+    selected_pairs = models.JSONField(null=True, blank=True, verbose_name=_("Selected categories"))
+
+    class Meta:
+        verbose_name = _("Issue release")
+        verbose_name_plural = _("Issue releases")
+        ordering = ["-date", "-id"]
+
+    def __str__(self):
+        return f"{self.date:%Y-%m-%d %H:%M} {self.released_username} ({self.issue_count})"
+
+
 class ScheduledTaskMissingAddress(Exception):
     """
     An address change whose address was deleted (Issue and ScheduledTask keep the row with address=None). Raised by
