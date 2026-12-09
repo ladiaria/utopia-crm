@@ -1458,6 +1458,7 @@ class IssueDetailView(BreadcrumbsMixin, UpdateView):
                 "has_active_subscription": issue.contact.has_active_subscription(),
                 "invoicing": issue.category in ("I", "M"),
                 "subcategory_resolutions_json": json.dumps(subcategory_resolutions),
+                "can_view_history": is_admin(self.request.user),
             }
         )
 

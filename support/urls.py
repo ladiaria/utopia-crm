@@ -57,6 +57,8 @@ from support.views.all_views import (
 from support.views.campaign_management import bulk_delete_campaign_status, campaign_management_menu
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
 from support.views.community_manager_release import CommunityManagerReleaseIssuesView
+from support.views.issue_history import IssueHistoryView
+from support.views.issue_release_log import IssueReleaseLogDetailView, IssueReleaseLogListView
 from support.views.seller_offboarding import (
     ReleaseSellerContactsByCampaignView,
     SellerOffboardingConfirmView,
@@ -127,6 +129,12 @@ urlpatterns = [
         CommunityManagerReleaseIssuesView.as_view(),
         name="community_manager_release_issues",
     ),
+    path("community_manager/releases/", IssueReleaseLogListView.as_view(), name="issue_release_log_list"),
+    path(
+        "community_manager/releases/<int:release_log_id>/",
+        IssueReleaseLogDetailView.as_view(),
+        name="issue_release_log_detail",
+    ),
     path("list_issues/", IssueListView.as_view(), name="list_issues"),
     path("bulk_reassign_issue_status/", bulk_reassign_issue_status, name="bulk_reassign_issue_status"),
     path("invoicing_issues/", invoicing_issues, name="invoicing_issues"),
@@ -148,6 +156,7 @@ urlpatterns = [
         name="new_scheduled_task_partial_pause",
     ),
     path("view_issue/<int:issue_id>/", view_issue, name="view_issue"),
+    path("view_issue/<int:issue_id>/history/", IssueHistoryView.as_view(), name="issue_history"),
     path("register_activity/", register_activity, name="register_activity"),
     path("contacts/<int:pk>/edit/", views.ContactUpdateView.as_view(), name="edit_contact"),
     path("contacts/new/", views.ContactCreateView.as_view(), name="create_contact"),
