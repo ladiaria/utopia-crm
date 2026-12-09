@@ -2,12 +2,20 @@
 
 ## v0.5.1
 
-## 2026-12-07 — CRM-14 La función del próximo cambio de dirección, a mano para otros paquetes
+## 2026-12-09 — CRM-14 La función del próximo cambio de dirección, a mano para otros paquetes
 
 - **La función que busca el próximo cambio de dirección de un contacto** (la que usa «Rutear cambios de dirección» para mostrar la vuelta de la playa) pasa a las utilidades de logística, para que un paquete de customización la use. la diaria la usa para mostrar los cambios de dirección programados en sus planillas de rutas (CRM-14)
 - Las listas de cambios de dirección pendientes traen también la dirección y la suscripción de cada producto, sin una consulta por fila
 - No cambia nada en pantalla
 - Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-09 — CRM-25 Historial claro de una incidencia y registro de las liberaciones de incidencias
+
+- **Nuevo botón «Historial» en la pantalla de cada incidencia** (CRM-25), sólo para el grupo **Admins** y los superusuarios: muestra los cambios de la más nueva a la más vieja, con quién los hizo, qué cambió (valor de antes → valor de después, con nombres y no números) y el motivo cuando lo hay, por ejemplo «Incidencias abiertas liberadas de …». El historial del admin de Django ordenaba las filas alfabéticamente y mostraba un campo vaciado como «Deleted usuario (pk=None)»
+- **Cada liberación de incidencias queda registrada** (CRM-8): cuándo, quién la hizo, de quién eran, qué categorías se eligieron y cuáles fueron las incidencias
+- **Nueva pantalla «Liberaciones de incidencias»**, con un botón en Administración de GDC › «Vista general del equipo» (Admins con permiso de administración de GDC): la lista de liberaciones y, para cada una, sus incidencias con el estado actual y a quién están asignadas ahora, cuántas ya se volvieron a repartir, y un CSV para descargar. Las liberaciones anteriores a este cambio no aparecen; quedan en el historial de cada incidencia
+- Deployment: se requiere migración (`support.0049`); compilar las traducciones
 - **Author:** Tanya Tree + Claude Opus 5.5
 
 ## 2026-12-08 — CRM-4 Pestaña «Tareas» de la ficha: cada pausa en una fila, con sus fechas

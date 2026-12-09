@@ -198,6 +198,12 @@
                 </span>
               {% endif %}
             {% endif %}
+            {% if can_view_history %}
+              <a href="{% url 'issue_history' issue.id %}"
+                 class="btn btn-outline-secondary btn-sm ml-2">
+                <i class="fas fa-history"></i> {% trans "History" %}
+              </a>
+            {% endif %}
           </div>
         </div>
       </div>
