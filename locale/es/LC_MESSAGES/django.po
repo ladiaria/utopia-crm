@@ -14508,3 +14508,44 @@ msgstr "En curso"
 msgctxt "pause"
 msgid "Scheduled"
 msgstr "Programada"
+
+#: support/templates/issue_history.html
+msgid "Issue history"
+msgstr "Historial de la incidencia"
+
+#: support/templates/issue_history.html
+msgid "Back to issue"
+msgstr "Volver a la incidencia"
+
+#: support/templates/issue_history.html
+msgid "Changed by"
+msgstr "Quién"
+
+#: support/templates/issue_history.html
+msgid "Automatic process"
+msgstr "Proceso automático"
+
+#: support/templates/issue_history.html
+msgid "Issue created"
+msgstr "Creada"
+
+#: support/templates/issue_history.html
+msgid "Issue deleted"
+msgstr "Borrada"
+
+#: support/templates/issue_history.html
+msgid "(empty)"
+msgstr "(vacío)"
+
+#: support/templates/issue_history.html
+msgid "Saved without changes"
+msgstr "Guardada sin cambios"
+
+#: support/templates/issue_history.html
+msgid "This issue has no recorded history."
+msgstr "Esta incidencia no tiene historial registrado."
+
+#: support/services/issue_history.py
+#, python-format
+msgid "#%(id)s (deleted)"
+msgstr "#%(id)s (borrado)"

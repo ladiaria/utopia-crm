@@ -1,0 +1,111 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "History" %} - {% trans "Issue" %} #{{ issue.id }}
+{% endblock title %}
+{% block stylesheets %}
+  {{ block.super }}
+  <style>
+    .history-text { white-space: pre-wrap; }
+    .history-changes li + li { margin-top: 0.25rem; }
+  </style>
+{% endblock stylesheets %}
+{% block no_heading %}
+  <h1>{% trans "Issue history" %}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="card card-outline card-primary">
+    <div class="card-header d-flex align-items-center">
+      <h2 class="card-title mb-0">
+        {% trans "Issue" %} #{{ issue.id }} · {{ issue.contact.get_full_name }}
+        <small class="text-muted ml-1">{{ issue.get_category }} / {{ issue.get_subcategory }}</small>
+      </h2>
+      <a href="{% url 'view_issue' issue.id %}"
+         class="btn btn-outline-secondary btn-sm ml-auto">
+        <i class="fas fa-arrow-left"></i> {% trans "Back to issue" %}
+      </a>
+    </div>
+    <div class="card-body p-0">
+      {% if entries %}
+        <table class="table table-sm table-striped mb-0">
+          <thead>
+            <tr>
+              <th class="text-nowrap">{% trans "Date/time" %}</th>
+              <th>{% trans "Changed by" %}</th>
+              <th>{% trans "Changes" %}</th>
+              <th>{% trans "Reason" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in entries %}
+              <tr>
+                <td class="text-nowrap">{{ entry.date|date:"SHORT_DATETIME_FORMAT" }}</td>
+                <td>
+                  {% if entry.user %}
+                    {{ entry.user }}
+                  {% else %}
+                    <span class="text-muted">{% trans "Automatic process" %}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if entry.type == "+" %}
+                    <span class="badge badge-success mb-1">{% trans "Issue created" %}</span>
+                  {% elif entry.type == "-" %}
+                    <span class="badge badge-danger mb-1">{% trans "Issue deleted" %}</span>
+                  {% endif %}
+                  {% if entry.changes %}
+                    <ul class="list-unstyled mb-0 history-changes">
+                      {% for change in entry.changes %}
+                        <li>
+                          <strong>{{ change.field }}:</strong>
+                          {% if change.long_text %}
+                            {% if change.old is not None %}
+                              <details>
+                                <summary class="text-muted">{% trans "Before" %}</summary>
+                                <div class="history-text text-muted">{{ change.old }}</div>
+                              </details>
+                            {% endif %}
+                            {% if change.new is None %}
+                              <em class="text-muted">{% trans "(empty)" %}</em>
+                            {% else %}
+                              <div class="history-text">{{ change.new }}</div>
+                            {% endif %}
+                          {% else %}
+                            {% if entry.type != "+" %}
+                              {% if change.old is None %}
+                                <em class="text-muted">{% trans "(empty)" %}</em>
+                              {% else %}
+                                {{ change.old }}
+                              {% endif %}
+                              <i class="fas fa-arrow-right text-muted mx-1"></i>
+                            {% endif %}
+                            {% if change.new is None %}
+                              <em class="text-muted">{% trans "(empty)" %}</em>
+                            {% else %}
+                              {{ change.new }}
+                            {% endif %}
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% elif entry.type == "~" %}
+                    <span class="text-muted">{% trans "Saved without changes" %}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if entry.reason %}
+                    {{ entry.reason }}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted m-3">{% trans "This issue has no recorded history." %}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}
