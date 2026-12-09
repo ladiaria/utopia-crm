@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-09 — CRM-26 Rutas: sólo Logística reasigna, ordena e imprime; Administradores GDC listan; «Rerutear» guarda el mensaje
+
+- **En «Rerutear» se guardan el mensaje y las instrucciones aunque no se cambie la ruta** (CRM-26). Antes sólo se guardaban si en esa fila también se cambiaba la ruta; si no, el cambio se perdía sin aviso
+- **En la página Rutas, Imprimir, Orden y Rerutear son sólo para Logística y Admins**. El resto ve «Listar», que muestra los clientes de la ruta sin el botón de imprimir. Las pantallas de ordenar y de rerutear tampoco se pueden abrir con el enlace
+- **En la alerta «Rutas especiales», los Administradores GDC ven «Listar»**: la lista de la ruta en sólo lectura (nombre, producto, dirección, complemento y ruta), con un botón «Cambio de dirección» para agendarlo desde ahí. Logística y Admins siguen viendo «Rerutear»
+- Deployment: no se requieren migraciones; compilar las traducciones. Quien hoy reasigne u ordene rutas sin estar en Logistics ni Admins deja de poder hacerlo
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-09 — CRM-14 La función del próximo cambio de dirección, a mano para otros paquetes
 
 - **La función que busca el próximo cambio de dirección de un contacto** (la que usa «Rutear cambios de dirección» para mostrar la vuelta de la playa) pasa a las utilidades de logística, para que un paquete de customización la use. la diaria la usa para mostrar los cambios de dirección programados en sus planillas de rutas (CRM-14)
