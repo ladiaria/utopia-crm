@@ -13,6 +13,7 @@ from django.db import transaction
 from django.db.models import Sum, Exists, OuterRef
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import F, Q
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
@@ -26,6 +27,7 @@ from reportlab.pdfgen.canvas import Canvas
 from core.models import SubscriptionProduct, Subscription, Product, Address
 from core.choices import PRODUCT_WEEKDAYS
 from core.mixins import BreadcrumbsMixin
+from core.templatetags.core_tags import in_group
 from core.utils import read_uploaded_csv_rows
 from logistics.models import Route, RouteChange, Edition
 from support.models import Issue, ScheduledTaskProduct
@@ -40,6 +42,16 @@ from .utils import (
     pending_address_changes,
     with_paper_products,
 )
+
+
+def _can_reroute(user):
+    """Logistics (and Admins, superusers) move products between routes and order them."""
+    return in_group(user, "Logistics")
+
+
+def _can_list_route(user):
+    """Who sees the products of a route: whoever can reroute, and community managers, read-only."""
+    return _can_reroute(user) or in_group(user, "Administradores GDC")
 
 
 def _not_a_whole_number(sp, value):
@@ -414,6 +426,8 @@ def order_route_list(request):
     """
     Shows a list of routes to be ordered.
     """
+    if not _can_reroute(request.user):
+        raise PermissionDenied
     orderable_routes = Route.objects.filter(active=True, print_labels=True).order_by("number")
     for route in orderable_routes:
         route.unordered_active = route.subscriptionproduct_set.filter(
@@ -438,6 +452,8 @@ def order_route(request, route_id=1):
 
     TODO: Do something to quickly change route from the template itself.
     """
+    if not _can_reroute(request.user):
+        raise PermissionDenied
     route_object = get_object_or_404(Route, pk=route_id)
     product_list = Product.objects.filter(type="S", offerable=True)
     if request.GET.get("product", None):
@@ -545,56 +561,78 @@ def print_unordered_subscriptions(request):
     )
 
 
+def _save_changed_routes(request, route_object):
+    """
+    Saves the rows of change_route: the route, the label message and the special instructions.
+
+    A row is saved when any of the three changed, so a message or instructions edited without moving the product to
+    another route are kept too. Moving it clears its order and, for a special route, creates its issue.
+
+    Returns the special route numbers that got an issue.
+    """
+    issues_created = []
+    for name, value in list(request.POST.items()):
+        if not name.startswith("sp-"):
+            continue
+        sp_id, value = name.replace("sp-", ""), value.strip()
+        sp = SubscriptionProduct.objects.filter(pk=sp_id).select_related("subscription__contact", "product").first()
+        if sp is None:
+            continue
+        if value and not value.isdigit():
+            messages.error(request, _not_a_whole_number(sp, value))
+            continue
+        route = None
+        if value and int(value) != route_object.number:
+            route = Route.objects.filter(number=value).first()
+            if route is None:
+                messages.error(
+                    request,
+                    _("Contact {} - Product {}: Route {} does not exist").format(
+                        sp.subscription.contact.get_full_name(), sp.product.name, value
+                    ),
+                )
+                continue
+        changed = route is not None
+        for field, prefix in (("label_message", "message"), ("special_instructions", "instructions")):
+            typed = request.POST.get(f"{prefix}-{sp_id}")
+            if typed is not None and typed.strip() != (getattr(sp, field) or ""):
+                setattr(sp, field, typed.strip() or None)
+                changed = True
+        if not changed:
+            continue
+        if route is not None:
+            sp.route = route
+            sp.order = None
+        sp.save()
+        if route is not None:
+            # Create issue if it's a special route (50-55)
+            custom_notes = request.POST.get(f"issue-notes-{sp_id}", None)
+            if create_issue_for_special_route(sp.subscription, route.number, request.user, custom_notes):
+                issues_created.append(route.number)
+    return issues_created
+
+
 @login_required
 def change_route(request, route_id=1):
     """
-    Changes route to a contact on a particular route.
-    Automatically creates an Issue when a route is changed to a special route
-    (as defined by SPECIAL_ROUTES_FOR_SELLERS_LIST in settings).
+    Lists the products of a route so Logistics can move them to another route, or edit their label message and
+    special instructions. Automatically creates an Issue when a route is changed to a special route (as defined by
+    SPECIAL_ROUTES_FOR_SELLERS_LIST in settings).
 
-    TODO: Do something to quickly change route form the template itself.
+    Community managers ("Administradores GDC") see the same list read-only, to go to the contact and schedule an
+    address change.
     """
+    if not _can_list_route(request.user):
+        raise PermissionDenied
+    can_reroute = _can_reroute(request.user)
     product_list = Product.objects.filter(type="S", offerable=True)
     product_id, product = "all", None
     route_object = get_object_or_404(Route, pk=route_id)
     special_routes_list = getattr(settings, "SPECIAL_ROUTES_FOR_SELLERS_LIST", [])
-    if request.POST:
-        issues_created = []
-        for name, value in list(request.POST.items()):
-            if name.startswith("sp-") and value and not value.isdigit():
-                sp = SubscriptionProduct.objects.filter(pk=name.replace("sp-", "")).first()
-                if sp:
-                    messages.error(request, _not_a_whole_number(sp, value))
-                continue
-            if name.startswith("sp-") and value and int(value) != route_object.number:
-                try:
-                    # We get the id of the subscription id here, removing the prefix 'sp-' from the name of the item
-                    sp_id = name.replace("sp-", "")
-                    # Next we get the SubscriptionProject object from the DB
-                    sp = SubscriptionProduct.objects.get(pk=sp_id)
-                    # Finally we set the value of whatever route we set, and then save the sp
-                    route = Route.objects.get(number=value)
-                    sp.route = route
-                    sp.order = None
-                    sp.special_instructions = request.POST.get("instructions-{}".format(sp_id), None)
-                    sp.label_message = request.POST.get("message-{}".format(sp_id), None)
-                    sp.save()
-
-                    # Create issue if it's a special route (50-55)
-                    custom_notes = request.POST.get("issue-notes-{}".format(sp_id), None)
-                    issue = create_issue_for_special_route(sp.subscription, route.number, request.user, custom_notes)
-                    if issue:
-                        issues_created.append(route.number)
-
-                except Route.DoesNotExist:
-                    messages.error(
-                        request,
-                        _(
-                            "Contact {} - Product {}: Route {} does not exist".format(
-                                sp.subscription.contact.get_full_name(), sp.product.name, value
-                            )
-                        ),
-                    )
+    if request.method == "POST":
+        if not can_reroute:
+            raise PermissionDenied
+        issues_created = _save_changed_routes(request, route_object)
 
         # Show success message if issues were created
         if issues_created:
@@ -604,14 +642,14 @@ def change_route(request, route_id=1):
                 _("Routes updated. Issues created for special routes: {}").format(route_list)
             )
 
-        return HttpResponseRedirect(reverse("change_route", args=[route_id]))
+        return HttpResponseRedirect(request.get_full_path())
 
     subscription_products = (
         SubscriptionProduct.objects.filter(
             route=route_object, subscription__active=True, product__type="S", product__offerable=True
         )
         .exclude(product__digital=True)
-        .select_related("subscription__contact", "address")
+        .select_related("subscription__contact", "address", "product", "route")
         .order_by("address__address_1")
     )
     if request.GET:
@@ -622,9 +660,13 @@ def change_route(request, route_id=1):
         exclude = request.GET.get("exclude", None)
         if exclude:
             subscription_products = subscription_products.exclude(product_id=exclude)
+    if can_reroute:
+        parent_crumb = {"label": _("Change routes"), "url": reverse("change_route", args=[route_id])}
+    else:
+        parent_crumb = {"label": _("All routes"), "url": reverse("list_routes")}
     breadcrumbs = [
         {"label": _("Home"), "url": reverse("home")},
-        {"label": _("Change routes"), "url": reverse("change_route", args=[route_id])},
+        parent_crumb,
         {"label": str(route_object), "url": ""},
     ]
     return render(
@@ -638,6 +680,7 @@ def change_route(request, route_id=1):
             "product": product,
             "breadcrumbs": breadcrumbs,
             "special_routes_list": special_routes_list,
+            "can_reroute": can_reroute,
         },
     )
 
@@ -647,7 +690,8 @@ def list_routes(request):
     """
     List all the routes and gives options for all of them.
 
-    TODO: Allow changing
+    Logistics (and Admins) print, order and reroute them; everyone else can only see the list of each route, without
+    printing it. In the special routes alert, community managers ("Administradores GDC") list each route read-only.
     """
     route_list = Route.objects.all()
     return render(
@@ -656,6 +700,8 @@ def list_routes(request):
         {
             "route_list": route_list,
             "excluded_routes": excluded_routes_summary(),
+            "can_reroute": _can_reroute(request.user),
+            "can_list_route": _can_list_route(request.user),
         },
     )
 
@@ -685,7 +731,12 @@ def list_routes_detailed(request):
     return render(
         request,
         "list_routes_detailed.html",
-        {"route_list": route_list, "day": weekdays[show_day], "tomorrow_product": tomorrow_product},
+        {
+            "route_list": route_list,
+            "day": weekdays[show_day],
+            "tomorrow_product": tomorrow_product,
+            "can_reroute": _can_reroute(request.user),
+        },
     )
 
 
@@ -1589,6 +1640,7 @@ def print_routes_simple(request, route_list):
             "product_list": product_list,
             "product_id": product_id,
             "product_name": Product.objects.get(pk=product_id).name if product_id != "all" else None,
+            "can_print": _can_reroute(request.user),
         },
     )
 
