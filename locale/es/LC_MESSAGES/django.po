@@ -14630,3 +14630,15 @@ msgstr "Las incidencias de esta liberación ya no existen."
 #: support/views/issue_release_log.py
 msgid "Released on"
 msgstr "Liberada el"
+
+#: logistics/templates/list_routes.html
+msgid "List"
+msgstr "Listar"
+
+#: logistics/templates/change_route.html
+msgid "Subscription products in route"
+msgstr "Productos de suscripción en la ruta"
+
+#: logistics/templates/change_route.html
+msgid "To change where a product is delivered, go to the contact and schedule an address change."
+msgstr "Para cambiar dónde se entrega un producto, andá a la ficha del contacto y agendá un cambio de dirección."

@@ -32,8 +32,8 @@
     <span class="mr-3 text-nowrap">
       {{ route.number }} · {{ route.name }}
       <span class="badge {% if route.products_count %}badge-danger{% else %}badge-secondary{% endif %}">{{ route.products_count }}</span>
-      {% if route.products_count and request.user|in_group:"Logistics" %}
-        <a href="{% url "change_route" route.number %}" target="_blank">{% trans "Reroute" %}</a>
+      {% if route.products_count and can_list_route %}
+        <a href="{% url "change_route" route.number %}" target="_blank">{% if can_reroute %}{% trans "Reroute" %}{% else %}{% trans "List" %}{% endif %}</a>
       {% endif %}
     </span>
   {% endfor %}
@@ -64,12 +64,12 @@
               <td data-toggle="tooltip" title='{% trans "Amount of contacts for today" %}'>{{ route.get_subscriptionproducts_today_count }}</td>
               <td data-toggle="tooltip" title='{% trans "Amount of contacts for tomorrow" %}'>{{ route.get_subscriptionproducts_tomorrow_count }}</td>
               <td>
-                {% if request.user|in_group:"Support" or request.user|in_group:"Logistics" %}
+                {% if can_reroute %}
                   <a target="_blank" href='{% url "print_routes_simple" route.number %}' class="btn btn-primary">{% trans "Print" %}</a>
-                {% endif %}
-                {% if request.user|in_group:"Logistics" %}
                   <a target="_blank" href='{% url "order_route" route.number %}' class="btn btn-primary">{% trans "Order" %}</a>
                   <a target="_blank" href='{% url "change_route" route.number %}' class="btn btn-primary">{% trans "Reroute" %}</a>
+                {% else %}
+                  <a target="_blank" href='{% url "print_routes_simple" route.number %}' class="btn btn-primary">{% trans "List" %}</a>
                 {% endif %}
               </td>
           </tr>

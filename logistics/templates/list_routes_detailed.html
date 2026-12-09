@@ -57,8 +57,10 @@
               <td>{{ route.contacts|default_if_none:0 }}</td>
               <td>
                 <a href="{% url 'route_details' route.number %}">{% trans "Details" %}</a>
-                <a href="{% url 'order_route' route.number %}">{% trans "Order" %}</a>
-                <a href="{% url 'change_route' route.number %}">{% trans "Re-route" %}</a>
+                {% if can_reroute %}
+                  <a href="{% url 'order_route' route.number %}">{% trans "Order" %}</a>
+                  <a href="{% url 'change_route' route.number %}">{% trans "Re-route" %}</a>
+                {% endif %}
               </td>
               <td>{{route.name}}</td>
               <td>{{route.description}}</td>

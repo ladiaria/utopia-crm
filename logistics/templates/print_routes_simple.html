@@ -19,7 +19,9 @@
 {% endblock %}
 
 {% block no_heading %}
-  <span onclick="window.print()" class="btn btn-primary float-right"><i class="fas fa-print"></i>{% trans "Print" %}</span>
+  {% if can_print %}
+    <span onclick="window.print()" class="btn btn-primary float-right"><i class="fas fa-print"></i>{% trans "Print" %}</span>
+  {% endif %}
   <h1>
     {% trans "Logistics" %} &raquo; <a href="{% url "list_routes" %}">{% trans "All routes" %}</a> &raquo;
     {% for route in route_list %}{% if forloop.counter > 1 %},&nbsp;{% endif %}{{ route }}{% endfor %}
@@ -30,7 +32,7 @@
 {% endblock %}
 
 {% block title %}
-  {% trans "Print routes" %}
+  {% if can_print %}{% trans "Print routes" %}{% else %}{% trans "Routes" %}{% endif %}
   {% for route in route_list %}{% if forloop.counter > 1 %},&nbsp;{% endif %}{{ route }}{% endfor %}
 {% endblock title %}
 
