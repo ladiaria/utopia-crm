@@ -83,9 +83,9 @@
               {% endif %}
               <th>{% trans "Address" %}</th>
               <th>{% trans "Complement" %}</th>
+              <th>{% trans "Message" %}</th>
+              <th>{% trans "Instructions" %}</th>
               {% if can_reroute %}
-                <th>{% trans "Message" %}</th>
-                <th>{% trans "Instructions" %}</th>
                 <th>
                   {% trans "Issue notes" %}
                   <br>
@@ -140,6 +140,8 @@
                            tabindex="{{ forloop.counter }}" />
                   </td>
                 {% else %}
+                  <td>{{ sp.label_message|default_if_none:'' }}</td>
+                  <td>{{ sp.special_instructions|default_if_none:'' }}</td>
                   <td>{{ sp.route.number|default_if_none:'' }}</td>
                   <td>
                     <a href="{% url 'new_scheduled_task_address_change' sp.subscription.contact.id %}"
