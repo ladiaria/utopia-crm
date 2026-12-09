@@ -117,36 +117,56 @@ class PartialPauseTaskForm(forms.Form):
 
 class NewAddressChangeScheduledTaskForm(forms.Form):
     date_1 = forms.DateField(
-        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"})
+        label=_("Date"),
+        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"}),
     )
     contact_address = forms.ModelChoiceField(
         Address.objects.all(),
+        label=_("Existing address"),
         required=False,
         widget=forms.Select(attrs={"class": "form-control"}),
     )
     new_address = forms.BooleanField(
         label=_("New address"), required=False, widget=forms.CheckboxInput(attrs={"class": "form-check-input"})
     )
-    new_address_1 = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
-    new_address_2 = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
-    new_address_city = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
-    new_address_state = forms.ModelChoiceField(
-        queryset=State.objects.all(), required=False, widget=forms.Select(attrs={"class": "form-control"})
+    new_address_1 = forms.CharField(
+        label=_("Address 1"), required=False, widget=forms.TextInput(attrs={"class": "form-control"})
     )
-    new_address_notes = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
+    new_address_2 = forms.CharField(
+        label=_("Address 2"), required=False, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
+    new_address_city = forms.CharField(
+        label=_("City"), required=False, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
+    new_address_state = forms.ModelChoiceField(
+        queryset=State.objects.all(),
+        label=_("State"),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+    new_address_notes = forms.CharField(
+        label=_("Notes"), required=False, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
     new_address_type = forms.ChoiceField(
+        label=_("Address type"),
         required=False,
         choices=ADDRESS_TYPE_CHOICES,
         widget=forms.Select(attrs={"class": "form-control"}),
     )
     activity_type = forms.ChoiceField(
+        label=_("Activity type"),
         widget=forms.Select(attrs={"class": "form-control"}),
         choices=get_activity_types(),
     )
     new_label_message = forms.CharField(
-        max_length=40, required=False, widget=forms.TextInput(attrs={"class": "form-control"})
+        label=_("Label message"),
+        max_length=40,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
     )
-    new_special_instructions = forms.CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
+    new_special_instructions = forms.CharField(
+        label=_("Special instructions"), required=False, widget=forms.TextInput(attrs={"class": "form-control"})
+    )
 
     def clean(self):
         new_address = self.cleaned_data.get("new_address")

@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-09 — CRM-27 Cambio de dirección: formulario en español y productos en una tabla; «Estado» pasa a «Departamento»
+
+- **El formulario para agendar un cambio de dirección sale en español** (CRM-27): «Tipo de actividad», «Dirección existente», «Ciudad», «Mensaje de etiqueta», etc., en lugar de los nombres en inglés
+- **Los productos para elegir se ven en una tabla** con producto, copias, dirección actual, ruta, mensaje de etiqueta e instrucciones especiales de cada uno, para saber qué tiene hoy cada producto antes de cambiarlo
+- **En todo el CRM, el campo del departamento de una dirección dice «Departamento»** en lugar de «Estado»: ficha del contacto, listado de contactos y su CSV, rutas y fusión de contactos
+- Deployment: no se requieren migraciones; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-09 — CRM-26 «Listar» también muestra el mensaje y las instrucciones
 
 - **En «Listar» de las rutas especiales se ven el mensaje y las instrucciones de cada producto** (CRM-26), en sólo lectura, como el resto de las columnas
