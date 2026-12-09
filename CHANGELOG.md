@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-07 — CRM-14 La función del próximo cambio de dirección, a mano para otros paquetes
+
+- **La función que busca el próximo cambio de dirección de un contacto** (la que usa «Rutear cambios de dirección» para mostrar la vuelta de la playa) pasa a las utilidades de logística, para que un paquete de customización la use. la diaria la usa para mostrar los cambios de dirección programados en sus planillas de rutas (CRM-14)
+- Las listas de cambios de dirección pendientes traen también la dirección y la suscripción de cada producto, sin una consulta por fila
+- No cambia nada en pantalla
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-08 — CRM-4 Pestaña «Tareas» de la ficha: cada pausa en una fila, con sus fechas
 
 - **Cada pausa ocupa una sola fila** (CRM-4), con su comienzo y su fin juntos: «Deja de recibir el 10/12 · Vuelve a recibir el 20/12», qué suscripción o productos frena y su estado: Programada, En curso o Terminada. Antes eran dos filas sueltas, «Comienzo de la pausa» y «Final de la pausa», sin nada que las uniera
