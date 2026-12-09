@@ -1,0 +1,152 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Corporate subscription" %}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Corporate subscription" %}: {{ corporate_subscription.contact.get_full_name }}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <a href="{% url "contact_detail" corporate_subscription.contact.id %}">{{ corporate_subscription.contact.get_full_name }}</a>
+        {% if corporate_subscription.active %}
+          <span class="badge badge-success ml-2">{% trans "Active" %}</span>
+        {% else %}
+          <span class="badge badge-secondary ml-2">{% trans "Inactive" %}</span>
+        {% endif %}
+      </h2>
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">{% trans "Products" %}</dt>
+        <dd class="col-sm-9">
+          {% for product in corporate_subscription.products.all %}
+            {{ product.name }}
+            {% if not forloop.last %},{% endif %}
+          {% empty %}
+            -
+          {% endfor %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Start date" %}</dt>
+        <dd class="col-sm-9">
+          {{ corporate_subscription.start_date|date:"d/m/Y" }}
+        </dd>
+        <dt class="col-sm-3">{% trans "End date" %}</dt>
+        <dd class="col-sm-9">
+          {% if corporate_subscription.end_date %}
+            {{ corporate_subscription.end_date|date:"d/m/Y" }}
+          {% else %}
+            {% trans "No end date" %}
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Frequency" %}</dt>
+        <dd class="col-sm-9">
+          {% blocktrans count months=corporate_subscription.frequency %}{{ months }} month{% plural %}{{ months }} months{% endblocktrans %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Price" %}</dt>
+        <dd class="col-sm-9">
+          {% if corporate_subscription.override_price %}
+            {{ corporate_subscription.override_price }}
+          {% else %}
+            {% trans "By products" %}
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Payment type" %}</dt>
+        <dd class="col-sm-9">
+          {{ corporate_subscription.get_payment_type_display|default_if_none:"-" }}
+        </dd>
+        <dt class="col-sm-3">{% trans "Next billing" %}</dt>
+        <dd class="col-sm-9">
+          {% if corporate_subscription.next_billing and corporate_subscription.next_billing < today %}
+            <span class="text-danger">{{ corporate_subscription.next_billing|date:"d/m/Y" }}</span>
+          {% else %}
+            {{ corporate_subscription.next_billing|date:"d/m/Y"|default:"-" }}
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Contracted subscriptions" %}</dt>
+        <dd class="col-sm-9">
+          {{ corporate_subscription.number_of_subscriptions }}
+        </dd>
+        <dt class="col-sm-3">{% trans "Free slots" %}</dt>
+        <dd class="col-sm-9">
+          {{ available_slots }}
+        </dd>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{% trans "Active affiliates" %} ({{ active_affiliates|length }})</h3>
+      {% if corporate_subscription.active and available_slots > 0 %}
+        <div class="card-tools">
+          <a href="{% url "add_affiliate_subscription" corporate_subscription.id %}"
+             class="btn btn-sm btn-success">
+            <i class="fas fa-user-plus"></i> {% trans "Add Affiliate" %}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr>
+            <th>{% trans "Contact" %}</th>
+            <th>{% trans "Start date" %}</th>
+            <th>{% trans "End date" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for affiliate in active_affiliates %}
+            <tr>
+              <td>
+                <a href="{% url "contact_detail" affiliate.contact.id %}">{{ affiliate.contact.get_full_name }}</a>
+              </td>
+              <td>{{ affiliate.start_date|date:"d/m/Y" }}</td>
+              <td>{{ affiliate.end_date|date:"d/m/Y"|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3" class="text-center text-muted">{% trans "This corporate subscription has no active affiliates." %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if inactive_affiliates %}
+    <div class="card collapsed-card">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "Affiliates that already ended" %} ({{ inactive_affiliates|length }})</h3>
+        <div class="card-tools">
+          <button type="button" class="btn btn-tool" data-card-widget="collapse">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "Contact" %}</th>
+              <th>{% trans "Start date" %}</th>
+              <th>{% trans "End date" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for affiliate in inactive_affiliates %}
+              <tr>
+                <td>
+                  <a href="{% url "contact_detail" affiliate.contact.id %}">{{ affiliate.contact.get_full_name }}</a>
+                </td>
+                <td>{{ affiliate.start_date|date:"d/m/Y" }}</td>
+                <td>{{ affiliate.end_date|date:"d/m/Y"|default:"-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+{% endblock content %}

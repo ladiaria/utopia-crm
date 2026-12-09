@@ -36,8 +36,6 @@ from support.views import (
     campaign_statistics_per_seller,
     seller_performance_by_time,
     unsubscription_statistics,
-    release_seller_contacts,
-    release_seller_contacts_by_campaign,
     scheduled_task_filter,
     edit_address_complementary_information,
     upload_do_not_call_numbers,
@@ -58,6 +56,12 @@ from support.views.all_views import (
 )
 from support.views.campaign_management import bulk_delete_campaign_status, campaign_management_menu
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
+from support.views.community_manager_release import CommunityManagerReleaseIssuesView
+from support.views.seller_offboarding import (
+    ReleaseSellerContactsByCampaignView,
+    SellerOffboardingConfirmView,
+    SellerOffboardingListView,
+)
 
 from django.urls import path, re_path
 
@@ -118,6 +122,11 @@ urlpatterns = [
         name="community_manager_assign",
     ),
     path("community_manager/overview/", CommunityManagerOverviewView.as_view(), name="community_manager_overview"),
+    path(
+        "community_manager/release/<int:user_id>/",
+        CommunityManagerReleaseIssuesView.as_view(),
+        name="community_manager_release_issues",
+    ),
     path("list_issues/", IssueListView.as_view(), name="list_issues"),
     path("bulk_reassign_issue_status/", bulk_reassign_issue_status, name="bulk_reassign_issue_status"),
     path("invoicing_issues/", invoicing_issues, name="invoicing_issues"),
@@ -183,16 +192,20 @@ urlpatterns = [
     ),
     path("campaign_statistics/performance_by_time/", seller_performance_by_time, name="seller_performance_by_time"),
     path("unsubscription_statistics/", unsubscription_statistics, name="unsubscription_statistics"),
-    path("release_seller_contacts/", release_seller_contacts, name="release_seller_contacts"),
-    re_path(r"^release_seller_contacts/(\d+)/$", release_seller_contacts, name="release_seller_contacts"),
+    path("release_seller_contacts/", SellerOffboardingListView.as_view(), name="release_seller_contacts"),
+    path(
+        "release_seller_contacts/<int:seller_id>/",
+        SellerOffboardingConfirmView.as_view(),
+        name="release_seller_contacts",
+    ),
     path(
         "release_seller_contacts_by_campaign/<int:seller_id>/",
-        release_seller_contacts_by_campaign,
+        ReleaseSellerContactsByCampaignView.as_view(),
         name="release_seller_contacts_by_campaign",
     ),
     path(
         "release_seller_contacts_by_campaign/<int:seller_id>/<int:campaign_id>/",
-        release_seller_contacts_by_campaign,
+        ReleaseSellerContactsByCampaignView.as_view(),
         name="release_seller_contacts_by_campaign",
     ),
     path("scheduled_task_filter/", scheduled_task_filter, name="scheduled_task_filter"),
@@ -260,6 +273,16 @@ urlpatterns = [
         "contacts/<int:contact_id>/corporate-subscription/new/",
         views.CorporateSubscriptionCreateView.as_view(),
         name="create_corporate_subscription",
+    ),
+    path(
+        "corporate-subscriptions/",
+        views.CorporateSubscriptionListView.as_view(),
+        name="corporate_subscription_list",
+    ),
+    path(
+        "corporate-subscriptions/<int:subscription_id>/",
+        views.CorporateSubscriptionDetailView.as_view(),
+        name="corporate_subscription_detail",
     ),
     path(
         "subscription/<int:subscription_id>/affiliate/new/",

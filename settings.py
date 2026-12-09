@@ -227,7 +227,8 @@ ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN = False
 # Useful when you explicitly require to send the invoices via logistics
 REQUIRE_ROUTE_FOR_BILLING = False
 
-# Route numbers to ignore the billing of subscriptions which main route is included in this list
+# Route numbers whose products are not billed (only with REQUIRE_ROUTE_FOR_BILLING): products that are not delivered.
+# The rest of the subscription is billed; a subscription with all its products in these routes is not.
 EXCLUDE_ROUTES_FROM_BILLING_LIST = []
 
 # Route numbers to allow sellers to have contacts with products having these particular routes

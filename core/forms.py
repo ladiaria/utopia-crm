@@ -7,6 +7,7 @@ from django import forms
 from django.core.mail import mail_managers
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from util.email_typosquash import clean_email as email_typosquash_clean, replacement_request_add
@@ -360,7 +361,39 @@ class SubscriptionAdminForm(forms.ModelForm):
             self.add_error("payment_type", _("Promotion subscriptions must not have a payment type"))
         if subscription_type == "P" and not end_date:
             self.add_error("end_date", _("Promotion subscriptions must have an end date"))
+        self.clean_corporate_type_change(subscription_type)
         return cleaned_data
+
+    def clean_corporate_type_change(self, subscription_type):
+        """
+        A corporate subscription is born corporate, from the contact, and its affiliates from it: an existing
+        subscription can't become either. Nor can a corporate one with active affiliates stop being corporate, it would
+        leave them without a parent.
+        """
+        original_type = self.instance.type if self.instance.pk else None
+        if not original_type or subscription_type == original_type:
+            return
+        if subscription_type in ("C", "A"):
+            message = _(
+                "A subscription can't be changed to corporate or affiliate. A corporate subscription is created as "
+                "such from the contact, with \"Create corporate subscription\", and its affiliates from it."
+            )
+        elif original_type == "C" and self.instance.affiliate_subscriptions.filter(active=True).exists():
+            message = _(
+                "This corporate subscription has active affiliates: it can't stop being corporate while they are "
+                "active."
+            )
+        else:
+            return
+        docs_url = getattr(settings, "CORPORATE_SUBSCRIPTION_DOCS_URL", None)
+        if docs_url:
+            message = format_html(
+                '{} <a href="{}" target="_blank">{}</a>',
+                message,
+                docs_url,
+                _("What a corporate subscription is and who it is for"),
+            )
+        self.add_error("type", message)
 
     def __init__(self, *args, **kwargs):
         super(SubscriptionAdminForm, self).__init__(*args, **kwargs)

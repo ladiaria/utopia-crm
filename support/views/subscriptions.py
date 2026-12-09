@@ -3,7 +3,6 @@ import json
 from datetime import date, datetime, time, timedelta
 
 import pandas as pd
-from dateutil.relativedelta import relativedelta
 from django import forms
 from django.conf import settings
 from django.contrib import messages
@@ -845,9 +844,30 @@ def reactivate_subscription(request, subscription_id):
     )
 
 
+def corporate_replacement_redirect(request, subscription):
+    """
+    A corporate subscription and its affiliates can only be fully unsubscribed: the flows that replace a subscription
+    with a new one (partial unsubscription, product change, additional product, retention) are not allowed on them.
+    Returns the redirect to the contact with an error, or None if the flow can go on.
+    """
+    if subscription.type not in ("C", "A"):
+        return None
+    messages.error(
+        request,
+        _(
+            "A corporate subscription, or an affiliate one, can only be fully unsubscribed. To change its products, "
+            "unsubscribe it and create a new one."
+        ),
+    )
+    return HttpResponseRedirect(reverse("contact_detail", args=[subscription.contact_id]))
+
+
 @staff_member_required
 def partial_unsubscription(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     if old_subscription.is_obsolete():
         messages.warning(request, _("WARNING: This subscription has already been closed"))
         return HttpResponseRedirect(reverse("contact_detail", args=[old_subscription.contact.id]))
@@ -993,6 +1013,9 @@ def new_products_from_post(request, form, contact):
 @staff_member_required
 def product_change(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     if old_subscription.is_obsolete():
         messages.warning(request, _("WARNING: This subscription has already been closed"))
         return HttpResponseRedirect(reverse("contact_detail", args=[old_subscription.contact.id]))
@@ -1115,6 +1138,9 @@ def product_change(request, subscription_id):
 @staff_member_required
 def book_additional_product(request, subscription_id):
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
     from_seller_console = "url" in request.GET
     if old_subscription.frequency != 1:
         messages.error(request, "La periodicidad de la suscripción debe ser mensual")
@@ -1248,6 +1274,9 @@ def add_retention_discount(request, subscription_id):
     Similar to product_change but focused on retention scenarios.
     """
     old_subscription = get_object_or_404(Subscription, pk=subscription_id)
+    corporate_redirect = corporate_replacement_redirect(request, old_subscription)
+    if corporate_redirect:
+        return corporate_redirect
 
     # Get existing retention discounts to exclude (only show discounts not already applied)
     existing_discount_ids = old_subscription.products.filter(
@@ -1956,12 +1985,13 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
         if self.corporate_subscription.type != "C":
             messages.error(request, "Esta suscripción no es corporativa")
             return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
+        # An affiliate lasts as long as its corporate subscription: an inactive one can't have new ones
+        if not self.corporate_subscription.active:
+            messages.error(request, "Esta suscripción corporativa no está activa")
+            return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
 
-        # Check the affiliate limit
-        current_affiliates = (
-            Subscription.objects.filter(parent_subscription=self.corporate_subscription).count() + 1
-        )  # Include the parent subscription
-        if current_affiliates >= self.corporate_subscription.number_of_subscriptions:
+        # Check the affiliate limit (only active affiliates take a slot)
+        if self.corporate_subscription.get_available_affiliate_slots() <= 0:
             messages.error(request, "Ya se ha alcanzado el límite de suscripciones afiliadas")
             return HttpResponseRedirect(reverse("contact_detail", args=[self.corporate_subscription.contact.id]))
 
@@ -1985,7 +2015,6 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
     def get_context_data(self, **kwargs):
         """Add subscription details to the template context."""
         context = super().get_context_data(**kwargs)
-        current_affiliates = Subscription.objects.filter(parent_subscription=self.corporate_subscription).count() + 1
         affiliate_subscriptions = Subscription.objects.filter(
             parent_subscription=self.corporate_subscription,
             type="A",
@@ -1994,8 +2023,8 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
         context.update(
             {
                 'corporate_subscription': self.corporate_subscription,
-                'current_affiliates': current_affiliates,
-                'available_slots': self.corporate_subscription.number_of_subscriptions - current_affiliates,
+                'current_affiliates': self.corporate_subscription.get_used_affiliate_slots(),
+                'available_slots': self.corporate_subscription.get_available_affiliate_slots(),
                 'affiliate_subscriptions': affiliate_subscriptions,
             }
         )
@@ -2003,10 +2032,7 @@ class AffiliateSubscriptionCreateView(LoginRequiredMixin, BreadcrumbsMixin, Crea
 
     def get_initial(self):
         initial = super().get_initial()
-        start_date = now().date()
-        end_date = start_date + relativedelta(months=self.product.duration_months)
-        initial['start_date'] = start_date.strftime("%Y-%m-%d")
-        initial['end_date'] = end_date.strftime("%Y-%m-%d")
+        initial['start_date'] = now().date().strftime("%Y-%m-%d")
         return initial
 
     def get_success_url(self):

@@ -35,6 +35,7 @@ from .labels import LogisticsLabel, LogisticsLabel96x30, Roll, Roll96x30
 from .filters import OrderRouteFilter, AddressGeorefFilter
 from .utils import (
     create_issue_for_special_route,
+    excluded_routes_summary,
     next_address_changes,
     pending_address_changes,
     with_paper_products,
@@ -654,6 +655,7 @@ def list_routes(request):
         "list_routes.html",
         {
             "route_list": route_list,
+            "excluded_routes": excluded_routes_summary(),
         },
     )
 

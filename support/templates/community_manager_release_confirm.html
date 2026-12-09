@@ -1,0 +1,215 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Release issues" %} - {{ target_user.get_full_name|default:target_user.username }}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Team overview" %}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card card-outline card-warning">
+        <div class="card-header">
+          <h2 class="card-title">
+            {% blocktrans with name=target_user.get_full_name|default:target_user.username %}Confirm releasing open issues of {{ name }}{% endblocktrans %}
+            <small class="text-muted ml-1">({{ target_user.username }})</small>
+            {% if not target_user.is_active %}
+              <span class="badge badge-danger ml-2">{% trans "Inactive" %}</span>
+            {% elif not is_in_gdc_team %}
+              <span class="badge badge-warning ml-2">{% trans "No console permission" %}</span>
+            {% endif %}
+          </h2>
+        </div>
+        <div class="card-body">
+          {% if selection_error %}
+            <div class="alert alert-danger">
+              <i class="icon fas fa-exclamation-triangle"></i>
+              {{ selection_error }}
+            </div>
+          {% endif %}
+          <form method="post" id="release-issues-form">
+            {% csrf_token %}
+            {% if breakdown.total %}
+              <input type="hidden" name="selection_mode" value="1">
+              <table class="table table-sm table-bordered">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width: 2.5rem">
+                      <input type="checkbox"
+                             id="select-all-issues"
+                             {% if selected_keys is None %}checked{% endif %}
+                             aria-label="{% trans 'Select all' %}">
+                    </th>
+                    <th>{% trans "Category / Subcategory" %}</th>
+                    <th class="text-center">{% trans "Overdue" %}</th>
+                    <th class="text-center">{% trans "Today" %}</th>
+                    <th class="text-center">{% trans "Future" %}</th>
+                    <th class="text-center">{% trans "No date" %}</th>
+                    <th class="text-center">{% trans "Total" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cat in breakdown.categories %}
+                    <tr class="table-secondary font-weight-bold">
+                      <td class="text-center">
+                        <input type="checkbox"
+                               class="category-checkbox"
+                               data-category-index="{{ forloop.counter0 }}"
+                               {% if selected_keys is None %}checked{% endif %}
+                               aria-label="{{ cat.name }}">
+                      </td>
+                      <td>
+                        <i class="fas fa-folder-open text-muted mr-1"></i>
+                        {{ cat.name }}
+                      </td>
+                      <td class="text-center">{{ cat.overdue }}</td>
+                      <td class="text-center">{{ cat.today_count }}</td>
+                      <td class="text-center">{{ cat.future }}</td>
+                      <td class="text-center">{{ cat.no_date }}</td>
+                      <td class="text-center">{{ cat.total }}</td>
+                    </tr>
+                    {% for sub in cat.subcategories %}
+                      <tr>
+                        <td class="text-center">
+                          <input type="checkbox"
+                                 class="subcategory-checkbox"
+                                 name="selection"
+                                 value="{{ sub.selection_key }}"
+                                 data-category-index="{{ forloop.parentloop.counter0 }}"
+                                 data-overdue="{{ sub.overdue }}"
+                                 data-today="{{ sub.today_count }}"
+                                 data-future="{{ sub.future }}"
+                                 data-no-date="{{ sub.no_date }}"
+                                 data-total="{{ sub.total }}"
+                                 {% if selected_keys is None or sub.selection_key in selected_keys %}checked{% endif %}
+                                 aria-label="{{ sub.name }}">
+                        </td>
+                        <td class="pl-4">
+                          <i class="fas fa-tag text-muted mr-1"></i>
+                          {{ sub.name }}
+                        </td>
+                        <td class="text-center">{{ sub.overdue }}</td>
+                        <td class="text-center">{{ sub.today_count }}</td>
+                        <td class="text-center">{{ sub.future }}</td>
+                        <td class="text-center">{{ sub.no_date }}</td>
+                        <td class="text-center">{{ sub.total }}</td>
+                      </tr>
+                    {% endfor %}
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr class="font-weight-bold">
+                    <td></td>
+                    <td>{% trans "Total to release" %}</td>
+                    <td class="text-center" id="selected-overdue">{{ breakdown.overdue }}</td>
+                    <td class="text-center" id="selected-today">{{ breakdown.today_count }}</td>
+                    <td class="text-center" id="selected-future">{{ breakdown.future }}</td>
+                    <td class="text-center" id="selected-no-date">{{ breakdown.no_date }}</td>
+                    <td class="text-center" id="selected-total">{{ breakdown.total }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            {% else %}
+              <div class="alert alert-info">
+                <i class="icon fas fa-info-circle"></i>
+                {% trans "This user has no open issues assigned." %}
+              </div>
+            {% endif %}
+            <div class="callout callout-info mt-3">
+              <h5 class="mb-2">
+                <i class="icon fas fa-info-circle"></i> {% trans "What will happen when you confirm" %}
+              </h5>
+              <ul class="mb-0">
+                <li>
+                  <strong>{% trans "Selected open issues (non-terminal):" %}</strong>
+                  {% trans "their assignee is removed so they return to the unassigned pool in the community manager dashboard to be redistributed. Each change is recorded in the issue's history. Unchecked categories or subcategories remain assigned to this user." %}
+                </li>
+                <li>
+                  <strong>{% trans "What is left untouched:" %}</strong>
+                  {% trans "resolved or closed issues (terminal statuses remain credited to this user), the issue manager, and the user's account, groups, and permissions (deactivating a user is still done in Django Admin)." %}
+                </li>
+              </ul>
+            </div>
+            <div class="form-group text-right mb-0">
+              <a href="{% url 'community_manager_overview' %}" class="btn btn-default">{% trans "Back" %}</a>
+              {% if breakdown.total %}
+                <button type="submit" id="confirm-release-btn" class="btn btn-warning ml-2">
+                  <i class="fas fa-user-minus mr-1"></i> {% trans "Confirm release" %} (<span id="confirm-release-count">{{ breakdown.total }}</span>)
+                </button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}
+{% block extra_js %}
+  <script>
+  $(function () {
+    function updateSelectionState() {
+      var overdue = 0;
+      var today = 0;
+      var future = 0;
+      var noDate = 0;
+      var total = 0;
+      var allSubboxes = $('.subcategory-checkbox');
+
+      allSubboxes.each(function () {
+        var $cb = $(this);
+        var $row = $cb.closest('tr');
+        if ($cb.prop('checked')) {
+          $row.removeClass('text-muted');
+          overdue += parseInt($cb.data('overdue'), 10) || 0;
+          today += parseInt($cb.data('today'), 10) || 0;
+          future += parseInt($cb.data('future'), 10) || 0;
+          noDate += parseInt($cb.data('no-date'), 10) || 0;
+          total += parseInt($cb.data('total'), 10) || 0;
+        } else {
+          $row.addClass('text-muted');
+        }
+      });
+
+      $('.category-checkbox').each(function () {
+        var idx = $(this).data('category-index');
+        var $subs = $('.subcategory-checkbox[data-category-index="' + idx + '"]');
+        var checkedCount = $subs.filter(':checked').length;
+        $(this).prop('checked', checkedCount > 0 && checkedCount === $subs.length);
+        $(this).prop('indeterminate', checkedCount > 0 && checkedCount < $subs.length);
+      });
+
+      var totalSubs = allSubboxes.length;
+      var totalChecked = allSubboxes.filter(':checked').length;
+      $('#select-all-issues')
+        .prop('checked', totalSubs > 0 && totalChecked === totalSubs)
+        .prop('indeterminate', totalChecked > 0 && totalChecked < totalSubs);
+
+      $('#selected-overdue').text(overdue);
+      $('#selected-today').text(today);
+      $('#selected-future').text(future);
+      $('#selected-no-date').text(noDate);
+      $('#selected-total').text(total);
+      $('#confirm-release-count').text(total);
+      $('#confirm-release-btn').prop('disabled', total === 0);
+    }
+
+    $('#select-all-issues').on('change', function () {
+      var checked = $(this).prop('checked');
+      $('.subcategory-checkbox').prop('checked', checked);
+      updateSelectionState();
+    });
+
+    $('.category-checkbox').on('change', function () {
+      var idx = $(this).data('category-index');
+      var checked = $(this).prop('checked');
+      $('.subcategory-checkbox[data-category-index="' + idx + '"]').prop('checked', checked);
+      updateSelectionState();
+    });
+
+    $('.subcategory-checkbox').on('change', updateSelectionState);
+
+    updateSelectionState();
+  });
+  </script>
+{% endblock extra_js %}

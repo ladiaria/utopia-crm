@@ -12,7 +12,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from core.models import Address
+from core.models import Address, State
 from support.forms import SugerenciaGeorefForm
 
 from tests.factory import create_contact
@@ -121,3 +121,78 @@ class TestAddressWithNoType(TestCase):
         self.assertEqual(response.status_code, 302)
         self.address.refresh_from_db()
         self.assertEqual((self.address.address_1, self.address.address_type), ("Street 10", "physical"))
+
+
+# What direcciones.ide.uy "find" answered for Doctor Luis Alberto Surraco 2273: no such door, a nearby one instead.
+SURRACO_2407 = {
+    "type": "CALLEyPORTAL",
+    "idCalle": 10442,
+    "nomVia": "DOCTOR LUIS ALBERTO SURRACO",
+    "idLocalidad": 3180,
+    "localidad": "MONTEVIDEO",
+    "idDepartamento": 1,
+    "departamento": "MONTEVIDEO",
+    "portalNumber": 2407,
+    "lat": -34.88546707649728,
+    "lng": -56.16461437661578,
+    "stateMsg": "Aproximado",
+}
+SUGERENCIA = "Doctor Luis Alberto Surraco 2273, Apt 402|10442|3180|2273"
+
+
+@override_settings(
+    GEOREF_SERVICES=True,
+    SERVICIO_DIRECCION_AUTOCOMPLETADO="http://georef.test/autocompletar",
+    SERVICIO_BUSQUEDA_DIRECCION="http://georef.test/find",
+)
+class TestChooseSuggestion(TestCase):
+    """
+    Choosing a suggestion on "Nueva dirección". When the autocomplete service timed out and "find" answered, the
+    lookup returned an error string that the view read as an address: a 500 (CRM-17).
+    """
+
+    def setUp(self):
+        User.objects.create_superuser(username="agent", password="x")
+        self.client.login(username="agent", password="x")
+        self.contact = create_contact(name="Suggestion", phone="099111999")
+        # No fixture of the base has the departments: this is the one the suggestion points at.
+        State.objects.create(name="Montevideo")
+        self.url = reverse("agregar_direccion", args=[self.contact.id])
+
+    def choose(self, find_answer):
+        with mock.patch("util.location_utils._georef_get", return_value=find_answer) as georef_get:
+            response = self.client.post(self.url, {"sugerencias": SUGERENCIA}, follow=True)
+        # Only "find": asking the autocomplete service again added nothing and could time out on its own
+        georef_get.assert_called_once()
+        self.assertEqual(georef_get.call_args.args[0], "http://georef.test/find")
+        return response
+
+    def test_the_service_down_is_said_instead_of_a_500(self):
+        response = self.choose(None)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "El servicio de direcciones no respondió")
+        self.assertNotContains(response, "El departamento de la dirección sugerida")
+
+    def test_the_exact_door_brings_its_coordinates(self):
+        exacta = dict(SURRACO_2407, portalNumber=2273, lat=-34.886, lng=-56.165, stateMsg="")
+        response = self.choose([SURRACO_2407, exacta])
+        initial = response.context["form"].initial
+        self.assertEqual(initial["address_1"], "Doctor Luis Alberto Surraco 2273, Apt 402")
+        self.assertEqual(initial["city"], "Montevideo")
+        self.assertEqual((initial["latitude"], initial["longitude"]), (-34.886, -56.165))
+        self.assertEqual((response.context["lat"], response.context["lng"]), (-34.886, -56.165))
+
+    def test_a_nearby_door_keeps_the_chosen_number_and_brings_no_coordinates(self):
+        # The merge with the autocomplete answer used to leave NaN coordinates here
+        response = self.choose([SURRACO_2407])
+        initial = response.context["form"].initial
+        self.assertEqual(initial["address_1"], "Doctor Luis Alberto Surraco 2273, Apt 402")
+        self.assertEqual(initial["city"], "Montevideo")
+        self.assertIsNone(initial["latitude"])
+        self.assertIsNone(initial["longitude"])
+        self.assertIsNone(response.context["lat"])
+
+    def test_an_unknown_street_is_not_a_service_down(self):
+        response = self.choose([])
+        self.assertContains(response, "El departamento de la dirección sugerida no es válido")
+        self.assertNotContains(response, "El servicio de direcciones no respondió")

@@ -107,6 +107,13 @@ from support.models import (
     ATTENDANCE_STATUS_ABSENT,
     ATTENDANCE_STATUS_PRESENT,
 )
+from support.services.community_issues import (
+    build_user_issues_breakdown,
+    get_gdc_users,
+    is_admin,
+    open_issues_assigned_to,
+    outside_team_open_issues,
+)
 
 now = datetime.now()
 
@@ -243,8 +250,17 @@ def list_campaigns_with_no_seller(request):
         count=Count(
             "contactcampaignstatus",
             filter=no_seller
-            & Q(contactcampaignstatus__campaign_resolution=None)
-            & ~Q(contactcampaignstatus__status__in=(6, 7)),
+            & Q(contactcampaignstatus__status__in=core_choices.RELEASABLE_CAMPAIGN_STATUSES)
+            & ~Q(
+                contactcampaignstatus__status__in=(
+                    core_choices.CAMPAIGN_STATUS.SWITCH_TO_MORNING,
+                    core_choices.CAMPAIGN_STATUS.SWITCH_TO_AFTERNOON,
+                )
+            )
+            & (
+                Q(contactcampaignstatus__campaign_resolution__isnull=True)
+                | ~Q(contactcampaignstatus__campaign_resolution__in=core_choices.CLOSED_CAMPAIGN_RESOLUTIONS)
+            ),
         ),
         morning=Count("contactcampaignstatus", filter=no_seller & Q(contactcampaignstatus__status=6)),
         afternoon=Count("contactcampaignstatus", filter=no_seller & Q(contactcampaignstatus__status=7)),
@@ -516,60 +532,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
 
 
 assign_seller = AssignSellerView.as_view()
-
-
-@login_required
-def release_seller_contacts(request, seller_id=None):
-    """
-    Releases all the unworked contacts from a seller to allow them to be assigned to other sellers.
-    """
-    seller_qs = (
-        Seller.objects.filter(contactcampaignstatus__status=1)
-        .annotate(campaign_contacts=Count("contactcampaignstatus"))
-        .filter(campaign_contacts__gte=1)
-    )
-
-    if seller_id:
-        seller = get_object_or_404(Seller, pk=seller_id)
-        seller.contactcampaignstatus_set.filter(status__lt=4).update(seller=None)
-        messages.success(request, f"Los contactos de {seller} fueron liberados")
-        return HttpResponseRedirect(reverse("release_seller_contacts"))
-    else:
-        for seller in seller_qs:
-            seller.contacts_not_worked = seller.contactcampaignstatus_set.filter(status__lt=4).count()
-        return render(
-            request,
-            "release_seller_contacts.html",
-            {
-                "seller_list": seller_qs,
-                "breadcrumbs": [
-                    {"url": reverse("home"), "label": _("Home")},
-                    {"url": reverse("campaign_management"), "label": _("Campaign Management")},
-                    {"label": _("Release seller contacts"), "url": reverse("release_seller_contacts")},
-                ],
-            },
-        )
-
-
-@staff_member_required
-def release_seller_contacts_by_campaign(request, seller_id, campaign_id=None):
-    seller_obj = get_object_or_404(Seller, pk=seller_id)
-    active_campaigns = seller_obj.get_active_campaigns()
-    if campaign_id:
-        campaign_obj = get_object_or_404(Campaign, pk=campaign_id)
-        seller_obj.contactcampaignstatus_set.filter(status__lt=4, campaign=campaign_obj).update(seller=None)
-        messages.success(request, f"Los contactos de {seller_obj} fueron liberados de la campaña {campaign_obj.name}")
-        return HttpResponseRedirect(reverse("release_seller_contacts"))
-    else:
-        for campaign in active_campaigns:
-            campaign.contacts_not_worked = campaign.contactcampaignstatus_set.filter(
-                status__lt=4, seller=seller_obj
-            ).count()
-        return render(
-            request,
-            "release_seller_contacts_by_campaign.html",
-            {"active_campaigns": active_campaigns, "seller": seller_obj},
-        )
 
 
 @login_required
@@ -1189,16 +1151,7 @@ class CommunityManagerOverviewView(PermissionRequiredMixin, LoginRequiredMixin, 
         ]
 
     def _get_gdc_users(self):
-        return (
-            User.objects.filter(
-                user_permissions__codename='can_access_community_console',
-                is_active=True,
-            ).distinct()
-            | User.objects.filter(
-                groups__permissions__codename='can_access_community_console',
-                is_active=True,
-            ).distinct()
-        )
+        return get_gdc_users()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1206,7 +1159,8 @@ class CommunityManagerOverviewView(PermissionRequiredMixin, LoginRequiredMixin, 
         yesterday = today - timedelta(days=1)
         tomorrow = today + timedelta(days=1)
 
-        gdc_users = self._get_gdc_users().order_by('username')
+        gdc_users = list(self._get_gdc_users().order_by('username'))
+        gdc_user_ids = [user.pk for user in gdc_users]
 
         team_data = []
         grand_totals = {'overdue': 0, 'today_count': 0, 'future': 0, 'no_date': 0, 'total': 0}
@@ -1214,89 +1168,44 @@ class CommunityManagerOverviewView(PermissionRequiredMixin, LoginRequiredMixin, 
         category_dict = dict(get_issue_categories())
 
         for user in gdc_users:
-            user_issues = (
-                Issue.objects.filter(
-                    assigned_to=user,
-                )
-                .exclude(
-                    status__is_terminal=True,
-                )
-                .select_related('sub_category', 'status')
+            breakdown = build_user_issues_breakdown(
+                open_issues_assigned_to(user),
+                today=today,
+                category_dict=category_dict,
             )
-
-            overdue = user_issues.filter(next_action_date__lt=today).count()
-            today_count = user_issues.filter(next_action_date=today).count()
-            future = user_issues.filter(next_action_date__gt=today).count()
-            no_date = user_issues.filter(next_action_date__isnull=True).count()
-            total = user_issues.count()
-
-            # Per-category/subcategory breakdown for this user
-            breakdown_data = (
-                user_issues.values('category', 'sub_category__id', 'sub_category__name')
-                .annotate(
-                    overdue=Count('id', filter=Q(next_action_date__lt=today)),
-                    today_count=Count('id', filter=Q(next_action_date=today)),
-                    future=Count('id', filter=Q(next_action_date__gt=today)),
-                    no_date=Count('id', filter=Q(next_action_date__isnull=True)),
-                    total=Count('id'),
-                )
-                .order_by('category', 'sub_category__name')
-            )
-
-            user_categories = {}
-            for row in breakdown_data:
-                cat_key = row['category'] or ''
-                if cat_key not in user_categories:
-                    user_categories[cat_key] = {
-                        'name': category_dict.get(cat_key, _("Uncategorized")),
-                        'key': cat_key,
-                        'subcategories': [],
-                        'overdue': 0,
-                        'today_count': 0,
-                        'future': 0,
-                        'no_date': 0,
-                        'total': 0,
-                    }
-                cat = user_categories[cat_key]
-                cat['subcategories'].append(
-                    {
-                        'id': row['sub_category__id'],
-                        'name': row['sub_category__name'] or _("No subcategory"),
-                        'overdue': row['overdue'],
-                        'today_count': row['today_count'],
-                        'future': row['future'],
-                        'no_date': row['no_date'],
-                        'total': row['total'],
-                    }
-                )
-                cat['overdue'] += row['overdue']
-                cat['today_count'] += row['today_count']
-                cat['future'] += row['future']
-                cat['no_date'] += row['no_date']
-                cat['total'] += row['total']
-
-            sorted_user_categories = sorted(user_categories.values(), key=lambda c: c['name'])
 
             team_data.append(
                 {
                     'user': user,
-                    'overdue': overdue,
-                    'today_count': today_count,
-                    'future': future,
-                    'no_date': no_date,
-                    'total': total,
-                    'categories': sorted_user_categories,
+                    'overdue': breakdown['overdue'],
+                    'today_count': breakdown['today_count'],
+                    'future': breakdown['future'],
+                    'no_date': breakdown['no_date'],
+                    'total': breakdown['total'],
+                    'categories': breakdown['categories'],
                 }
             )
 
-            grand_totals['overdue'] += overdue
-            grand_totals['today_count'] += today_count
-            grand_totals['future'] += future
-            grand_totals['no_date'] += no_date
-            grand_totals['total'] += total
+            grand_totals['overdue'] += breakdown['overdue']
+            grand_totals['today_count'] += breakdown['today_count']
+            grand_totals['future'] += breakdown['future']
+            grand_totals['no_date'] += breakdown['no_date']
+            grand_totals['total'] += breakdown['total']
+
+        outside_team_data = outside_team_open_issues(gdc_user_ids, today=today)
+        outside_team_totals = {
+            'overdue': sum(row['overdue'] for row in outside_team_data),
+            'today_count': sum(row['today_count'] for row in outside_team_data),
+            'future': sum(row['future'] for row in outside_team_data),
+            'no_date': sum(row['no_date'] for row in outside_team_data),
+            'total': sum(row['total'] for row in outside_team_data),
+        }
 
         context['team_data'] = team_data
         context['grand_totals'] = grand_totals
+        context['outside_team_data'] = outside_team_data
+        context['outside_team_totals'] = outside_team_totals
+        context['can_release_issues'] = is_admin(self.request.user)
         context['today'] = today
         context['yesterday'] = yesterday
         context['tomorrow'] = tomorrow

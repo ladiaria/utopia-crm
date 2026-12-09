@@ -157,6 +157,31 @@ def unrouted_address_changes():
     return [task for task in with_paper_products(pending_address_changes()) if not task.routed]
 
 
+def products_in_excluded_routes():
+    """
+    The products of active subscriptions in a route of EXCLUDE_ROUTES_FROM_BILLING_LIST: they are not delivered and
+    not billed until logistics moves them to a real route.
+    """
+    from core.models import SubscriptionProduct
+
+    return SubscriptionProduct.objects.filter(
+        route_id__in=getattr(settings, "EXCLUDE_ROUTES_FROM_BILLING_LIST", []), subscription__active=True
+    )
+
+
+def excluded_routes_summary():
+    """Each route of EXCLUDE_ROUTES_FROM_BILLING_LIST with how many products are in it, in route order."""
+    from django.db.models import Count, Q
+
+    from logistics.models import Route
+
+    return Route.objects.filter(number__in=getattr(settings, "EXCLUDE_ROUTES_FROM_BILLING_LIST", [])).annotate(
+        products_count=Count(
+            "subscriptionproduct", filter=Q(subscriptionproduct__subscription__active=True), distinct=True
+        )
+    ).order_by("number")
+
+
 def create_issue_for_special_route(
     subscription,
     route_number=None,

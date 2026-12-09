@@ -155,21 +155,24 @@
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th style="width: 25%">{% trans "Team member" %}</th>
-              <th class="text-center" style="width: 15%">
+              <th style="width: 22%">{% trans "Team member" %}</th>
+              <th class="text-center" style="width: 12%">
                 <span class="text-danger"><i class="fas fa-exclamation-circle"></i> {% trans "Overdue" %}</span>
               </th>
-              <th class="text-center" style="width: 15%">
+              <th class="text-center" style="width: 12%">
                 <span class="text-warning"><i class="fas fa-clock"></i> {% trans "Today" %}</span>
               </th>
-              <th class="text-center" style="width: 12%">
+              <th class="text-center" style="width: 11%">
                 <span class="text-success"><i class="fas fa-calendar-alt"></i> {% trans "Future" %}</span>
               </th>
-              <th class="text-center" style="width: 12%">
+              <th class="text-center" style="width: 11%">
                 <span class="text-info"><i class="fas fa-calendar-times"></i> {% trans "No date" %}</span>
               </th>
-              <th class="text-center" style="width: 10%">{% trans "Total" %}</th>
-              <th style="width: 14%">{% trans "Distribution" %}</th>
+              <th class="text-center" style="width: 9%">{% trans "Total" %}</th>
+              <th style="width: 13%">{% trans "Distribution" %}</th>
+              {% if can_release_issues %}
+                <th class="text-right" style="width: 10%">{% trans "Actions" %}</th>
+              {% endif %}
             </tr>
           </thead>
           <tbody>
@@ -260,6 +263,17 @@
                     <span class="text-muted">—</span>
                   {% endif %}
                 </td>
+                {% if can_release_issues %}
+                  <td class="text-right align-middle">
+                    {% if member.total > 0 %}
+                      <a href="{% url 'community_manager_release_issues' member.user.id %}"
+                         class="btn btn-sm btn-outline-warning text-nowrap"
+                         title="{% trans 'Release open issues back to the unassigned pool' %}">
+                        <i class="fas fa-user-minus mr-1"></i> {% trans "Release issues" %}
+                      </a>
+                    {% endif %}
+                  </td>
+                {% endif %}
               </tr>
 
               {# Collapsible category/subcategory breakdown rows #}
@@ -299,6 +313,7 @@
                          class="count-link"><strong>{{ cat.total }}</strong></a>
                     </td>
                     <td></td>
+                    {% if can_release_issues %}<td></td>{% endif %}
                   </tr>
                   {% for sub in cat.subcategories %}
                     <tr class="collapse breakdown-{{ member.user.id }} user-breakdown breakdown-subcategory">
@@ -335,6 +350,7 @@
                            class="count-link">{{ sub.total }}</a>
                       </td>
                       <td></td>
+                      {% if can_release_issues %}<td></td>{% endif %}
                     </tr>
                   {% endfor %}
                 {% endfor %}
@@ -398,13 +414,193 @@
                   </div>
                 {% endif %}
               </td>
+              {% if can_release_issues %}<td></td>{% endif %}
             </tr>
           </tfoot>
         </table>
       </div>
     </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+        <h4>{% trans "No GDC team members found" %}</h4>
+        <p class="text-muted">{% trans "Make sure users have the community console permission assigned." %}</p>
+      </div>
+    </div>
+  {% endif %}
 
-    {# Legend #}
+  {# Open issues assigned to users outside the GDC team #}
+  {% if outside_team_data %}
+    <div class="card card-warning">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-exclamation-triangle mr-1"></i>
+          {% trans "Open issues of people outside the team" %}
+          <span class="badge badge-dark ml-2">{{ outside_team_data|length }}</span>
+        </h3>
+      </div>
+      <div class="card-body p-0">
+        <p class="text-muted px-3 pt-3 mb-2">
+          {% trans "These users are inactive or do not have permission for the community console, so their open issues do not appear in the team table or the unassigned pool." %}
+        </p>
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "User" %}</th>
+              <th>{% trans "Reason" %}</th>
+              <th class="text-center">
+                <span class="text-danger"><i class="fas fa-exclamation-circle"></i> {% trans "Overdue" %}</span>
+              </th>
+              <th class="text-center">
+                <span class="text-warning"><i class="fas fa-clock"></i> {% trans "Today" %}</span>
+              </th>
+              <th class="text-center">
+                <span class="text-success"><i class="fas fa-calendar-alt"></i> {% trans "Future" %}</span>
+              </th>
+              <th class="text-center">
+                <span class="text-info"><i class="fas fa-calendar-times"></i> {% trans "No date" %}</span>
+              </th>
+              <th class="text-center">{% trans "Total" %}</th>
+              {% if can_release_issues %}
+                <th class="text-right">{% trans "Actions" %}</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for member in outside_team_data %}
+              <tr>
+                <td>
+                  <strong>{{ member.full_name }}</strong>
+                  <br><small class="text-muted">{{ member.username }}</small>
+                </td>
+                <td class="align-middle">
+                  {% if not member.is_active %}
+                    <span class="badge badge-danger">{% trans "Inactive" %}</span>
+                  {% else %}
+                    <span class="badge badge-warning">{% trans "No console permission" %}</span>
+                  {% endif %}
+                </td>
+                <td class="text-center align-middle">
+                  {% if member.overdue %}
+                    {% if member.is_staff %}
+                      <a href="{% url 'list_issues' %}?assigned_to={{ member.user_id }}&next_action_date=custom&next_action_date_lte={{ yesterday|date:'Y-m-d' }}&exclude_finished=true"
+                         class="count-link overdue" title="{% trans 'View overdue issues' %}">
+                        {{ member.overdue }}
+                      </a>
+                    {% else %}
+                      <span class="count-link overdue text-danger font-weight-bold">{{ member.overdue }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="count-link zero">0</span>
+                  {% endif %}
+                </td>
+                <td class="text-center align-middle">
+                  {% if member.today_count %}
+                    {% if member.is_staff %}
+                      <a href="{% url 'list_issues' %}?assigned_to={{ member.user_id }}&next_action_date=today&exclude_finished=true"
+                         class="count-link today" title="{% trans 'View today issues' %}">
+                        {{ member.today_count }}
+                      </a>
+                    {% else %}
+                      <span class="count-link today text-warning font-weight-bold">{{ member.today_count }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="count-link zero">0</span>
+                  {% endif %}
+                </td>
+                <td class="text-center align-middle">
+                  {% if member.future %}
+                    {% if member.is_staff %}
+                      <a href="{% url 'list_issues' %}?assigned_to={{ member.user_id }}&next_action_date=custom&next_action_date_gte={{ tomorrow|date:'Y-m-d' }}&exclude_finished=true"
+                         class="count-link future" title="{% trans 'View future issues' %}">
+                        {{ member.future }}
+                      </a>
+                    {% else %}
+                      <span class="count-link future text-success font-weight-bold">{{ member.future }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="count-link zero">0</span>
+                  {% endif %}
+                </td>
+                <td class="text-center align-middle">
+                  {% if member.no_date %}
+                    {% if member.is_staff %}
+                      <a href="{% url 'list_issues' %}?assigned_to={{ member.user_id }}&next_action_date=no_date&exclude_finished=true"
+                         class="count-link no-date" title="{% trans 'View issues without date' %}">
+                        {{ member.no_date }}
+                      </a>
+                    {% else %}
+                      <span class="count-link no-date text-info font-weight-bold">{{ member.no_date }}</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="count-link zero">0</span>
+                  {% endif %}
+                </td>
+                <td class="text-center align-middle">
+                  {% if member.is_staff %}
+                    <a href="{% url 'list_issues' %}?assigned_to={{ member.user_id }}&exclude_finished=true"
+                       class="count-link" title="{% trans 'View all issues' %}">
+                      <strong>{{ member.total }}</strong>
+                    </a>
+                  {% else %}
+                    <strong>{{ member.total }}</strong>
+                  {% endif %}
+                </td>
+                {% if can_release_issues %}
+                  <td class="text-right align-middle">
+                    <a href="{% url 'community_manager_release_issues' member.user_id %}"
+                       class="btn btn-sm btn-outline-warning text-nowrap"
+                       title="{% trans 'Release open issues back to the unassigned pool' %}">
+                      <i class="fas fa-user-minus mr-1"></i> {% trans "Release issues" %}
+                    </a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="table-active font-weight-bold">
+              <td colspan="2">{% trans "Total" %}</td>
+              <td class="text-center">
+                {% if outside_team_totals.overdue %}
+                  <span class="text-danger">{{ outside_team_totals.overdue }}</span>
+                {% else %}
+                  <span class="count-link zero">0</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if outside_team_totals.today_count %}
+                  <span class="text-warning">{{ outside_team_totals.today_count }}</span>
+                {% else %}
+                  <span class="count-link zero">0</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if outside_team_totals.future %}
+                  <span class="text-success">{{ outside_team_totals.future }}</span>
+                {% else %}
+                  <span class="count-link zero">0</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if outside_team_totals.no_date %}
+                  <span class="text-info">{{ outside_team_totals.no_date }}</span>
+                {% else %}
+                  <span class="count-link zero">0</span>
+                {% endif %}
+              </td>
+              <td class="text-center"><strong>{{ outside_team_totals.total }}</strong></td>
+              {% if can_release_issues %}<td></td>{% endif %}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  {# Legend #}
+  {% if team_data or outside_team_data %}
     <div class="card card-outline card-info">
       <div class="card-header">
         <h3 class="card-title"><i class="fas fa-info-circle mr-1"></i> {% trans "How to read this overview" %}</h3>
@@ -430,16 +626,10 @@
           <li>{% trans "Click on any number to open the issue list filtered by that user, category/subcategory, and date range." %}</li>
           <li>{% trans "A high proportion of red (overdue) indicates the team member may need help or reassignment." %}</li>
           <li>{% trans "Use the dashboard to assign more issues to team members with lighter workloads." %}</li>
+          {% if can_release_issues %}
+            <li>{% trans 'Admins can use "Release issues" to return a user\'s open issues back to the unassigned pool.' %}</li>
+          {% endif %}
         </ul>
-      </div>
-    </div>
-
-  {% else %}
-    <div class="card">
-      <div class="card-body text-center py-5">
-        <i class="fas fa-users fa-3x text-muted mb-3"></i>
-        <h4>{% trans "No GDC team members found" %}</h4>
-        <p class="text-muted">{% trans "Make sure users have the community console permission assigned." %}</p>
       </div>
     </div>
   {% endif %}
