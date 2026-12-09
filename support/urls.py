@@ -58,6 +58,7 @@ from support.views.campaign_management import bulk_delete_campaign_status, campa
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
 from support.views.community_manager_release import CommunityManagerReleaseIssuesView
 from support.views.issue_history import IssueHistoryView
+from support.views.issue_release_log import IssueReleaseLogDetailView, IssueReleaseLogListView
 from support.views.seller_offboarding import (
     ReleaseSellerContactsByCampaignView,
     SellerOffboardingConfirmView,
@@ -127,6 +128,12 @@ urlpatterns = [
         "community_manager/release/<int:user_id>/",
         CommunityManagerReleaseIssuesView.as_view(),
         name="community_manager_release_issues",
+    ),
+    path("community_manager/releases/", IssueReleaseLogListView.as_view(), name="issue_release_log_list"),
+    path(
+        "community_manager/releases/<int:release_log_id>/",
+        IssueReleaseLogDetailView.as_view(),
+        name="issue_release_log_detail",
     ),
     path("list_issues/", IssueListView.as_view(), name="list_issues"),
     path("bulk_reassign_issue_status/", bulk_reassign_issue_status, name="bulk_reassign_issue_status"),

@@ -1,0 +1,107 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Issue release" %} - {{ release_log.released_username }}
+{% endblock title %}
+{% block no_heading %}
+  <div class="d-flex justify-content-between align-items-center">
+    <h1>{% trans "Issue release" %}</h1>
+    <div>
+      <a href="{% url 'issue_release_log_detail' release_log.id %}?format=csv"
+         class="btn btn-outline-success">
+        <i class="fas fa-file-csv mr-1"></i> {% trans "Download CSV" %}
+      </a>
+      <a href="{% url 'issue_release_log_list' %}"
+         class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> {% trans "Back to releases" %}
+      </a>
+    </div>
+  </div>
+{% endblock no_heading %}
+{% block content %}
+  <div class="card card-outline card-primary">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">{% trans "Date/time" %}</dt>
+        <dd class="col-sm-9">
+          {{ release_log.date|date:"SHORT_DATETIME_FORMAT" }}
+        </dd>
+        <dt class="col-sm-3">{% trans "Released from" %}</dt>
+        <dd class="col-sm-9">
+          {% if release_log.released_user %}
+            {{ release_log.released_user.get_full_name|default:release_log.released_user.username }}
+            <small class="text-muted">({{ release_log.released_user.username }})</small>
+          {% else %}
+            {{ release_log.released_username }}
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Released by" %}</dt>
+        <dd class="col-sm-9">
+          {% if release_log.done_by %}
+            {{ release_log.done_by.get_full_name|default:release_log.done_by.username }}
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Selection" %}</dt>
+        <dd class="col-sm-9">
+          {% if selection_labels is None %}
+            {% trans "All open issues" %}
+          {% else %}
+            {{ selection_labels|join:", " }}
+          {% endif %}
+        </dd>
+        <dt class="col-sm-3">{% trans "Issues" %}</dt>
+        <dd class="col-sm-9">
+          {% blocktrans with total=release_log.issue_count reassigned=reassigned_count %}Released: {{ total }} · Already assigned again: {{ reassigned }}{% endblocktrans %}
+        </dd>
+      </dl>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body p-0">
+      {% if issues %}
+        <table class="table table-sm table-striped table-hover mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "Issue" %}</th>
+              <th class="text-nowrap">{% trans "Date" %}</th>
+              <th>{% trans "Contact" %}</th>
+              <th>{% trans "Category" %}</th>
+              <th>{% trans "Subcategory" %}</th>
+              <th>{% trans "Status now" %}</th>
+              <th>{% trans "Currently assigned to" %}</th>
+              <th class="text-nowrap">{% trans "Next action date" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for issue in issues %}
+              <tr>
+                <td>
+                  <a href="{% url 'view_issue' issue.id %}">#{{ issue.id }}</a>
+                </td>
+                <td class="text-nowrap">{{ issue.date|date:"SHORT_DATE_FORMAT" }}</td>
+                <td>
+                  <a href="{% url 'contact_detail' issue.contact_id %}">{{ issue.contact.get_full_name }}</a>
+                </td>
+                <td>{{ issue.get_category }}</td>
+                <td>{{ issue.sub_category.name|default:"—" }}</td>
+                <td>{{ issue.status.name|default:"—" }}</td>
+                <td>
+                  {% if issue.assigned_to %}
+                    {{ issue.assigned_to.get_full_name|default:issue.assigned_to.username }}
+                  {% else %}
+                    <span class="text-muted">{% trans "Unassigned" %}</span>
+                  {% endif %}
+                </td>
+                <td class="text-nowrap">{{ issue.next_action_date|date:"SHORT_DATE_FORMAT"|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted m-3">{% trans "The issues of this release no longer exist." %}</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}
