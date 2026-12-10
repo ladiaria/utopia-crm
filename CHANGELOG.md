@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-10 — it/utopia-crm-ladiaria#237 La consola de otro vendedor, sólo para Managers; factories para los tests
+
+- **La consola de otro vendedor sólo la abren Managers, Admins y superusuarios** (it/utopia-crm-ladiaria#237). El chequeo preguntaba «ni staff ni Managers», y como la pantalla ya pide staff, cualquier usuario staff, un vendedor incluido, abría la consola de otro vendedor cambiando el número en el enlace
+- Para quien programa: factories nuevas para armar los datos de los tests (usuarios con sus grupos, vendedores, incidencias y actividades), y la regla escrita de cuándo usar fixtures y cuándo factories
+- No cambia nada más en pantalla
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-09 — CRM-27 Cambio de dirección: formulario en español y productos en una tabla; «Estado» pasa a «Departamento»
 
 - **El formulario para agendar un cambio de dirección sale en español** (CRM-27): «Tipo de actividad», «Dirección existente», «Ciudad», «Mensaje de etiqueta», etc., en lugar de los nombres en inglés
