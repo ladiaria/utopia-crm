@@ -116,6 +116,29 @@ if fixture data would do, use the fixture.
 
 Fixtures shipped with this repo live in `fixtures/`: `default_groups`, `email_replacements`.
 
+### Fixtures for the catalogue, factories for the case
+
+- **Catalogue → fixtures** (products, price rules, routes, issue subcategories and statuses): as above. A factory for
+  catalogue data invents slugs and prices, which is exactly what fixtures avoid. That includes `ProductFactory` and
+  `RouteFactory`: use them only for the deliberate exceptions above.
+- **The data of the case → factory_boy** (users, contacts, subscriptions, issues, invoices, activities), when the test
+  has to build it. Pass only the fields the test is about; the factory fills the rest.
+- **Nothing new in `tests/factory.py`** (the old helper functions): new factories go in `tests/factories/`. When you
+  touch a test, move it to factories if that makes it clearer, but don't rewrite passing tests just to migrate them.
+
+Factories in `tests/factories/` (import them from `tests.factories`):
+
+| Factory | Builds |
+| --- | --- |
+| `UserFactory` | A staff user; `groups=["Managers"]` puts it in those groups, creating them if missing |
+| `ContactFactory`, `AddressFactory` | A contact; an address for a new contact |
+| `SubscriptionFactory` | A subscription for a new contact (random type, status and payment type: set them) |
+| `CampaignFactory`, `ActivityFactory` | A campaign; a pending activity for a new contact, dated now |
+| `SellerFactory` | A seller with its own staff user (`user__groups=["Sellers"]`, or `user=None`) |
+| `IssueFactory` | An issue for a new contact, without category or status |
+| `InvoiceFactory`, `InvoiceItemFactory` | An unpaid invoice; an invoice item |
+| `ProductFactory`, `RouteFactory` | Catalogue: prefer the fixtures |
+
 ## UI / frontend
 
 The interface is built on **AdminLTE** with **Bootstrap**. When writing or modifying templates:

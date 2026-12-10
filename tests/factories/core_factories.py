@@ -1,7 +1,8 @@
 from django.conf import settings
-from factory import Faker, SubFactory
+from django.utils import timezone
+from factory import Faker, LazyFunction, SubFactory
 from factory.django import DjangoModelFactory
-from core.models import Contact, Address, Product, Subscription, Campaign, State, Country
+from core.models import Activity, Contact, Address, Product, Subscription, Campaign, State, Country
 from core.choices import SUBSCRIPTION_TYPE_CHOICES, SUBSCRIPTION_STATUS_CHOICES
 
 
@@ -100,3 +101,16 @@ class CampaignFactory(DjangoModelFactory):
     description = Faker("text", max_nb_chars=200)
     start_date = Faker("date_this_year")
     end_date = Faker("date_this_year")
+
+
+class ActivityFactory(DjangoModelFactory):
+    """
+    A pending outgoing activity for a new contact, dated now. Pass `activity_type`, `seller`, `campaign` or `issue`
+    when the test needs them.
+    """
+
+    class Meta:
+        model = Activity
+
+    contact = SubFactory(ContactFactory)
+    datetime = LazyFunction(timezone.now)
