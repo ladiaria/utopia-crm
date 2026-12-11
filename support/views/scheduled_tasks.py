@@ -1,10 +1,11 @@
-from datetime import timedelta, datetime
+from datetime import date, timedelta, datetime
 import csv
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, render
-from django.http import HttpResponseRedirect, HttpResponse
+from django.http import Http404, HttpResponseRedirect, HttpResponse
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
@@ -14,6 +15,14 @@ from core.models import Contact, Activity, SubscriptionProduct, Address
 from support.models import ScheduledTask
 from support.forms import NewPauseScheduledTaskForm, NewAddressChangeScheduledTaskForm, PartialPauseTaskForm
 from support.filters import ScheduledTaskFilter
+from support.services.pauses import (
+    PAUSE_STARTS,
+    PauseError,
+    cancel_pause,
+    change_pause_end,
+    get_pause,
+    preview_cancel,
+)
 
 
 @staff_member_required
@@ -265,3 +274,78 @@ def scheduled_task_filter(request):
         "scheduled_task_filter.html",
         {"page": page, "paginator": paginator, "st_filter": st_filter, "count": st_filter.qs.count()},
     )
+
+
+@staff_member_required
+@permission_required("support.change_scheduledtask", raise_exception=True)
+def edit_pause(request, start_id):
+    """
+    Cancels a pause that has not started, or ends it earlier (CRM-20). A total pause gives back to the next billing the
+    days it no longer lasts.
+    """
+    start = get_object_or_404(ScheduledTask.objects.select_related("contact", "subscription"), pk=start_id)
+    if start.category not in PAUSE_STARTS:
+        raise Http404
+    contact = start.contact
+    contact_url = reverse("contact_detail", args=[contact.id])
+    try:
+        pause = get_pause(start)
+    except PauseError as error:
+        messages.error(request, str(error))
+        return HttpResponseRedirect(contact_url)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        try:
+            if action == "cancel":
+                change = cancel_pause(pause, user=request.user)
+                messages.success(request, _("The pause was cancelled."))
+            elif action == "change_end":
+                new_end = _parse_date(request.POST.get("new_end"))
+                change = change_pause_end(pause, new_end, user=request.user)
+                messages.success(
+                    request, _("The pause now ends on {date}.").format(date=new_end.strftime("%d/%m/%Y"))
+                )
+            else:
+                raise PauseError(_("Unknown action."))
+        except PauseError as error:
+            messages.error(request, str(error))
+            return HttpResponseRedirect(reverse("edit_pause", args=[start.id]))
+        if change.moved_billing:
+            messages.info(
+                request,
+                _("Next billing moved from {before} to {after}.").format(
+                    before=change.next_billing_before.strftime("%d/%m/%Y"),
+                    after=change.next_billing_after.strftime("%d/%m/%Y"),
+                ),
+            )
+        return HttpResponseRedirect(contact_url + "#tasks")
+
+    today = date.today()
+    min_end = max(today, start.execution_date + timedelta(days=1))
+    breadcrumbs = [
+        {"label": _("Contact list"), "url": reverse("contact_list")},
+        {"label": contact.get_full_name(), "url": contact_url},
+        {"label": _("Change pause"), "url": ""},
+    ]
+    return render(
+        request,
+        "edit_pause.html",
+        {
+            "contact": contact,
+            "pause": pause,
+            "cancel_preview": preview_cancel(pause) if pause.can_cancel else None,
+            "min_end": min_end,
+            "max_end": pause.end.execution_date - timedelta(days=1),
+            "can_end_earlier": min_end < pause.end.execution_date,
+            "today": today,
+            "breadcrumbs": breadcrumbs,
+        },
+    )
+
+
+def _parse_date(value):
+    try:
+        return date.fromisoformat(value or "")
+    except ValueError:
+        raise PauseError(_("Choose a valid date."))

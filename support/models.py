@@ -406,7 +406,8 @@ class ScheduledTask(models.Model):
 
     creation_date = models.DateField(auto_now_add=True, verbose_name=_("Creation date"))
     modification_date = models.DateField(auto_now=True, verbose_name=_("Modification date"), blank=True, null=True)
-    ends = models.ForeignKey("support.ScheduledTask", blank=True, null=True, on_delete=models.SET_NULL)
+    # The end of a pause points to its start. Deleting the start takes the end with it: a pause is never left half
+    ends = models.ForeignKey("support.ScheduledTask", blank=True, null=True, on_delete=models.CASCADE)
     label_message = models.CharField(max_length=40, blank=True, null=True)
     special_instructions = models.TextField(blank=True, null=True)
     issue = models.ForeignKey(
@@ -472,10 +473,8 @@ class ScheduledTask(models.Model):
             self.subscription.active = self.category == 'PA'
 
             if self.category == 'PD':  # Start of pause
+                # The next billing was already moved when the pause was loaded
                 self.subscription.status = 'PA'
-                if self.ends:
-                    date_difference = self.execution_date - self.ends.execution_date
-                    self.subscription.next_billing += date_difference
             else:  # End of pause
                 self.subscription.status = 'OK'
                 # Create new contact product histories
