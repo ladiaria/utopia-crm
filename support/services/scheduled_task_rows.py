@@ -2,8 +2,9 @@
 A contact's scheduled tasks as the contact detail shows them: each pause is one row, with its start and end together.
 
 Only presentation: it does not change how the tasks run. A pause is two tasks, the end pointing to the start through
-`ScheduledTask.ends`. Deleting one of them leaves the other alone (`ends` is SET_NULL), so a row can be missing either
-half: it is shown flagged, not hidden.
+`ScheduledTask.ends`. Until CRM-20, deleting one of them left the other alone (`ends` was SET_NULL), so a row can be
+missing either half: it is shown flagged, not hidden. A pause is now cancelled or shortened from the contact detail
+(`support/services/pauses.py`), and deleting the start takes the end.
 """
 
 from dataclasses import dataclass, field

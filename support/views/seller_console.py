@@ -15,6 +15,7 @@ from datetime import date, timedelta, datetime
 
 from support.models import Seller, Issue, SellerConsoleAction, Shift
 from core.models import Address, SubscriptionProduct, Activity, ContactCampaignStatus, Campaign, Subscription, Contact
+from core.templatetags.core_tags import in_group
 from core.utils import logistics_is_installed
 from core.choices import (
     ACTIVITY_STATUS,
@@ -171,8 +172,8 @@ def seller_console_list_campaigns(request, seller_id=None):
     in to call.
     """
     if seller_id:
-        # Check that the user is a manager
-        if not request.user.is_staff and not request.user.groups.filter(name="Managers").exists():
+        # Another seller's console is for managers. The view already requires staff, so the check must be on the group
+        if not in_group(request.user, "Managers"):
             messages.error(request, _("You are not authorized to see this page"))
             return HttpResponseRedirect(reverse("home"))
         seller = Seller.objects.get(pk=seller_id)

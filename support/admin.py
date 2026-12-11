@@ -27,6 +27,7 @@ from .models import (
     AttendanceRecord,
     SellerAttendance,
 )
+from .services.pauses import is_paired_pause_half
 
 
 @admin.register(Shift)
@@ -97,6 +98,19 @@ class ScheduledTaskAdmin(SimpleHistoryAdmin):
     ordering = ["-execution_date"]
     raw_id_fields = ["address", "ends", "contact", "subscription", "issue"]
     inlines = [ScheduledTaskProductInline]
+
+    # Half of a pause that has its other half is not deleted here: the other half would be left loose and the next
+    # billing moved. The pause is cancelled from the contact detail (CRM-20). A loose half can be deleted.
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and is_paired_pause_half(obj):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_deleted_objects(self, objs, request):
+        deleted_objects, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
+        if any(is_paired_pause_half(obj) for obj in objs):
+            perms_needed = set(perms_needed) | {_("half of a pause (cancel the pause from the contact detail)")}
+        return deleted_objects, model_count, perms_needed, protected
 
 
 @admin.register(IssueStatus)
