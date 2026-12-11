@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-11 — CRM-37 Permiso propio para dar de baja vendedores
+
+- **La pantalla «Dar de baja vendedor» (y la liberación de contactos por campaña) ahora se habilita con un permiso propio**, en lugar de estar fija al grupo Admins (CRM-37)
+- **Se puede asignar a cualquier grupo o usuario desde el admin** — pensado para habilitarlo en Managers y Admins; los superusuarios mantienen el acceso automáticamente
+- El ítem del menú lateral y la tarjeta en Gestión de campañas aparecen sólo a quienes tienen el permiso
+- Deployment: requiere migración (`support.0051`) y compilar traducciones; después de migrar, asignar el permiso «Puede dar de baja vendedores y liberar sus contactos» a Managers y Admins desde el admin
+- **Author:** Tanya Tree + Gemini
+
 ## 2026-12-11 — CRM-20 Pausas: cancelarlas o terminarlas antes desde la ficha
 
 - **En la pestaña «Tareas programadas» de la ficha, las pausas que no terminaron tienen el botón «Modificar»** (CRM-20). Ahí se puede terminar la pausa antes, eligiendo el día en que vuelve a recibir, o cancelarla si todavía no empezó. Si se termina hoy, vuelve a recibir desde ese momento

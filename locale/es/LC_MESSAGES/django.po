@@ -14760,3 +14760,7 @@ msgstr "Volver a la ficha"
 msgctxt "pause"
 msgid "Change"
 msgstr "Modificar"
+
+#: support/models.py
+msgid "Can offboard sellers and release their contacts"
+msgstr "Puede dar de baja vendedores y liberar sus contactos"

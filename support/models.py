@@ -159,6 +159,9 @@ class Seller(models.Model):
         verbose_name = _("seller")
         verbose_name_plural = _("sellers")
         ordering = ["name"]
+        permissions = [
+            ("can_offboard_seller", _("Can offboard sellers and release their contacts")),
+        ]
 
 
 class Issue(models.Model):
