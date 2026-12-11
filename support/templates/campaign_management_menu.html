@@ -262,7 +262,7 @@ $(function() {
                                 </div>
                             </div>
                         </div>
-                        {% if request.user|in_group_exclusive:"Admins" %}
+                        {% if perms.support.can_offboard_seller %}
                         <div class="col-lg-4 col-6 campaign-card-col">
                             <div class="card">
                                 <div class="card-header">

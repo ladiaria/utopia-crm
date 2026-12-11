@@ -89,6 +89,7 @@
         ["add_scheduledtask", "support", "scheduledtask"],
         ["change_scheduledtask", "support", "scheduledtask"],
         ["add_seller", "support", "seller"],
+        ["can_offboard_seller", "support", "seller"],
         ["change_seller", "support", "seller"]
       ]
     }
@@ -256,6 +257,7 @@
         ["change_scheduledtask", "support", "scheduledtask"],
         ["delete_scheduledtask", "support", "scheduledtask"],
         ["add_seller", "support", "seller"],
+        ["can_offboard_seller", "support", "seller"],
         ["change_seller", "support", "seller"],
         ["delete_seller", "support", "seller"]
       ]
