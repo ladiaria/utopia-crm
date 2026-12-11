@@ -14650,3 +14650,113 @@ msgstr "Productos de suscripción en la ruta"
 #: logistics/templates/change_route.html
 msgid "To change where a product is delivered, go to the contact and schedule an address change."
 msgstr "Para cambiar dónde se entrega un producto, andá a la ficha del contacto y agendá un cambio de dirección."
+
+#: support/services/pauses.py
+msgid "This task is not the start of a pause."
+msgstr "Esta tarea no es el inicio de una pausa."
+
+#: support/services/pauses.py
+msgid "This pause has no end scheduled: it can't be changed from here."
+msgstr "Esta pausa no tiene fin programado: no se puede modificar desde acá."
+
+#: support/services/pauses.py
+msgid "This pause has already started: it can't be cancelled, only ended earlier."
+msgstr "Esta pausa ya empezó: no se puede cancelar, sólo terminar antes."
+
+#: support/services/pauses.py
+msgid "Pause from {start} to {end} cancelled."
+msgstr "Se canceló la pausa del {start} al {end}."
+
+#: support/services/pauses.py
+msgid "This pause has already finished."
+msgstr "Esta pausa ya terminó."
+
+#: support/services/pauses.py
+msgid "The pause must end after it starts."
+msgstr "La pausa tiene que terminar después de empezar."
+
+#: support/services/pauses.py
+msgid "The pause can't end in the past."
+msgstr "La pausa no puede terminar en una fecha pasada."
+
+#: support/services/pauses.py
+msgid "The new end must be earlier than the current one."
+msgstr "El fin nuevo tiene que ser anterior al de ahora."
+
+#: support/services/pauses.py
+msgid "Pause end moved from {before} to {after}."
+msgstr "El fin de la pausa pasó del {before} al {after}."
+
+#: support/services/pauses.py support/views/scheduled_tasks.py
+msgid "Next billing moved from {before} to {after}."
+msgstr "La próxima facturación pasó del {before} al {after}."
+
+#: support/views/scheduled_tasks.py
+msgid "The pause was cancelled."
+msgstr "Se canceló la pausa."
+
+#: support/views/scheduled_tasks.py
+msgid "The pause now ends on {date}."
+msgstr "La pausa ahora termina el {date}."
+
+#: support/views/scheduled_tasks.py
+msgid "Unknown action."
+msgstr "Acción desconocida."
+
+#: support/views/scheduled_tasks.py
+msgid "Choose a valid date."
+msgstr "Elegí una fecha válida."
+
+#: support/views/scheduled_tasks.py support/templates/edit_pause.html
+msgid "Change pause"
+msgstr "Modificar pausa"
+
+#: support/admin.py
+msgid "half of a pause (cancel the pause from the contact detail)"
+msgstr "una mitad de una pausa (cancelá la pausa desde la ficha del contacto)"
+
+#: support/templates/edit_pause.html
+msgid "This pause has already finished: there is nothing to change."
+msgstr "Esta pausa ya terminó: no hay nada para modificar."
+
+#: support/templates/edit_pause.html
+msgid "End the pause earlier"
+msgstr "Terminar la pausa antes"
+
+#: support/templates/edit_pause.html
+msgid "If you choose today, it receives again from now on."
+msgstr "Si elegís hoy, vuelve a recibir desde ahora."
+
+#: support/templates/edit_pause.html
+msgid "The next billing moves back one day for each day the pause no longer lasts."
+msgstr "La próxima facturación se adelanta un día por cada día que la pausa deja de durar."
+
+#: support/templates/edit_pause.html
+msgid "End earlier"
+msgstr "Terminar antes"
+
+#: support/templates/edit_pause.html
+msgid "The pause already ends on the first possible day."
+msgstr "La pausa ya termina el primer día posible."
+
+#: support/templates/edit_pause.html
+msgid "Cancel the pause"
+msgstr "Cancelar la pausa"
+
+#: support/templates/edit_pause.html
+msgid "The pause has not started: cancelling deletes its start and its end, and the contact keeps receiving as usual."
+msgstr "La pausa no empezó: al cancelarla se borran su inicio y su fin, y el contacto sigue recibiendo como siempre."
+
+#: support/templates/edit_pause.html
+#, python-format
+msgid "The next billing goes back from %(before)s to %(after)s."
+msgstr "La próxima facturación vuelve del %(before)s al %(after)s."
+
+#: support/templates/edit_pause.html
+msgid "Back to the contact"
+msgstr "Volver a la ficha"
+
+#: support/templates/contact_detail/tabs/_tasks.html
+msgctxt "pause"
+msgid "Change"
+msgstr "Modificar"

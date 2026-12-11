@@ -39,8 +39,9 @@ class ScheduledTaskRowsTest(TestCase):
         self.contact = ContactFactory()
         self.home = AddressFactory(contact=self.contact, address_1="Casa 123")
         self.beach = AddressFactory(contact=self.contact, address_1="Playa 456")
+        # A normal one: the factory picks the type at random, and an affiliate without a parent breaks the detail
         self.subscription = SubscriptionFactory(
-            contact=self.contact, active=True, start_date=TODAY - timedelta(days=30), payment_type="O"
+            contact=self.contact, type="N", active=True, start_date=TODAY - timedelta(days=30), payment_type="O"
         )
         self.sp_monday = SubscriptionProduct.objects.create(
             subscription=self.subscription, product=self.monday, address=self.home, copies=1
@@ -109,6 +110,9 @@ class ScheduledTaskRowsTest(TestCase):
 
     def test_an_end_without_its_start_is_its_own_row(self):
         start, end = self.partial_pause(5, 15, [self.sp_monday])
+        # As the ones left before CRM-20, when deleting the start set the end's `ends` to null
+        end.ends = None
+        end.save()
         start.delete()
         [row] = scheduled_task_rows(self.contact)
         self.assertEqual((row.start, row.end, row.pause_type, row.status), (None, end, "partial", PENDING))

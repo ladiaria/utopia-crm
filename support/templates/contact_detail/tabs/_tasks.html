@@ -103,6 +103,10 @@
                     <a href="{% url "admin:support_scheduledtask_change" row.end.id %}"
                        class="btn btn-outline-primary btn-sm">{% trans "End" %}</a>
                   {% endif %}
+                  {% if row.start and row.end and row.status != "done" and perms.support.change_scheduledtask %}
+                    <a href="{% url "edit_pause" row.start.id %}"
+                       class="btn btn-primary btn-sm">{% trans "Change" context "pause" %}</a>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}

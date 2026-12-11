@@ -18,6 +18,7 @@ from .contacts import (  # noqa
     TagAnalysisView,
 )
 from .scheduled_tasks import (  # noqa
+    edit_pause,
     new_scheduled_task_address_change,
     new_scheduled_task_partial_pause,
     new_scheduled_task_total_pause,

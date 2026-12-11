@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-11 — CRM-20 Pausas: cancelarlas o terminarlas antes desde la ficha
+
+- **En la pestaña «Tareas programadas» de la ficha, las pausas que no terminaron tienen el botón «Modificar»** (CRM-20). Ahí se puede terminar la pausa antes, eligiendo el día en que vuelve a recibir, o cancelarla si todavía no empezó. Si se termina hoy, vuelve a recibir desde ese momento
+- **La pausa total corrige la próxima facturación**: al cargarla, la facturación se corre los días que dura la pausa; al cancelarla o acortarla, se adelanta los días que ya no dura. La pantalla avisa de cuánto a cuánto pasa. La pausa parcial no toca la facturación
+- **Ya no quedan pausas a medias**: borrar el inicio de una pausa se lleva su fin, y el admin no deja borrar una sola mitad de una pausa completa. Las que ya quedaron sueltas se pueden seguir borrando
+- Lo puede usar quien puede modificar tareas programadas (Support, Finances, Managers, Admins)
+- Deployment: requiere migración; compilar las traducciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-10 — it/utopia-crm-ladiaria#237 La consola de otro vendedor, sólo para Managers; factories para los tests
 
 - **La consola de otro vendedor sólo la abren Managers, Admins y superusuarios** (it/utopia-crm-ladiaria#237). El chequeo preguntaba «ni staff ni Managers», y como la pantalla ya pide staff, cualquier usuario staff, un vendedor incluido, abría la consola de otro vendedor cambiando el número en el enlace

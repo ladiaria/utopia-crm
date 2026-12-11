@@ -1,0 +1,117 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Change pause" %} - {{ contact.get_full_name }}
+{% endblock %}
+{% block no_heading %}
+  <h1>{% trans "Change pause" %}</h1>
+{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="col-md-12 col-lg-10 col-xl-8">
+      <div class="card card-outline card-primary">
+        <div class="card-header">
+          <h3 class="card-title">
+            {% if pause.is_total %}
+              <i class="fas fa-pause-circle text-primary mr-1"></i> {% trans "Total pause" %}
+            {% else %}
+              <i class="far fa-pause-circle text-primary mr-1"></i> {% trans "Partial pause" %}
+            {% endif %}
+          </h3>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">{% trans "Contact" %}</dt>
+            <dd class="col-sm-8">
+              <a href="{% url "contact_detail" contact.id %}">{{ contact.get_full_name }}</a>
+            </dd>
+            {% if pause.subscription %}
+              <dt class="col-sm-4">{% trans "Subscription" %}</dt>
+              <dd class="col-sm-8">
+                {{ pause.subscription.id }}
+              </dd>
+            {% endif %}
+            <dt class="col-sm-4">{% trans "Stops receiving on" %}</dt>
+            <dd class="col-sm-8">
+              {{ pause.start.execution_date|date:"d/m/Y" }}
+              {% if pause.started %}
+                <span class="badge badge-info ml-1">{% trans "In progress" context "pause" %}</span>
+              {% endif %}
+            </dd>
+            <dt class="col-sm-4">{% trans "Receives again on" %}</dt>
+            <dd class="col-sm-8">
+              {{ pause.end.execution_date|date:"d/m/Y" }}
+            </dd>
+            {% if pause.subscription %}
+              <dt class="col-sm-4">{% trans "Next billing" %}</dt>
+              <dd class="col-sm-8">
+                {{ pause.subscription.next_billing|date:"d/m/Y"|default:"-" }}
+              </dd>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+      {% if pause.finished %}
+        <div class="alert alert-secondary">{% trans "This pause has already finished: there is nothing to change." %}</div>
+      {% else %}
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">{% trans "End the pause earlier" %}</h3>
+          </div>
+          <div class="card-body">
+            {% if can_end_earlier %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_end">
+                <div class="form-group">
+                  <label for="new_end">{% trans "Receives again on" %}</label>
+                  <input type="date"
+                         class="form-control col-sm-4"
+                         id="new_end"
+                         name="new_end"
+                         required
+                         min="{{ min_end|date:"Y-m-d" }}"
+                         max="{{ max_end|date:"Y-m-d" }}"
+                         value="{{ min_end|date:"Y-m-d" }}">
+                  {% if pause.started %}
+                    <small class="form-text text-muted">{% trans "If you choose today, it receives again from now on." %}</small>
+                  {% endif %}
+                </div>
+                {% if pause.is_total %}
+                  <p class="text-muted">{% trans "The next billing moves back one day for each day the pause no longer lasts." %}</p>
+                {% endif %}
+                <button type="submit" class="btn btn-primary">{% trans "End earlier" %}</button>
+              </form>
+            {% else %}
+              <p class="mb-0 text-muted">{% trans "The pause already ends on the first possible day." %}</p>
+            {% endif %}
+          </div>
+        </div>
+        {% if cancel_preview %}
+          <div class="card card-outline card-danger">
+            <div class="card-header">
+              <h3 class="card-title">{% trans "Cancel the pause" %}</h3>
+            </div>
+            <div class="card-body">
+              <p>
+                {% trans "The pause has not started: cancelling deletes its start and its end, and the contact keeps receiving as usual." %}
+              </p>
+              {% if cancel_preview.moved_billing %}
+                <p>
+                  {% blocktrans with before=cancel_preview.next_billing_before|date:"d/m/Y" after=cancel_preview.next_billing_after|date:"d/m/Y" %}The next billing goes back from {{ before }} to {{ after }}.{% endblocktrans %}
+                </p>
+              {% endif %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel">
+                <button type="submit" class="btn btn-danger">{% trans "Cancel the pause" %}</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      {% endif %}
+      <a href="{% url "contact_detail" contact.id %}#tasks"
+         class="btn btn-secondary">{% trans "Back to the contact" %}</a>
+    </div>
+  </div>
+{% endblock %}
