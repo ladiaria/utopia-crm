@@ -2,6 +2,12 @@
 
 ## v0.5.1
 
+## 2026-12-14 — CRM-51 Instrucciones para agentes más livianas
+
+- Las instrucciones que leen los agentes de código en cada pedido quedan en la mitad; el detalle de tests y de pantallas pasa a documentos que leen sólo cuando lo necesitan. No cambia nada en el CRM
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-11 — CRM-37 Permiso propio para dar de baja vendedores
 
 - **La pantalla «Dar de baja vendedor» (y la liberación de contactos por campaña) ahora se habilita con un permiso propio**, en lugar de estar fija al grupo Admins (CRM-37)
