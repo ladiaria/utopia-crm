@@ -25,6 +25,17 @@ from support.services.pauses import (
 )
 
 
+def execute_due(*tasks):
+    """
+    Runs now, in order, the tasks whose date is today or earlier, so a task for today does not wait for the nightly
+    run (CRM-61). Returns True if it ran any.
+    """
+    due = [task for task in tasks if task.execution_date <= date.today()]
+    for task in due:
+        task.execute()
+    return bool(due)
+
+
 @staff_member_required
 def new_scheduled_task_total_pause(request, contact_id):
     contact = get_object_or_404(Contact, pk=contact_id)
@@ -43,7 +54,7 @@ def new_scheduled_task_total_pause(request, contact_id):
                 execution_date=date1,
                 category="PD",  # Deactivation
             )
-            ScheduledTask.objects.create(
+            end_task = ScheduledTask.objects.create(
                 contact=contact,
                 subscription=subscription,
                 execution_date=date2,
@@ -58,9 +69,8 @@ def new_scheduled_task_total_pause(request, contact_id):
                 status="C",  # completed
                 direction="I",
             )
-            if request.POST.get("apply_now", None):
-                start_task.execute()
-                messages.success(request, _("Total pause has been executed."))
+            if execute_due(start_task, end_task):
+                messages.success(request, _("The pause starts today: it was applied when saving."))
             return HttpResponseRedirect(reverse("contact_detail", args=[contact.id]))
     else:
         form = NewPauseScheduledTaskForm(
@@ -132,9 +142,8 @@ def new_scheduled_task_address_change(request, contact_id):
                     subscription_product_id = key[2:]
                     subscription_product = SubscriptionProduct.objects.get(pk=subscription_product_id)
                     scheduled_task.subscription_products.add(subscription_product)
-            if request.POST.get("apply_now", None):
-                scheduled_task.execute()
-                messages.success(request, _("Address change has been executed."))
+            if execute_due(scheduled_task):
+                messages.success(request, _("The address change is for today: it was applied when saving."))
             return HttpResponseRedirect(reverse("contact_detail", args=[contact.id]))
     else:
         form = NewAddressChangeScheduledTaskForm(
@@ -198,6 +207,8 @@ def new_scheduled_task_partial_pause(request, contact_id):
                 status="C",  # completed
                 direction="I",
             )
+            if execute_due(start_task, end_task):
+                messages.success(request, _("The pause starts today: it was applied when saving."))
             return HttpResponseRedirect(reverse("contact_detail", args=[contact.id]))
     else:
         form = PartialPauseTaskForm(

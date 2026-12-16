@@ -135,6 +135,7 @@ $(function(){
                   {% render_field form.date_1 class="form-control" type="date" %}
                   <span class="error invalid-feedback">{{ form.date_1.errors }}</span>
                 </div>
+                <small class="form-text text-muted">{% trans "If the pause starts today, it is applied when you save. If it starts later, it is applied on that date." %}</small>
               </div>
             </div>
             <div class="col-md-6 col-s-12">

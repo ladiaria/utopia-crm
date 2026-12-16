@@ -149,6 +149,7 @@
                     {% render_field form.date_1 class="form-control" type="date" %}
                     <span class="error invalid-feedback">{{ form.date_1.errors }}</span>
                   </div>
+                  <small class="form-text text-muted">{% trans "If the change is for today, the address changes when you save. If it is for a later date, it changes on that date." %}</small>
                 </div>
               </div>
             </div>
@@ -282,13 +283,6 @@
               </div>
             {% endif %}
             <div class="form-group text-right">
-              <div class="form-check">
-                <input type="checkbox"
-                       class="form-check-input"
-                       name="apply_now"
-                       id="id_apply_now">
-                <label class="form-check-label" for="id_apply_now">{% trans "Apply now" %}</label>
-              </div>
               <input type="submit"
                      id="send_form"
                      class="btn bg-gradient-primary"

@@ -14772,3 +14772,20 @@ msgstr "Suplente"
 #: support/models.py support/forms.py support/filters.py support/views/all_views.py
 msgid "Distributor role"
 msgstr "Titular / Suplente"
+
+#: support/views/scheduled_tasks.py
+msgid "The pause starts today: it was applied when saving."
+msgstr "La pausa empieza hoy: quedó aplicada al guardar."
+
+#: support/views/scheduled_tasks.py
+msgid "The address change is for today: it was applied when saving."
+msgstr "El cambio de dirección es para hoy: quedó aplicado al guardar."
+
+#: support/templates/new_scheduled_task_total_pause.html
+#: support/templates/new_scheduled_task_partial_pause.html
+msgid "If the pause starts today, it is applied when you save. If it starts later, it is applied on that date."
+msgstr "Si la pausa empieza hoy, se aplica al guardar. Si empieza más adelante, se aplica ese día."
+
+#: support/templates/new_scheduled_task_address_change.html
+msgid "If the change is for today, the address changes when you save. If it is for a later date, it changes on that date."
+msgstr "Si el cambio es para hoy, la dirección cambia al guardar. Si es para más adelante, cambia ese día."
