@@ -79,6 +79,7 @@ class IssueAdmin(SimpleHistoryAdmin):
         "product",
         "subscription_product",
         "address",
+        "distributor",
     ]
     exclude = ["subcategory"]
     list_filter = ["category", "subcategory", "status"]
