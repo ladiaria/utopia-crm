@@ -103,15 +103,18 @@ class SellerForm(forms.ModelForm):
 
 class NewPauseScheduledTaskForm(forms.Form):
     subscription = forms.ModelChoiceField(
-        Subscription.objects.all(), widget=forms.Select(attrs={"class": "form-control"})
+        Subscription.objects.all(), label=_("Subscription"), widget=forms.Select(attrs={"class": "form-control"})
     )
     date_1 = forms.DateField(
-        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"})
+        label=_("Stops receiving on"),
+        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"}),
     )
     date_2 = forms.DateField(
-        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"})
+        label=_("Receives again on"),
+        widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"}),
     )
     activity_type = forms.ChoiceField(
+        label=_("Activity type"),
         widget=forms.Select(attrs={"class": "form-control"}),
         choices=get_activity_types(),
     )
@@ -120,22 +123,21 @@ class NewPauseScheduledTaskForm(forms.Form):
         date_1 = self.cleaned_data.get("date_1")
         date_2 = self.cleaned_data.get("date_2")
 
-        if not date_2 > date_1:
-            raise forms.ValidationError(
-                _("There must be at least 1 day difference between date 2 and 1. Date 1 must be smaller than date 2")
-            )
+        if date_1 and date_2 and not date_2 > date_1:
+            raise forms.ValidationError(_("The pause must end after it starts."))
 
 
 class PartialPauseTaskForm(forms.Form):
     date_1 = forms.DateField(
         widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"}),
-        label=_("Date of deactivation"),
+        label=_("Stops receiving on"),
     )
     date_2 = forms.DateField(
         widget=forms.DateTimeInput(attrs={"class": "datepicker form-control float-right", "autocomplete": "off"}),
-        label=_("Date of activation (Products will be activated this exact day)"),
+        label=_("Receives again on"),
     )
     activity_type = forms.ChoiceField(
+        label=_("Activity type"),
         widget=forms.Select(attrs={"class": "form-control"}),
         choices=get_activity_types(),
     )
@@ -144,10 +146,8 @@ class PartialPauseTaskForm(forms.Form):
         date_1 = self.cleaned_data.get("date_1")
         date_2 = self.cleaned_data.get("date_2")
 
-        if not date_2 > date_1:
-            raise forms.ValidationError(
-                _("There must be at least 1 day difference between date 2 and 1. Date 1 must be smaller than date 2")
-            )
+        if date_1 and date_2 and not date_2 > date_1:
+            raise forms.ValidationError(_("The pause must end after it starts."))
 
 
 class NewAddressChangeScheduledTaskForm(forms.Form):
