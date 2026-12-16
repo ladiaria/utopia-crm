@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-16 — CRM-61 Pausas y cambios de dirección: si el comienzo es hoy, se aplica al guardar
+
+- **Se sacó el botón «Aplicar ahora»** de la pausa total y del cambio de dirección (CRM-61). Aplicaba la tarea en el momento sin mirar la fecha: una pausa cargada para el mes siguiente empezaba ese mismo día
+- **Si la fecha de comienzo es hoy, la pausa (total o parcial) o el cambio de dirección se aplica al guardar**; si es más adelante, queda programado y se aplica ese día, como siempre. Cada formulario lo explica debajo de la fecha
+- Deployment: no se requieren migraciones; compilar las traducciones (`compilemessages`)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-16 — CRM-15 Distribuidor y rol (titular/suplente) en incidencias
 
 - **Al cargar o editar incidencias de Logística y envíos especiales de Servicio ahora se puede indicar el distribuidor** de forma opcional, junto con si actuó como titular o suplente (CRM-15)
