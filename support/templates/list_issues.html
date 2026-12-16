@@ -318,6 +318,18 @@
                 </div>
               </div>
             </div>
+            {% if filter.form.distributor %}
+              <div class="row">
+                <div class="form-group col-md-6">
+                  <label for="id_distributor">{{ filter.form.distributor.label }}</label>
+                  {% render_field filter.form.distributor class="form-control" %}
+                </div>
+                <div class="form-group col-md-6">
+                  <label for="id_distributor_role">{{ filter.form.distributor_role.label }}</label>
+                  {% render_field filter.form.distributor_role class="form-control" %}
+                </div>
+              </div>
+            {% endif %}
             <div class="d-flex justify-content-between align-items-center">
               <div class="d-flex align-items-center">
                 <div class="form-check mr-3">
@@ -416,6 +428,7 @@
                   </a>
                 </th>
                 <th>{% trans "Assigned to" %}</th>
+                <th>{% trans "Distributor" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -447,6 +460,16 @@
                   <td>{{ issue.activity_count }}</td>
                   <td>{{ issue.next_action_date|date:"SHORT_DATE_FORMAT"|default:"-" }}</td>
                   <td>{{ issue.assigned_to|default_if_none:"-" }}</td>
+                  <td>
+                    {% if issue.distributor %}
+                      {{ issue.distributor }}
+                      {% if issue.distributor_role %}
+                        <small class="text-muted">({{ issue.get_distributor_role_display }})</small>
+                      {% endif %}
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
                 </tr>
               {% endfor %}
             </tbody>

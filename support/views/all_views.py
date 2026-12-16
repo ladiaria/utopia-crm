@@ -561,6 +561,19 @@ def edit_products(request, subscription_id):
     )
 
 
+def _distributor_subcategory_ids(category):
+    """
+    IDs of Service subcategories enabled in settings.ISSUE_DISTRIBUTOR_SUBCATEGORIES.
+    Empty list when logistics is not installed or for any other category.
+    """
+    if not (logistics_is_installed() and category == "S"):
+        return []
+    slugs = getattr(settings, "ISSUE_DISTRIBUTOR_SUBCATEGORIES", [])
+    if not slugs:
+        return []
+    return list(IssueSubcategory.objects.filter(category="S", slug__in=slugs).values_list("id", flat=True))
+
+
 @method_decorator(login_required, name="dispatch")
 class IssueListView(BreadcrumbsMixin, FilterView):
     """
@@ -583,7 +596,7 @@ class IssueListView(BreadcrumbsMixin, FilterView):
 
     def get_queryset(self):
         """Get queryset with optional ordering by date or next_action_date"""
-        queryset = Issue.objects.all()
+        queryset = Issue.objects.select_related("distributor")
 
         # Get ordering parameter from request
         order_by = self.request.GET.get('order_by', '-date')
@@ -679,6 +692,8 @@ class IssueListView(BreadcrumbsMixin, FilterView):
                 _("Status"),
                 _("Next action date"),
                 _("Assigned to"),
+                _("Distributor"),
+                _("Distributor role"),
             ]
             writer.writerow(header)
             yield buffer.getvalue()
@@ -687,7 +702,9 @@ class IssueListView(BreadcrumbsMixin, FilterView):
 
             # Write data rows in chunks
             filterset = self.get_filterset(self.filterset_class)
-            for issue in filterset.qs.select_related('resolution').iterator(chunk_size=1000):
+            for issue in filterset.qs.select_related(
+                'resolution', 'distributor', 'contact', 'sub_category', 'status', 'assigned_to'
+            ).iterator(chunk_size=1000):
                 writer.writerow(
                     [
                         issue.date_created,
@@ -701,6 +718,8 @@ class IssueListView(BreadcrumbsMixin, FilterView):
                         issue.get_status(),
                         issue.next_action_date or "",
                         issue.get_assigned_to(),
+                        issue.distributor.name if issue.distributor else "",
+                        issue.get_distributor_role_display() if issue.distributor else "",
                     ]
                 )
                 yield buffer.getvalue()
@@ -1338,6 +1357,8 @@ class NewIssueView(BreadcrumbsMixin, CreateView):
             self.__class__._cached_subcategory_resolutions = json.dumps(subcategory_resolutions)
 
         context['subcategory_resolutions_json'] = self.__class__._cached_subcategory_resolutions
+        context['show_distributor_section'] = logistics_is_installed() and self.category in ("L", "S")
+        context['distributor_subcategory_ids_json'] = json.dumps(_distributor_subcategory_ids(self.category))
 
         return context
 
@@ -1459,6 +1480,8 @@ class IssueDetailView(BreadcrumbsMixin, UpdateView):
                 "invoicing": issue.category in ("I", "M"),
                 "subcategory_resolutions_json": json.dumps(subcategory_resolutions),
                 "can_view_history": is_admin(self.request.user),
+                "show_distributor_section": logistics_is_installed() and issue.category in ("L", "S"),
+                "distributor_subcategory_ids_json": json.dumps(_distributor_subcategory_ids(issue.category)),
             }
         )
 

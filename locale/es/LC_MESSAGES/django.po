@@ -4614,16 +4614,12 @@ msgid "User"
 msgstr "Usuario"
 
 #: logistics/models.py:32
-#, fuzzy
-#| msgid "Distributor"
 msgid "distributor"
-msgstr "Distribuidor"
+msgstr "distribuidor"
 
 #: logistics/models.py:33
-#, fuzzy
-#| msgid "Distributor"
 msgid "distributors"
-msgstr "Distribuidor"
+msgstr "distribuidores"
 
 #: logistics/models.py:51
 msgid "Distributor"
@@ -14764,3 +14760,15 @@ msgstr "Modificar"
 #: support/models.py
 msgid "Can offboard sellers and release their contacts"
 msgstr "Puede dar de baja vendedores y liberar sus contactos"
+
+#: support/choices.py
+msgid "Titular"
+msgstr "Titular"
+
+#: support/choices.py
+msgid "Substitute"
+msgstr "Suplente"
+
+#: support/models.py support/forms.py support/filters.py support/views/all_views.py
+msgid "Distributor role"
+msgstr "Titular / Suplente"

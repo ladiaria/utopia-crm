@@ -8,5 +8,5 @@ from .core_factories import (  # noqa
     ActivityFactory,
 )
 from .invoicing_factories import InvoiceFactory, InvoiceItemFactory  # noqa
-from .logistics_factories import RouteFactory  # noqa
+from .logistics_factories import DistributorFactory, RouteFactory  # noqa
 from .support_factories import SellerFactory, IssueFactory  # noqa

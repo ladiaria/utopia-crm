@@ -136,3 +136,8 @@ class BULK_DELETE_CAMPAIGN_STATUS_SCOPE(models.TextChoices):
     NOT_WORKED = "not_worked", _("Only contacts not worked yet in the campaign")
     NOT_SUCCESSFUL = "not_successful", _("Also contacts already worked, except the successful ones")
     ALL = "all", _("All contacts, also the successful ones")
+
+
+class ISSUE_DISTRIBUTOR_ROLES(models.TextChoices):
+    TITULAR = "T", _("Titular")
+    SUBSTITUTE = "S", _("Substitute")
