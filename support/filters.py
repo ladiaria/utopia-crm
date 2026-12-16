@@ -8,7 +8,8 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 
 from core.models import Activity, ContactCampaignStatus, Subscription, Campaign, Product
-from core.utils import phone_or_text_search_q
+from core.utils import logistics_is_installed, phone_or_text_search_q
+from .choices import ISSUE_DISTRIBUTOR_ROLES
 from .models import (
     AbsenceReason,
     Issue,
@@ -20,6 +21,9 @@ from .models import (
     SalesRecord,
     SellerConsoleAction,
 )
+
+if logistics_is_installed():
+    from logistics.models import Distributor
 
 
 CREATION_CHOICES = (
@@ -91,10 +95,23 @@ class IssueFilter(django_filters.FilterSet):
         label=_('Exclude finished'),
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
+    if logistics_is_installed():
+        distributor = django_filters.ModelChoiceFilter(
+            queryset=Distributor.objects.all().order_by('name'),
+            widget=forms.Select(attrs={"class": "form-control"}),
+            label=_('Distributor'),
+        )
+        distributor_role = django_filters.ChoiceFilter(
+            choices=ISSUE_DISTRIBUTOR_ROLES.choices,
+            widget=forms.Select(attrs={"class": "form-control"}),
+            label=_('Distributor role'),
+        )
 
     class Meta:
         model = Issue
         fields = ['category', 'sub_category', 'status', 'assigned_to', 'resolution']
+        if logistics_is_installed():
+            fields = fields + ['distributor', 'distributor_role']
 
     def filter_by_date(self, queryset, name, value):
         if value == 'today':

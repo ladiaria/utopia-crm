@@ -70,7 +70,9 @@ class SellerAdmin(admin.ModelAdmin):
 @admin.register(Issue)
 class IssueAdmin(SimpleHistoryAdmin):
     date_hierarchy = "date"
-    list_display = ["id", "date", "contact", "status", "category", "sub_category"]
+    list_display = ["id", "date", "contact", "status", "category", "sub_category", "distributor", "distributor_role"]
+    list_editable = ["distributor_role"]
+    list_select_related = ["contact", "status", "sub_category", "distributor"]
     raw_id_fields = [
         "contact",
         "subscription",
@@ -79,9 +81,10 @@ class IssueAdmin(SimpleHistoryAdmin):
         "product",
         "subscription_product",
         "address",
+        "distributor",
     ]
     exclude = ["subcategory"]
-    list_filter = ["category", "subcategory", "status"]
+    list_filter = ["category", "subcategory", "status", "distributor_role"]
 
 
 class ScheduledTaskProductInline(admin.TabularInline):

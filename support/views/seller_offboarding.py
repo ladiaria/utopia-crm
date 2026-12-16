@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
 from django.db.models import Count
 from django.http import HttpResponseNotAllowed
@@ -28,10 +28,14 @@ class AdminsOnlyMixin(LoginRequiredMixin, UserPassesTestMixin):
         return user.is_superuser or user.groups.filter(name="Admins").exists()
 
 
-class SellerOffboardingListView(AdminsOnlyMixin, BreadcrumbsMixin, TemplateView):
+class SellerOffboardingPermissionMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    permission_required = "support.can_offboard_seller"
+
+
+class SellerOffboardingListView(SellerOffboardingPermissionMixin, BreadcrumbsMixin, TemplateView):
     """
-    Lists active internal sellers with their open campaign contacts and pending agendas so an Admin can choose one
-    to offboard or release contacts by campaign.
+    Lists active internal sellers with their open campaign contacts and pending agendas so an authorized user can
+    choose one to offboard or release contacts by campaign.
     """
 
     template_name = "release_seller_contacts.html"
@@ -78,7 +82,7 @@ class SellerOffboardingListView(AdminsOnlyMixin, BreadcrumbsMixin, TemplateView)
         return context
 
 
-class SellerOffboardingConfirmView(AdminsOnlyMixin, BreadcrumbsMixin, TemplateView):
+class SellerOffboardingConfirmView(SellerOffboardingPermissionMixin, BreadcrumbsMixin, TemplateView):
     """
     GET shows what will move when offboarding a seller and asks who receives pending agendas.
     POST performs the offboarding inside a transaction.
@@ -167,7 +171,7 @@ class SellerOffboardingConfirmView(AdminsOnlyMixin, BreadcrumbsMixin, TemplateVi
         )
 
 
-class ReleaseSellerContactsByCampaignView(AdminsOnlyMixin, BreadcrumbsMixin, TemplateView):
+class ReleaseSellerContactsByCampaignView(SellerOffboardingPermissionMixin, BreadcrumbsMixin, TemplateView):
     """
     Releases open campaign contacts (without pending agendas) from a seller for a single active campaign,
     without deactivating the seller.

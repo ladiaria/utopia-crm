@@ -20,6 +20,7 @@ from support.managers import IssueSubcategoryManager
 from support.choices import (
     get_issue_categories,
     ISSUE_ANSWERS,
+    ISSUE_DISTRIBUTOR_ROLES,
     ISSUE_SUBCATEGORIES,
     SCHEDULED_TASK_CATEGORIES,
 )
@@ -159,6 +160,9 @@ class Seller(models.Model):
         verbose_name = _("seller")
         verbose_name_plural = _("sellers")
         ordering = ["name"]
+        permissions = [
+            ("can_offboard_seller", _("Can offboard sellers and release their contacts")),
+        ]
 
 
 class Issue(models.Model):
@@ -227,6 +231,20 @@ class Issue(models.Model):
     envelope = models.BooleanField(default=False, verbose_name=_("Envelope"), null=True)
     resolution = models.ForeignKey(
         "support.IssueResolution", verbose_name=_("Resolution"), blank=True, null=True, on_delete=models.SET_NULL
+    )
+    distributor = models.ForeignKey(
+        "logistics.Distributor",
+        verbose_name=_("Distributor"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+    distributor_role = models.CharField(
+        verbose_name=_("Distributor role"),
+        max_length=1,
+        blank=True,
+        default="",
+        choices=ISSUE_DISTRIBUTOR_ROLES.choices,
     )
     history = HistoricalRecords()
 

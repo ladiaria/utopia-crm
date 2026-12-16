@@ -134,6 +134,41 @@
       $resolutionSelect.val(initialResolutionValue);
     }
 
+    // Distributor and role controls (Logistics and configured Service subcategories)
+    const $distributorSelect = $('#id_distributor');
+    const $distributorRoleSelect = $('#id_distributor_role');
+    const $distributorSection = $('#distributor-section');
+    const distributorSubcategoryIds = {{ distributor_subcategory_ids_json|safe }};
+    const issueCategory = '{{ issue.category|default:"" }}';
+
+    if ($distributorSelect.length) {
+      new Choices($distributorSelect[0]);
+
+      function updateDistributorRoleState() {
+        if ($distributorSelect.val()) {
+          $distributorRoleSelect.prop('disabled', false);
+        } else {
+          $distributorRoleSelect.val('').prop('disabled', true);
+        }
+      }
+
+      function updateDistributorSection() {
+        if (issueCategory === 'S') {
+          const subId = Number($subcategorySelect.val());
+          if (subId && distributorSubcategoryIds.includes(subId)) {
+            $distributorSection.removeClass('d-none');
+          } else {
+            $distributorSection.addClass('d-none');
+          }
+        }
+      }
+
+      $distributorSelect.on('change', updateDistributorRoleState);
+      $subcategorySelect.on('change', updateDistributorSection);
+      updateDistributorRoleState();
+      updateDistributorSection();
+    }
+
     // Auto-expand progress and answer_2 textareas
     function autoResize(el, minHeight) {
       el.style.height = 'auto';
@@ -297,6 +332,28 @@
                 </div>
               </div>
             </div>
+
+            {% if show_distributor_section %}
+              <!-- Distributor -->
+              <div id="distributor-section"
+                   class="issue-section{% if issue.category == 'S' %} d-none{% endif %}">
+                <div class="issue-section-title">{% trans "Distributor" %}</div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="id_distributor">{{ form.distributor.label }}</label>
+                      {{ form.distributor }}
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="id_distributor_role">{{ form.distributor_role.label }}</label>
+                      {{ form.distributor_role }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
 
             <!-- Progress notes -->
             <div class="issue-section">

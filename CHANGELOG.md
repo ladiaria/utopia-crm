@@ -2,6 +2,28 @@
 
 ## v0.5.1
 
+## 2026-12-16 — CRM-15 Distribuidor y rol (titular/suplente) en incidencias
+
+- **Al cargar o editar incidencias de Logística y envíos especiales de Servicio ahora se puede indicar el distribuidor** de forma opcional, junto con si actuó como titular o suplente (CRM-15)
+- **El listado de incidencias suma filtro por distribuidor y rol**, muestra el distribuidor asignado en la tabla y exporta ambas columnas en el CSV descargable; en el admin también se puede editar el rol directamente desde la lista
+- **Se conservan los registros históricos si un distribuidor se da de baja o deja de estar activo**, y la sección de distribuidores en el admin pasa a mostrarse en español («Distribuidores»)
+- Deployment: requiere migración (`support.0052_historicalissue_distributor_and_more`) y compilar las traducciones (`compilemessages`)
+- **Author:** Tanya Tree + Gemini 4 Neon
+
+## 2026-12-14 — CRM-51 Instrucciones para agentes más livianas
+
+- Las instrucciones que leen los agentes de código en cada pedido quedan en la mitad; el detalle de tests y de pantallas pasa a documentos que leen sólo cuando lo necesitan. No cambia nada en el CRM
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
+## 2026-12-11 — CRM-37 Permiso propio para dar de baja vendedores
+
+- **La pantalla «Dar de baja vendedor» (y la liberación de contactos por campaña) ahora se habilita con un permiso propio**, en lugar de estar fija al grupo Admins (CRM-37)
+- **Se puede asignar a cualquier grupo o usuario desde el admin** — pensado para habilitarlo en Managers y Admins; los superusuarios mantienen el acceso automáticamente
+- El ítem del menú lateral y la tarjeta en Gestión de campañas aparecen sólo a quienes tienen el permiso
+- Deployment: requiere migración (`support.0051`) y compilar traducciones; después de migrar, asignar el permiso «Puede dar de baja vendedores y liberar sus contactos» a Managers y Admins desde el admin
+- **Author:** Tanya Tree + Gemini
+
 ## 2026-12-11 — CRM-20 Pausas: cancelarlas o terminarlas antes desde la ficha
 
 - **En la pestaña «Tareas programadas» de la ficha, las pausas que no terminaron tienen el botón «Modificar»** (CRM-20). Ahí se puede terminar la pausa antes, eligiendo el día en que vuelve a recibir, o cancelarla si todavía no empezó. Si se termina hoy, vuelve a recibir desde ese momento

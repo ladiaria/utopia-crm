@@ -84,7 +84,7 @@
         <p>{% trans "Sellers performance" %}</p>
       </a>
     </li>
-    {% if request.user|in_group_exclusive:"Admins" %}
+    {% if perms.support.can_offboard_seller %}
     <li class="nav-item">
       <a href="{{ release_seller_contacts }}"
          class="nav-link {% if request.path == release_seller_contacts %}active{% endif %}">

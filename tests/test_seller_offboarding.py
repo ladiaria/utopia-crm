@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import Group, Permission, User
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -217,6 +217,11 @@ class SellerOffboardingViewsTestCase(TestCase):
     def setUpTestData(cls):
         cls.admin = User.objects.create_user(username="view-admin", password="x", is_staff=True)
         cls.admin.groups.add(Group.objects.get(name="Admins"))
+        cls.manager = User.objects.create_user(username="view-manager", password="x", is_staff=True)
+        cls.manager.groups.add(Group.objects.get(name="Managers"))
+        cls.superuser = User.objects.create_superuser(username="view-super", email="super@example.com", password="x")
+        cls.perm_user = User.objects.create_user(username="view-perm", password="x", is_staff=True)
+        cls.perm_user.user_permissions.add(Permission.objects.get(codename="can_offboard_seller"))
         cls.non_admin = User.objects.create_user(username="view-staff", password="x", is_staff=True)
         cls.seller_user = User.objects.create_user(username="view-seller", password="x", is_staff=True)
         cls.campaign_a = CampaignFactory(name="Camp A", active=True)
@@ -228,21 +233,35 @@ class SellerOffboardingViewsTestCase(TestCase):
         self.target = Seller.objects.create(name="Beto Destino", internal=True)
         self.inactive_seller = Seller.objects.create(name="Carlos Inactivo", internal=False)
 
-    def test_permissions_require_admins_or_superuser(self):
+    def test_permissions_require_can_offboard_seller_or_superuser(self):
         list_url = reverse("release_seller_contacts")
         confirm_url = reverse("release_seller_contacts", args=[self.seller.id])
         by_campaign_url = reverse("release_seller_contacts_by_campaign", args=[self.seller.id])
         by_campaign_exec_url = reverse("release_seller_contacts_by_campaign", args=[self.seller.id, self.campaign_a.id])
+        menu_url = reverse("campaign_management")
 
         # Anonymous gets redirected to login
         self.assertEqual(self.client.get(list_url).status_code, 302)
 
-        # Staff user not in Admins gets 403 everywhere
+        # Staff user without the permission gets 403 everywhere
         self.client.force_login(self.non_admin)
         for url in (list_url, confirm_url, by_campaign_url):
             self.assertEqual(self.client.get(url).status_code, 403)
         for url in (confirm_url, by_campaign_exec_url):
             self.assertEqual(self.client.post(url).status_code, 403)
+
+        # User with the direct permission can access the offboarding views
+        self.client.force_login(self.perm_user)
+        for url in (list_url, confirm_url, by_campaign_url):
+            self.assertEqual(self.client.get(url).status_code, 200)
+
+        # Admins, Managers, and superusers have access and see the card in Campaign Management
+        for allowed_user in (self.admin, self.manager, self.superuser):
+            with self.subTest(user=allowed_user.username):
+                self.client.force_login(allowed_user)
+                for url in (list_url, confirm_url, by_campaign_url):
+                    self.assertEqual(self.client.get(url).status_code, 200)
+                self.assertContains(self.client.get(menu_url), list_url)
 
     def test_list_view_shows_all_active_internal_sellers_and_counts(self):
         # Seller with zero status-1 contacts (only status 3 and 6) must still appear.

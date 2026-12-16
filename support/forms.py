@@ -28,6 +28,7 @@ from core.models import (
 from core.forms import EmailValidationForm
 from core.choices import ADDRESS_TYPE_CHOICES, get_activity_types
 from core.signals import alphanumeric
+from core.utils import logistics_is_installed
 
 from .models import Seller, Issue, IssueStatus, IssueSubcategory, SalesRecord
 from .choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE, get_issue_categories
@@ -46,6 +47,40 @@ def get_blocking_not_delivered_issue(contact, category):
         .order_by("-id")
         .first()
     )
+
+
+def issue_allows_distributor(category, sub_category):
+    """
+    Whether an issue of this category and subcategory can record a distributor and role.
+    Applies to all Logistics issues and to Service subcategories listed in settings.ISSUE_DISTRIBUTOR_SUBCATEGORIES.
+    """
+    if not logistics_is_installed():
+        return False
+    if category == "L":
+        return True
+    if category == "S" and sub_category is not None:
+        return sub_category.slug in getattr(settings, "ISSUE_DISTRIBUTOR_SUBCATEGORIES", [])
+    return False
+
+
+def _configure_distributor_field(field, current_distributor_id=None):
+    if not logistics_is_installed():
+        field.queryset = field.queryset.none()
+        return
+    from logistics.models import Distributor
+
+    qs = Distributor.objects.filter(active=True)
+    if current_distributor_id:
+        qs = Distributor.objects.filter(Q(active=True) | Q(pk=current_distributor_id))
+    field.queryset = qs.order_by("name")
+
+
+def _clean_distributor_fields(cleaned_data, category, sub_category):
+    if not issue_allows_distributor(category, sub_category):
+        cleaned_data["distributor"] = None
+        cleaned_data["distributor_role"] = ""
+    elif not cleaned_data.get("distributor"):
+        cleaned_data["distributor_role"] = ""
 
 
 class SellerForm(forms.ModelForm):
@@ -535,16 +570,18 @@ class IssueStartForm(forms.ModelForm):
         from .models import IssueResolution
 
         self.fields['resolution'].queryset = IssueResolution.objects.all()
+        _configure_distributor_field(self.fields['distributor'])
 
     def clean(self):
         dict_categories = dict(get_issue_categories())
         category = self.cleaned_data.get("category")
         sub_category = self.cleaned_data.get("sub_category")
-        if sub_category.category == "I" and category == "M":
-            pass
-        elif sub_category.category and sub_category.category != category:
-            msg = _("{} is not a subcategory of {}").format(sub_category, dict_categories[category])
-            self.add_error("sub_category", forms.ValidationError(msg))
+        if sub_category:
+            if sub_category.category == "I" and category == "M":
+                pass
+            elif sub_category.category and sub_category.category != category:
+                msg = _("{} is not a subcategory of {}").format(sub_category, dict_categories[category])
+                self.add_error("sub_category", forms.ValidationError(msg))
 
         # The view saves the issue for the contact in its initial data, not for the hidden contact field: check that one
         contact = self.initial.get("contact") or self.cleaned_data.get("contact")
@@ -557,6 +594,8 @@ class IssueStartForm(forms.ModelForm):
                 ).format(blocking_issue.id)
             )
 
+        _clean_distributor_fields(self.cleaned_data, category, sub_category)
+
         return self.cleaned_data
 
     class Meta:
@@ -568,6 +607,8 @@ class IssueStartForm(forms.ModelForm):
             "category": forms.HiddenInput(attrs={"class": "form-control"}),
             "copies": forms.NumberInput(attrs={"class": "form-control"}),
             "envelope": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "distributor": forms.Select(attrs={"class": "form-control"}),
+            "distributor_role": forms.Select(attrs={"class": "form-control"}),
         }
         fields = (
             "contact",
@@ -583,6 +624,8 @@ class IssueStartForm(forms.ModelForm):
             "status",
             "envelope",
             "resolution",
+            "distributor",
+            "distributor_role",
         )
 
 
@@ -620,6 +663,14 @@ class IssueChangeForm(forms.ModelForm):
 
         self.fields['resolution'].queryset = IssueResolution.objects.all()
         self.fields['copies'].required = False
+        current_distributor_id = self.instance.distributor_id if self.instance and self.instance.pk else None
+        _configure_distributor_field(self.fields['distributor'], current_distributor_id=current_distributor_id)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        category = self.instance.category if self.instance else None
+        _clean_distributor_fields(cleaned_data, category, cleaned_data.get("sub_category"))
+        return cleaned_data
 
     class Meta:
         model = Issue
@@ -632,6 +683,8 @@ class IssueChangeForm(forms.ModelForm):
             "envelope": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "copies": forms.TextInput(attrs={"class": "form-control"}),
             "resolution": forms.Select(attrs={"class": "form-control"}),
+            "distributor": forms.Select(attrs={"class": "form-control"}),
+            "distributor_role": forms.Select(attrs={"class": "form-control"}),
         }
         fields = (
             "contact",
@@ -645,6 +698,8 @@ class IssueChangeForm(forms.ModelForm):
             "envelope",
             "copies",
             "resolution",
+            "distributor",
+            "distributor_role",
         )
 
 

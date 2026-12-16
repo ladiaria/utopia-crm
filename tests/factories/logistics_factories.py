@@ -1,7 +1,15 @@
-from factory import Faker
+from factory import Faker, Sequence
 from factory.django import DjangoModelFactory
 
-from logistics.models import Route
+from logistics.models import Distributor, Route
+
+
+class DistributorFactory(DjangoModelFactory):
+    class Meta:
+        model = Distributor
+
+    name = Sequence(lambda n: f"Distributor {n}")
+    active = True
 
 
 class RouteFactory(DjangoModelFactory):

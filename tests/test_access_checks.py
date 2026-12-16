@@ -105,6 +105,30 @@ class TestCampaignManagementSidebar(TestCase):
         self.assertIn(reverse("upload_do_not_call_numbers"), html)
         self.assertIn(reverse("bulk_delete_campaign_status"), html)
 
+    def test_offboard_seller_requires_permission_or_superuser(self):
+        offboard_url = reverse("release_seller_contacts")
+        # Admins without the permission (default_groups is not loaded here) do not see it
+        self.assertNotIn(offboard_url, self.render(staff_user("admin_no_perm", "Admins")))
+        self.assertNotIn(offboard_url, self.render(staff_user("manager_no_perm", "Managers")))
+
+        perm_user = staff_user("manager_with_perm", "Managers")
+        perm_user.user_permissions.add(Permission.objects.get(codename="can_offboard_seller"))
+        self.assertIn(offboard_url, self.render(perm_user))
+
+        superuser = User.objects.create_superuser("sidebar_super", "sidebar_super@example.com", "x")
+        self.assertIn(offboard_url, self.render(superuser))
+
+        # Campaign Management menu card also checks support.can_offboard_seller
+        menu_url = reverse("campaign_management")
+        manager_no_perm = staff_user("menu_manager_no_perm", "Managers")
+        self.client.force_login(manager_no_perm)
+        self.assertNotContains(self.client.get(menu_url), offboard_url)
+
+        manager_with_perm = staff_user("menu_manager_with_perm", "Managers")
+        manager_with_perm.user_permissions.add(Permission.objects.get(codename="can_offboard_seller"))
+        self.client.force_login(manager_with_perm)
+        self.assertContains(self.client.get(menu_url), offboard_url)
+
 
 class TestSubscriptionClassBasedViews(TestCase):
     """
