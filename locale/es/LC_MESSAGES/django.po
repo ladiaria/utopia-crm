@@ -4614,16 +4614,12 @@ msgid "User"
 msgstr "Usuario"
 
 #: logistics/models.py:32
-#, fuzzy
-#| msgid "Distributor"
 msgid "distributor"
-msgstr "Distribuidor"
+msgstr "distribuidor"
 
 #: logistics/models.py:33
-#, fuzzy
-#| msgid "Distributor"
 msgid "distributors"
-msgstr "Distribuidor"
+msgstr "distribuidores"
 
 #: logistics/models.py:51
 msgid "Distributor"

@@ -5,8 +5,8 @@
 ## 2026-12-16 — CRM-15 Distribuidor y rol (titular/suplente) en incidencias
 
 - **Al cargar o editar incidencias de Logística y envíos especiales de Servicio ahora se puede indicar el distribuidor** de forma opcional, junto con si actuó como titular o suplente (CRM-15)
-- **El listado de incidencias suma filtro por distribuidor y rol**, muestra el distribuidor asignado en la tabla y exporta ambas columnas en el CSV descargable
-- **Se conservan los registros históricos si un distribuidor se da de baja o deja de estar activo**, permitiendo editar incidencias pasadas sin perder el dato
+- **El listado de incidencias suma filtro por distribuidor y rol**, muestra el distribuidor asignado en la tabla y exporta ambas columnas en el CSV descargable; en el admin también se puede editar el rol directamente desde la lista
+- **Se conservan los registros históricos si un distribuidor se da de baja o deja de estar activo**, y la sección de distribuidores en el admin pasa a mostrarse en español («Distribuidores»)
 - Deployment: requiere migración (`support.0052_historicalissue_distributor_and_more`) y compilar las traducciones (`compilemessages`)
 - **Author:** Tanya Tree + Gemini 4 Neon
 

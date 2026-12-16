@@ -38,7 +38,7 @@ distributor = models.ForeignKey(
 - Se agregaron los helpers `issue_allows_distributor`, `_configure_distributor_field` y `_clean_distributor_fields` para compartir reglas de queryset y limpieza entre `IssueStartForm` e `IssueChangeForm`.
 - `IssueStartForm` muestra solo distribuidores activos; `IssueChangeForm` muestra los activos más el distribuidor ya asignado a la incidencia aunque haya pasado a estar inactivo.
 - Ambos formularios limpian `distributor` y `distributor_role` cuando la categoría/subcategoría no los admite, y limpian `distributor_role` cuando no hay distribuidor seleccionado.
-- Se agregó `"distributor"` a `IssueAdmin.raw_id_fields`.
+- Se agregó `"distributor"` a `IssueAdmin.raw_id_fields`, se sumaron `distributor` y `distributor_role` en `IssueAdmin.list_display` (con `list_select_related` y `distributor_role` en `list_filter`), y se habilitó `list_editable = ["distributor_role"]` para modificar el rol directo desde la lista del admin.
 
 ### 3. Vistas, filtros, plantillas y traducciones
 
@@ -46,7 +46,7 @@ distributor = models.ForeignKey(
 
 - Se expusieron `show_distributor_section` y `distributor_subcategory_ids_json` desde `NewIssueView` e `IssueDetailView` para mostrar la sección de distribuidor en incidencias `L` y alternarla dinámicamente en subcategorías `S` configuradas en `ISSUE_DISTRIBUTOR_SUBCATEGORIES`, con búsqueda vía `Choices.js` y el selector de rol deshabilitado hasta elegir distribuidor.
 - Se agregaron los filtros `distributor` y `distributor_role` a `IssueFilter` (cuando `logistics` está instalado), se mostró la columna de distribuidor en `list_issues.html` y se sumaron las columnas `Distributor` y `Distributor role` en `IssueListView.export_csv` usando `select_related("distributor")`.
-- Se agregaron las traducciones al español para `"Titular"`, `"Substitute"` y `"Distributor role"` en `locale/es/LC_MESSAGES/django.po`.
+- Se agregaron las traducciones al español para `"Titular"`, `"Substitute"` y `"Distributor role"` en `locale/es/LC_MESSAGES/django.po`, y se corrigieron las traducciones fuzzy de `Distributor` (`"distribuidor"` / `"distribuidores"`).
 
 ## 📁 Archivos Modificados
 
@@ -56,11 +56,11 @@ distributor = models.ForeignKey(
 - **`support/forms.py`** — Integración de campos de distribuidor y rol, querysets y validación en `clean()` para `IssueStartForm` e `IssueChangeForm`
 - **`support/views/all_views.py`** — Contexto de distribuidor en creación/detalle de incidencias, `select_related("distributor")` en listado y columnas en CSV
 - **`support/filters.py`** — Agregados filtros `distributor` y `distributor_role` en `IssueFilter`
-- **`support/admin.py`** — Agregado `"distributor"` en `IssueAdmin.raw_id_fields`
+- **`support/admin.py`** — Agregado `"distributor"` en `IssueAdmin.raw_id_fields`, expuestos `distributor` y `distributor_role` en `list_display`/`list_filter` y habilitada edición en lista de `distributor_role`
 - **`support/templates/new_issue.html`** — Agregada sección de distribuidor con búsqueda y visibilidad dinámica
 - **`support/templates/view_issue.html`** — Agregada sección de distribuidor con búsqueda y visibilidad dinámica
 - **`support/templates/list_issues.html`** — Agregados filtros de distribuidor/rol y columna de distribuidor en la tabla
-- **`locale/es/LC_MESSAGES/django.po`** — Traducciones al español de los textos de rol de distribuidor
+- **`locale/es/LC_MESSAGES/django.po`** — Traducciones al español de los textos de rol de distribuidor y corrección de los verbose names `distributor`/`distributors`
 - **`tests/factories/logistics_factories.py`** — Agregada `DistributorFactory`
 - **`tests/factories/__init__.py`** — Exportada `DistributorFactory`
 - **`CHANGELOG.md`** — Entrada agregada para CRM-15

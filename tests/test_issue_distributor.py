@@ -4,9 +4,13 @@ import io
 from datetime import date
 
 from django.conf import settings
+from django.contrib import admin
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.translation import override
 
+from logistics.models import Distributor
+from support.admin import IssueAdmin
 from support.choices import ISSUE_DISTRIBUTOR_ROLES
 from support.models import Issue, IssueStatus, IssueSubcategory
 from support.services.issue_history import issue_history_entries
@@ -254,3 +258,48 @@ class IssueDistributorTestCase(TestCase):
         changed = {c["field"]: (c["old"], c["new"]) for c in latest["changes"]}
         self.assertEqual(changed["Distributor"], (None, "Carlos Titular"))
         self.assertEqual(changed["Distributor role"], (None, "Titular"))
+
+    def test_issue_admin_list_editable_distributor_role(self):
+        model_admin = admin.site._registry[Issue]
+        self.assertIsInstance(model_admin, IssueAdmin)
+        self.assertIn("distributor", model_admin.list_display)
+        self.assertIn("distributor_role", model_admin.list_display)
+        self.assertIn("distributor_role", model_admin.list_editable)
+        self.assertIn("distributor_role", model_admin.list_filter)
+
+        issue = IssueFactory(
+            contact=self.contact,
+            category="L",
+            sub_category=self.sub_logistics,
+            status=self.status_new,
+            distributor=self.dist_active,
+            distributor_role=ISSUE_DISTRIBUTOR_ROLES.TITULAR,
+        )
+        superuser = UserFactory(username="admin-dist-user", is_superuser=True)
+        self.client.force_login(superuser)
+
+        changelist_url = reverse("admin:support_issue_changelist")
+        get_resp = self.client.get(changelist_url)
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, 'name="form-0-distributor_role"')
+
+        post_resp = self.client.post(
+            changelist_url,
+            {
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "1",
+                "form-MIN_NUM_FORMS": "0",
+                "form-MAX_NUM_FORMS": "1000",
+                "form-0-id": str(issue.id),
+                "form-0-distributor_role": ISSUE_DISTRIBUTOR_ROLES.SUBSTITUTE,
+                "_save": "Save",
+            },
+        )
+        self.assertEqual(post_resp.status_code, 302)
+        issue.refresh_from_db()
+        self.assertEqual(issue.distributor_role, ISSUE_DISTRIBUTOR_ROLES.SUBSTITUTE)
+
+    def test_distributor_spanish_verbose_names(self):
+        with override("es"):
+            self.assertEqual(str(Distributor._meta.verbose_name), "distribuidor")
+            self.assertEqual(str(Distributor._meta.verbose_name_plural), "distribuidores")
