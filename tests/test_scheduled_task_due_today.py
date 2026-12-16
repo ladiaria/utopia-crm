@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.models import Address
+from support.forms import NewPauseScheduledTaskForm, PartialPauseTaskForm
 from support.models import ScheduledTask
 from tests.factories import UserFactory
 from tests.test_pauses import NEXT_BILLING, PauseTestMixin, days
@@ -104,3 +105,16 @@ class TestDueTodayRunsWhenSaving(PauseTestMixin, TestCase):
         ):
             response = self.client.get(reverse(name, args=[self.contact.pk]))
             self.assertNotContains(response, 'name="apply_now"')
+
+
+class TestPauseFormsLabels(TestCase):
+    def test_every_field_has_its_own_label(self):
+        # Without one Django makes it from the field name ("Date 1"), which is never translated
+        for form_class in (NewPauseScheduledTaskForm, PartialPauseTaskForm):
+            for name, field in form_class.base_fields.items():
+                self.assertIsNotNone(field.label, f"{form_class.__name__}.{name}")
+
+    def test_the_end_must_be_after_the_start(self):
+        form = PartialPauseTaskForm(data={"date_1": days(5).isoformat(), "date_2": days(5).isoformat()})
+        self.assertFalse(form.is_valid())
+        self.assertIn("The pause must end after it starts.", form.non_field_errors())

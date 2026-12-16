@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-16 — CRM-61 Pantallas de pausa en español
+
+- **Las pantallas de pausa total y parcial quedan en español** (CRM-61): las fechas se llaman «Deja de recibir el» y «Vuelve a recibir el», como en la pestaña Tareas programadas, y «Tipo de actividad» y «Suscripción» ya no salen en inglés
+- El error de fechas pasa a decir «La pausa tiene que terminar después de empezar», y en la pausa parcial un producto sin dirección muestra «—» en vez de «None»
+- Deployment: no se requieren migraciones; compilar las traducciones (`compilemessages`)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-16 — CRM-61 Pausas y cambios de dirección: si el comienzo es hoy, se aplica al guardar
 
 - **Se sacó el botón «Aplicar ahora»** de la pausa total y del cambio de dirección (CRM-61). Aplicaba la tarea en el momento sin mirar la fecha: una pausa cargada para el mes siguiente empezaba ese mismo día
