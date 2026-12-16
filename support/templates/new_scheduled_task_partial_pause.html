@@ -11,7 +11,7 @@
 $(function(){
   $("#form").submit(function(event){
     if ($(".pause-product:checked").length == 0){
-      alert("Selecciona al menos un producto para pausar");
+      alert("{% filter escapejs %}{% trans "Select at least one product to pause." %}{% endfilter %}");
     }else{
       $("#form").submit();
     }
@@ -175,7 +175,7 @@ $(function(){
                          id="sp{{ subscription_product.id }}">
                         <label
                          class="form-check-label"
-                         for="sp{{ subscription_product.id }}">{{ subscription_product.product }} {% if subscription_product.label_contact %}({{ subscription_product.label_contact.get_full_name }}) {% endif %} x{{ subscription_product.copies }} {% trans "currently on address" %} {{ subscription_product.address }} {% if subscription_product.route %}(R: {{ subscription_product.route }} {% if subscription_product.order %}O: {{ subscription_product.order }}{% endif %}){% endif %}</label>
+                         for="sp{{ subscription_product.id }}">{{ subscription_product.product }} {% if subscription_product.label_contact %}({{ subscription_product.label_contact.get_full_name }}) {% endif %} x{{ subscription_product.copies }} {% trans "currently on address" %} {{ subscription_product.address|default:"—" }} {% if subscription_product.route %}(R: {{ subscription_product.route }} {% if subscription_product.order %}O: {{ subscription_product.order }}{% endif %}){% endif %}</label>
                     </div>
                     {% endfor %}
                   </div>

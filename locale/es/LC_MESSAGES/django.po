@@ -14789,3 +14789,7 @@ msgstr "Si la pausa empieza hoy, se aplica al guardar. Si empieza más adelante,
 #: support/templates/new_scheduled_task_address_change.html
 msgid "If the change is for today, the address changes when you save. If it is for a later date, it changes on that date."
 msgstr "Si el cambio es para hoy, la dirección cambia al guardar. Si es para más adelante, cambia ese día."
+
+#: support/templates/new_scheduled_task_partial_pause.html
+msgid "Select at least one product to pause."
+msgstr "Seleccioná al menos un producto para pausar."
