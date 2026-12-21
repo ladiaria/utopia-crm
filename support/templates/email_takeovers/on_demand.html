@@ -29,7 +29,13 @@
 
                             {% if preview.keep_email_before %}
                                 <dt class="col-sm-4">{% trans "Web account kept" %}</dt>
-                                <dd class="col-sm-8">{{ preview.keep_email_before }}</dd>
+                                <dd class="col-sm-8">
+                                    {{ preview.keep_email_before }}
+                                    {% if preview_request.keep_reason_display %}<small class="text-muted d-block">{{ preview_request.keep_reason_display }}</small>{% endif %}
+                                    {% if preview_request.password_moved %}
+                                        <small class="text-muted d-block">{% trans "It also gets the password of the account being deleted: the person signs in with the requested address and the password they already use." %}</small>
+                                    {% endif %}
+                                </dd>
                             {% endif %}
 
                             {% if preview.drop_email %}

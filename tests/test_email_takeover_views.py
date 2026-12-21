@@ -13,6 +13,7 @@ from django.core import mail
 from django.test import TestCase
 from django.test.utils import override_settings
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core.models import EmailTakeoverRequest
 from tests.factory import create_contact
@@ -21,6 +22,10 @@ from tests.factory import create_contact
 EMAIL = "nuevo@example.com"
 OLD_EMAIL = "viejo@example.com"
 PREVIEW = {"mode": "merge", "drop_email": OLD_EMAIL, "keep_subscriber_id": 42}
+PASSWORD_MOVED_TEXT = (
+    "It also gets the password of the account being deleted: the person signs in with the requested address and "
+    "the password they already use."
+)
 
 
 @override_settings(
@@ -140,6 +145,41 @@ class TestEmailTakeoverViews(TestCase):
         mock_cms.assert_not_called()
         self.request_obj.refresh_from_db()
         self.assertEqual(self.request_obj.status, EmailTakeoverRequest.PENDING)
+
+    def test_la_cola_dice_por_que_queda_la_cuenta_y_si_pasa_la_contrasena(self):
+        """CRM-69: el supervisor ve por qué queda esa cuenta y que la persona no pierde la contraseña."""
+        self.request_obj.preview_detail = dict(PREVIEW, keep_email_before=OLD_EMAIL, keep_reason="subscription",
+                                               password_moved=True)
+        self.request_obj.save()
+        self.client.force_login(self.reviewer)
+
+        response = self.client.get(reverse("email_takeover_queue"))
+
+        self.assertContains(response, str(EmailTakeoverRequest.KEEP_REASONS["subscription"]))
+        self.assertContains(response, gettext(PASSWORD_MOVED_TEXT))
+
+    def test_sin_motivo_ni_contrasena_la_cola_no_inventa_nada(self):
+        """Los pedidos guardados antes de CRM-69 no traen `keep_reason` ni `password_moved`."""
+        self.assertEqual(self.request_obj.keep_reason_display, "")
+        self.assertFalse(self.request_obj.password_moved)
+        self.client.force_login(self.reviewer)
+
+        response = self.client.get(reverse("email_takeover_queue"))
+
+        self.assertNotContains(response, gettext(PASSWORD_MOVED_TEXT))
+
+    @mock.patch("core.email_takeover_queue.emailTakeoverOnWeb")
+    def test_a_demanda_dice_por_que_queda_la_cuenta(self, mock_cms):
+        detail = dict(PREVIEW, keep_email_before=OLD_EMAIL, keep_reason="edited_contact", password_moved=True)
+        mock_cms.return_value = {"msg": "OK", "retval": 1, "detail": detail}
+        self.client.force_login(self.reviewer)
+
+        response = self.client.post(
+            reverse("email_takeover_on_demand"), {"contact": self.contact.id, "email": EMAIL}
+        )
+
+        self.assertContains(response, str(EmailTakeoverRequest.KEEP_REASONS["edited_contact"]))
+        self.assertContains(response, gettext(PASSWORD_MOVED_TEXT))
 
     @mock.patch("core.email_takeover_queue.emailTakeoverOnWeb")
     def test_a_demanda_primero_muestra_el_preview_sin_ejecutar(self, mock_cms):

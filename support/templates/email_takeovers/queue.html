@@ -73,6 +73,10 @@
                         <dd class="col-sm-9">
                             {{ req.preview_detail.keep_email_before }}
                             <small class="text-muted">(subscriber {{ req.preview_detail.keep_subscriber_id }})</small>
+                            {% if req.keep_reason_display %}<small class="text-muted d-block">{{ req.keep_reason_display }}</small>{% endif %}
+                            {% if req.password_moved %}
+                                <small class="text-muted d-block">{% trans "It also gets the password of the account being deleted: the person signs in with the requested address and the password they already use." %}</small>
+                            {% endif %}
                         </dd>
                     {% endif %}
 

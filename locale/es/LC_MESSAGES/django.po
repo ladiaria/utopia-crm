@@ -9640,6 +9640,31 @@ msgstr "Cuenta web que se conserva"
 msgid "Web account deleted"
 msgstr "Cuenta web que se borra"
 
+#: core/models.py
+msgid "It is the account that has the requested address."
+msgstr "Es la cuenta que tiene el email pedido."
+
+#: core/models.py
+msgid "It is the account with the active subscription."
+msgstr "Es la cuenta con la suscripción activa."
+
+#: core/models.py
+msgid ""
+"Neither account has an active subscription, so the one of the contact being "
+"edited stays."
+msgstr ""
+"Ninguna de las dos tiene suscripción activa: queda la del contacto que se "
+"está editando."
+
+#: support/templates/email_takeovers/on_demand.html
+#: support/templates/email_takeovers/queue.html
+msgid ""
+"It also gets the password of the account being deleted: the person signs in "
+"with the requested address and the password they already use."
+msgstr ""
+"Recibe también la contraseña de la cuenta que se borra: la persona entra con "
+"el email pedido y la contraseña que ya usa."
+
 #: support/templates/email_takeovers/on_demand.html:41
 #: support/templates/email_takeovers/queue.html:86
 msgid "Newsletters moved over"

@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-21 — CRM-69 Takeovers: por qué queda cada cuenta web y la contraseña no se pierde
+
+- **La cola de takeovers y la pantalla a demanda dicen por qué queda esa cuenta web**: porque tiene el email pedido, porque tiene la suscripción activa o, si ninguna suscribe, porque es la del contacto que se está editando (CRM-69)
+- Cuando queda la cuenta del contacto, ahora recibe también la contraseña de la cuenta que se borra, así que la persona sigue entrando con el email y la contraseña que ya usaba en vez de tener que recuperarla
+- La tarjeta del pedido lo avisa con una línea debajo de la cuenta que se conserva
+- Deployment: no se requieren migraciones; compilar las traducciones (`compilemessages`); requiere el cambio del CMS de la misma tarea para que aparezcan el motivo y la contraseña
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-21 — CRM-71 Cola de takeovers: los contactos duplicados no se pierden al aprobar
 
 - **La cola de takeovers suma la sección «Aprobados con contacto duplicado sin fusionar»** (CRM-71): hasta ahora el contacto duplicado sólo se veía mientras el pedido estaba pendiente y, al aprobarlo, nadie lo retomaba
