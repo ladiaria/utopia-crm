@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-21 — CRM-83 Instrucciones de changelog sin devnotes
+
+- Los cambios ya no llevan devnote en inglés y en español: el porqué queda en el commit y el detalle en el pull request
+- El título del changelog usa el ticket de donde vino la tarea (casi siempre CRM-N) y la autoría nombra el modelo de IA realmente en uso
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-16 — CRM-61 Pantallas de pausa en español
 
 - **Las pantallas de pausa total y parcial quedan en español** (CRM-61): las fechas se llaman «Deja de recibir el» y «Vuelve a recibir el», como en la pestaña Tareas programadas, y «Tipo de actividad» y «Suscripción» ya no salen en inglés
