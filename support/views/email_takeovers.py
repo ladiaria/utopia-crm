@@ -18,6 +18,7 @@ from core.email_takeover_queue import (
     RESOLVED,
     UNREACHABLE,
     approve_takeover,
+    approved_with_unmerged_duplicate,
     enqueue_takeover,
     preview_takeover,
     reject_takeover,
@@ -68,6 +69,7 @@ class EmailTakeoverQueueView(LoginRequiredMixin, PermissionRequiredMixin, Breadc
             EmailTakeoverRequest.objects.exclude(status=EmailTakeoverRequest.PENDING)
             .select_related("contact", "resolved_by")[:25]
         )
+        context["unmerged_duplicates"] = approved_with_unmerged_duplicate()
         context["on_demand_form"] = TakeoverOnDemandForm()
         context["takeover_enabled"] = takeover_queue_enabled()
         return context
