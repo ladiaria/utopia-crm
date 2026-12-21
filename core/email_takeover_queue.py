@@ -31,7 +31,7 @@ from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .models import EmailTakeoverRequest
+from .models import MERGED_AWAY_CONTACT_TAG, Contact, EmailTakeoverRequest
 from .utils import emailTakeoverOnWeb
 
 
@@ -200,6 +200,43 @@ def reject_takeover(takeover_request, user=None, note=""):
 def pending_takeover_count():
     """Pending requests, for the sidebar badge."""
     return EmailTakeoverRequest.objects.filter(status=EmailTakeoverRequest.PENDING).count()
+
+
+def approved_with_unmerged_duplicate():
+    """
+    Approved requests whose duplicate contact (``released_contact_id``) is still waiting to be merged.
+
+    The duplicate is only shown on the pending card, so once the request is approved nobody sees it
+    again. The id is still in the stored detail: the CMS sends it back on confirmation too. A
+    duplicate counts as handled when either contact carries the tag the merge leaves on the contact
+    merged away, whichever way it was merged, or when the duplicate no longer exists.
+
+    Returns the requests oldest first, each with the duplicate ``Contact`` in ``duplicate_contact``.
+    """
+    approved = [
+        req
+        for req in EmailTakeoverRequest.objects.filter(
+            status=EmailTakeoverRequest.APPROVED, preview_detail__has_key="released_contact_id"
+        )
+        .select_related("contact", "resolved_by")
+        .order_by("resolved_at")
+        if req.released_contact_id and int(req.released_contact_id) != req.contact_id
+    ]
+    duplicate_ids = {int(req.released_contact_id) for req in approved}
+    duplicates = Contact.objects.in_bulk(duplicate_ids)
+    merged_away = set(
+        Contact.objects.filter(
+            pk__in=duplicate_ids | {req.contact_id for req in approved}, tags__name=MERGED_AWAY_CONTACT_TAG
+        ).values_list("pk", flat=True)
+    )
+    pending = []
+    for req in approved:
+        duplicate = duplicates.get(int(req.released_contact_id))
+        if duplicate is None or merged_away & {duplicate.pk, req.contact_id}:
+            continue
+        req.duplicate_contact = duplicate
+        pending.append(req)
+    return pending
 
 
 def pending_takeover_for(contact, email):

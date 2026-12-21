@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-21 — CRM-71 Cola de takeovers: los contactos duplicados no se pierden al aprobar
+
+- **La cola de takeovers suma la sección «Aprobados con contacto duplicado sin fusionar»** (CRM-71): hasta ahora el contacto duplicado sólo se veía mientras el pedido estaba pendiente y, al aprobarlo, nadie lo retomaba
+- Cada fila muestra el contacto que queda y el duplicado, con su link, y desaparece sola cuando se fusiona el duplicado (en cualquiera de los dos sentidos)
+- Deployment: no se requieren migraciones; compilar las traducciones (`compilemessages`)
+- **Author:** Tanya Tree + Claude Opus 5.5
+
 ## 2026-12-21 — CRM-83 Instrucciones de changelog sin devnotes
 
 - Los cambios ya no llevan devnote en inglés y en español: el porqué queda en el commit y el detalle en el pull request
