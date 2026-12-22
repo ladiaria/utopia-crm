@@ -51,8 +51,9 @@ router, Mailtrain, web-user sync: `updatewebuser`, signals), `invoicing` (billin
 - **Template blocks**: a package extends a base template and fills its empty blocks (contact detail tabs and actions,
   subscription card sections, seller console actions). Never copy the `content` block. The list is in
   [`docs/en/ui.md`](docs/en/ui.md).
-- **Groups and permissions**: each app declares them in `group_permissions.py` and `manage.py sync_groups` applies them;
-  no fixtures nor data migrations. See [`docs/en/groups.md`](docs/en/groups.md).
+- **Groups and permissions**: each app declares them in `group_permissions.py` and `manage.py sync_groups` applies them.
+  **A new permission, or a group that needs one more, is added to that list in the same PR**: no fixtures, no data
+  migrations, not only in the admin. See [`docs/en/groups.md`](docs/en/groups.md).
 - **Feature flags**: many behaviours are toggled via settings (e.g. `WEB_UPDATE_USER_ENABLED`, `EFACTURA_ENABLED`,
   `MERCADOPAGO_ENABLED`, `REQUIRE_ROUTE_FOR_BILLING`).
 
