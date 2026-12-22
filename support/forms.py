@@ -6,6 +6,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.forms import ValidationError
 from django.contrib.auth.models import User
+from django.utils.module_loading import import_string
 from django.utils.safestring import mark_safe
 from django.utils import timezone
 
@@ -37,16 +38,18 @@ from .choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE, get_issue_categories
 def get_blocking_not_delivered_issue(contact, category):
     """
     Returns the open "not delivered" service issue that forbids creating a logistics issue for this contact, or None.
-    Only applies when settings.ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN is enabled.
+    Only applies when settings.ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN is enabled. A customization package can leave
+    some issues out with settings.ISSUE_NOT_DELIVERED_BLOCK_FILTER.
     """
     if not (getattr(settings, "ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN", False) and contact and category == "L"):
         return None
-    return (
-        contact.issue_set.filter(category="S", sub_category__slug=settings.ISSUE_SUBCATEGORY_NOT_DELIVERED)
-        .exclude(status__is_terminal=True)
-        .order_by("-id")
-        .first()
-    )
+    issues = contact.issue_set.filter(
+        category="S", sub_category__slug=settings.ISSUE_SUBCATEGORY_NOT_DELIVERED
+    ).exclude(status__is_terminal=True)
+    filter_path = getattr(settings, "ISSUE_NOT_DELIVERED_BLOCK_FILTER", None)
+    if filter_path:
+        issues = import_string(filter_path)(issues)
+    return issues.order_by("-id").first()
 
 
 def issue_allows_distributor(category, sub_category):
