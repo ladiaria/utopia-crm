@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-44 Contraseñas guardadas con un algoritmo más seguro
+
+- **Las contraseñas del CRM pasan a guardarse en PBKDF2**, mucho más difícil de descifrar que el SHA1 que se usaba hasta ahora (CRM-44)
+- Nadie tiene que cambiar su contraseña ni se le cierra la sesión: cada una se convierte sola la próxima vez que la persona entra
+- Quien usa el CRM en dos navegadores o máquinas puede tener que entrar de nuevo en el otro, una sola vez
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-38 Instrucciones para agentes: los permisos nuevos van en la lista de grupos
 
 - Las instrucciones que leen los agentes de IA ahora mandan agregar todo permiso nuevo a la lista de grupos y permisos, en el mismo cambio que lo crea

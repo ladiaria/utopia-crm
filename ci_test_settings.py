@@ -4,6 +4,8 @@ from settings import *  # noqa
 
 DEBUG = True
 ALLOWED_HOSTS = ['testserver', ]
+# PBKDF2 is slow on purpose and the suites create hundreds of users; tests/test_password_hashers.py uses the real list
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 DATABASES = {
     'default': {
