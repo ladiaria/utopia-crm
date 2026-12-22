@@ -5,6 +5,13 @@
 [class*="sidebar-dark-"] .nav-sidebar > .nav-item.menu-open > .nav-link, [class*="sidebar-dark-"] .nav-sidebar > .nav-item:hover > .nav-link, [class*="sidebar-dark-"] .nav-sidebar > .nav-item > .nav-link:focus {
   background-color: rgba(255, 255, 255, .2);
 }
+/* Logout is a button (it sends a POST): same look as the links of the menu */
+.nav-sidebar button.nav-link {
+  background-color: transparent;
+}
+[class*="sidebar-dark-"] .sidebar button.nav-link {
+  color: #c2c7d0;
+}
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {

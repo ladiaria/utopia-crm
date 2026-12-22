@@ -26,6 +26,9 @@ Block order:
 3. `{% block extra_js %}` — **all custom JavaScript goes here**.
 4. `{% block extra_foot %}` — general use after scripts.
 
+**Select a form or a submit button by id or class**, never with a bare `form` or `button[type=submit]`: every page already
+has the logout forms of the header and the sidebar, and the first one of the page is one of those.
+
 **Breadcrumbs**: use `BreadcrumbsMixin` in class-based views and pass the context directly in
 function-based views. Never override the breadcrumbs block in the template.
 

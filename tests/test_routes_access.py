@@ -138,7 +138,7 @@ class RoutesAccessTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, f'name="sp-{sp.pk}"')
         self.assertNotContains(response, f'name="message-{sp.pk}"')
-        self.assertNotContains(response, 'type="submit"')
+        self.assertNotContains(response, '<input type="submit"')
         self.assertContains(response, "<td>Dejar bajo puerta</td>", html=False)
         self.assertContains(response, "<td>Timbre 2</td>", html=False)
         self.assertContains(response, reverse("contact_detail", args=[sp.subscription.contact.pk]))

@@ -2,6 +2,21 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-43 Ajustes para poder subir de versión de Django
+
+- **El botón «Cerrar sesión» del panel de administración ahora cierra la sesión**; antes llevaba a una página que no existe (CRM-43)
+- «Cerrar sesión» se ve y funciona igual en el menú lateral y en el encabezado, pero por dentro usa la forma que exige la próxima versión de Django
+- No cambia nada más para quien usa el CRM
+- Deployment: no se requieren migraciones; correr `collectstatic`. Un paquete de personalización con JavaScript que busque «el primer formulario» de la página tiene que buscarlo por su id
+- **Author:** Tanya Tree + Claude Opus 5.6
+
+## 2026-12-22 — CRM-43 Paquetes al día para poder subir de versión de Django
+
+- **Se actualizan 13 paquetes de terceros** a versiones que andan con el Django de hoy y con el próximo, y quedan con número fijo (CRM-43)
+- No cambia nada del CRM para quien lo usa
+- Deployment: instalar los paquetes a mano y después correr `migrate` (a lo sumo aplica una migración que no cambia tablas) y `collectstatic`
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-44 Contraseñas guardadas con un algoritmo más seguro
 
 - **Las contraseñas del CRM pasan a guardarse en PBKDF2**, mucho más difícil de descifrar que el SHA1 que se usaba hasta ahora (CRM-44)

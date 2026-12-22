@@ -7,15 +7,15 @@
 {% block stylesheets %}
   {{ block.super }}
   <link rel="stylesheet"
-        href="{% static '/admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}" />
+        href="{% static 'admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}" />
   <link href="{% static 'admin-lte/plugins/select2/css/select2.min.css' %}" rel="stylesheet" />
   <link href="{% static 'admin-lte/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css' %}" rel="stylesheet" />
 {% endblock stylesheets %}
 
 {% block extra_js %}
   <script type="text/javascript"
-          src="{% static '/admin-lte/plugins/datatables/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static '/admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+          src="{% static 'admin-lte/plugins/datatables/jquery.dataTables.min.js' %}"></script>
+  <script src="{% static 'admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
   <script src="{% static 'admin-lte/plugins/select2/js/select2.full.min.js' %}"></script>
   <script>
   $(function() {
