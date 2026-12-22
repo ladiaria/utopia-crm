@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-38 Instrucciones para agentes: los permisos nuevos van en la lista de grupos
+
+- Las instrucciones que leen los agentes de IA ahora mandan agregar todo permiso nuevo a la lista de grupos y permisos, en el mismo cambio que lo crea
+- No cambia nada del CRM para quien lo usa
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-38 Grupos y permisos por defecto con un comando
 
 - **Los grupos y sus permisos por defecto se crean con el comando `sync_groups`**, que sólo agrega lo que falta y respeta los permisos dados a mano en el admin (CRM-38)
