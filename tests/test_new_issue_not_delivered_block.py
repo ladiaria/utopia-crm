@@ -12,6 +12,11 @@ from support.models import Issue, IssueStatus, IssueSubcategory
 from .factory import create_contact
 
 
+def without_marked_issues(issues):
+    """What a customization package would set in ISSUE_NOT_DELIVERED_BLOCK_FILTER."""
+    return issues.exclude(notes="does not block")
+
+
 @override_settings(ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN=True)
 class NewIssueNotDeliveredBlockTest(TestCase):
     """
@@ -71,6 +76,14 @@ class NewIssueNotDeliveredBlockTest(TestCase):
     def test_setting_off_does_not_block(self):
         self._not_delivered_issue(self.status_new)
         self.assertTrue(self._form().is_valid())
+
+    @override_settings(ISSUE_NOT_DELIVERED_BLOCK_FILTER=f"{__name__}.without_marked_issues")
+    def test_filter_leaves_issues_out(self):
+        issue = self._not_delivered_issue(self.status_new)
+        Issue.objects.filter(id=issue.id).update(notes="does not block")
+        self.assertTrue(self._form().is_valid())
+        blocking = self._not_delivered_issue(self.status_new)
+        self.assertIn(f"#{blocking.id}", self._form().non_field_errors()[0])
 
     def test_hidden_contact_field_does_not_bypass(self):
         # The view saves the issue for the contact in its URL (the form's initial), so tampering with the hidden

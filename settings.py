@@ -227,6 +227,9 @@ ISSUE_SUBCATEGORY_ADDRESS_CHANGE_ERROR = "address-change-error"
 # Override to True to forbid new logistics issues while the contact has an open service issue of the
 # ISSUE_SUBCATEGORY_NOT_DELIVERED subcategory (the delivery is on hold on purpose, e.g. a special route)
 ISSUE_BLOCK_LOGISTICS_IF_NOT_DELIVERED_OPEN = False
+# Dotted path of a callable that receives the queryset of those open "not delivered" issues and returns the ones that do
+# block, for installations that also use the subcategory for something else. Without it, all of them block
+ISSUE_NOT_DELIVERED_BLOCK_FILTER = None
 # Service (category "S") subcategory slugs that also allow selecting a distributor and role
 # (titular/substitute), alongside all Logistics (category "L") issues.
 ISSUE_DISTRIBUTOR_SUBCATEGORIES = ["special-delivery", "envio-especial"]
