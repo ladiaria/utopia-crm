@@ -2,7 +2,7 @@
 {% load static i18n widget_tweaks core_tags %}
 {% block stylesheets %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static "/admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css" %}" />
+  <link rel="stylesheet" href="{% static "admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css" %}" />
 {% endblock %}
 
 {% block title %}
@@ -10,8 +10,8 @@
 {% endblock title %}
 
 {% block extra_js %}
-  <script type="text/javascript" src="{% static "/admin-lte/plugins/datatables/jquery.dataTables.min.js" %}"></script>
-  <script src="{% static "/admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js" %}"></script>
+  <script type="text/javascript" src="{% static "admin-lte/plugins/datatables/jquery.dataTables.min.js" %}"></script>
+  <script src="{% static "admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js" %}"></script>
   <script>
   $(function() {
     $('#id_date').change(function(){

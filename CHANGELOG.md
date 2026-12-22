@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-43 Ajustes para poder subir de versión de Django
+
+- **El botón «Cerrar sesión» del panel de administración ahora cierra la sesión**; antes llevaba a una página que no existe (CRM-43)
+- «Cerrar sesión» se ve y funciona igual en el menú lateral y en el encabezado, pero por dentro usa la forma que exige la próxima versión de Django
+- No cambia nada más para quien usa el CRM
+- Deployment: no se requieren migraciones; correr `collectstatic`. Un paquete de personalización con JavaScript que busque «el primer formulario» de la página tiene que buscarlo por su id
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-43 Paquetes al día para poder subir de versión de Django
 
 - **Se actualizan 13 paquetes de terceros** a versiones que andan con el Django de hoy y con el próximo, y quedan con número fijo (CRM-43)
