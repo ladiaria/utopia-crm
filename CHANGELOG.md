@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-38 Grupos y permisos por defecto con un comando
+
+- **Los grupos y sus permisos por defecto se crean con el comando `sync_groups`**, que sólo agrega lo que falta y respeta los permisos dados a mano en el admin (CRM-38)
+- Un paquete de personalización suma sus permisos a los del base sin repetir la lista entera
+- El fixture de grupos por defecto deja de existir: al recargarlo, borraba los permisos que se habían dado a mano
+- Deployment: no se requieren migraciones; correr `sync_groups` después de `migrate`, primero con `--dry-run`
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-21 — CRM-69 Takeovers: por qué queda cada cuenta web y la contraseña no se pierde
 
 - **La cola de takeovers y la pantalla a demanda dicen por qué queda esa cuenta web**: porque tiene el email pedido, porque tiene la suscripción activa o, si ninguna suscribe, porque es la del contacto que se está editando (CRM-69)

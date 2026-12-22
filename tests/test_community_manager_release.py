@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
+from core.groups import sync_groups
 from support.models import Issue, IssueStatus, IssueSubcategory
 from support.services.community_issues import (
     get_gdc_users,
@@ -16,10 +17,9 @@ from tests.factories import ContactFactory
 
 
 class CommunityIssueReleaseServiceTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.gdc_group = Group.objects.get(name="GDC")
         cls.admins_group = Group.objects.get(name="Admins")
         cls.console_perm = Permission.objects.get(codename="can_access_community_console")
@@ -237,10 +237,9 @@ class CommunityIssueReleaseServiceTestCase(TestCase):
 
 
 class CommunityManagerReleaseViewsTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.gdc_group = Group.objects.get(name="GDC")
         cls.gdc_managers_group = Group.objects.get(name="Administradores GDC")
         cls.admins_group = Group.objects.get(name="Admins")

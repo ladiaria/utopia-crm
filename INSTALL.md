@@ -82,10 +82,10 @@ python manage.py migrate
 This creates the default user groups for the base application:
 
 ```bash
-python manage.py loaddata default_groups
+python manage.py sync_groups
 ```
 
-> If you are installing with a customization package (see [Extending utopia-crm](#extending-utopia-crm) below), skip this step and run the richer fixture from your package instead — it includes the base groups plus any extension-specific permissions.
+> It is safe to run again: it only adds what is missing. Details in [`docs/en/groups.md`](docs/en/groups.md).
 
 ### 7. Populate required lookup data
 
@@ -247,12 +247,12 @@ This causes `urls.py` to prepend your URL patterns before the base ones, allowin
 python manage.py migrate
 ```
 
-### Load your package's groups fixture
+### Add your package's group permissions
 
-Replace the base `default_groups` loaddata step with your package's full groups fixture, which includes both the base permissions and any extension-specific ones:
+Declare them in a `group_permissions.py` module in your package (see [`docs/en/groups.md`](docs/en/groups.md)) and run the command again, now that the package is registered:
 
 ```bash
-python manage.py loaddata your_groups_fixture_name
+python manage.py sync_groups
 ```
 
 ### Load any additional bootstrap fixtures your package requires

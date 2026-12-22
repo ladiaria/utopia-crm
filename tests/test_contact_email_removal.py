@@ -13,6 +13,7 @@ from django.test.utils import override_settings
 from django.urls import reverse
 
 from core.forms import ContactAdminForm
+from core.groups import sync_groups
 from tests.factory import create_contact
 
 
@@ -31,7 +32,9 @@ def staff_user(username, *groups):
 @mock.patch("core.models.updatewebuser", return_value={"msg": "OK"})
 @mock.patch("core.models.validateEmailOnWeb", return_value=CMS_OK)
 class TestEditScreenEmailRemoval(TestCase):
-    fixtures = ["default_groups"]
+    @classmethod
+    def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
 
     def setUp(self):
         with override_settings(WEB_UPDATE_USER_ENABLED=False, WEB_CREATE_USER_ENABLED=False):
@@ -87,7 +90,9 @@ class TestEditScreenEmailRemoval(TestCase):
 
 @override_settings(WEB_UPDATE_USER_ENABLED=False, WEB_CREATE_USER_ENABLED=False)
 class TestAdminFormEmailRemoval(TestCase):
-    fixtures = ["default_groups"]
+    @classmethod
+    def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
 
     def setUp(self):
         self.contact = create_contact(name="Contacto", phone="099111222", email=EMAIL)
