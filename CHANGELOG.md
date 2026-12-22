@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-43 Paquetes al día para poder subir de versión de Django
+
+- **Se actualizan 13 paquetes de terceros** a versiones que andan con el Django de hoy y con el próximo, y quedan con número fijo (CRM-43)
+- No cambia nada del CRM para quien lo usa
+- Deployment: instalar los paquetes a mano y después correr `migrate` (a lo sumo aplica una migración que no cambia tablas) y `collectstatic`
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-44 Contraseñas guardadas con un algoritmo más seguro
 
 - **Las contraseñas del CRM pasan a guardarse en PBKDF2**, mucho más difícil de descifrar que el SHA1 que se usaba hasta ahora (CRM-44)
