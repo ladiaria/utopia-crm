@@ -116,13 +116,15 @@ INSTALLED_APPS = [
 ]
 
 # Password storage and validators
+# The first hasher is the one new passwords get. The rest are only read, and each password moves to the first one when
+# its owner logs in. SHA1 has to stay until no password is left in it: without it, whoever still has one can't log in.
 PASSWORD_HASHERS = [
-    "django.contrib.auth.hashers.SHA1PasswordHasher",
-    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
     "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
     "django.contrib.auth.hashers.Argon2PasswordHasher",
     "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
     "django.contrib.auth.hashers.BCryptPasswordHasher",
+    "django.contrib.auth.hashers.SHA1PasswordHasher",
 ]
 
 AUTH_PASSWORD_VALIDATORS = [
