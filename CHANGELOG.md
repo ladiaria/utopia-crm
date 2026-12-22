@@ -2,6 +2,12 @@
 
 ## v0.5.1
 
+## 2026-12-22 — CRM-102 Elegir qué incidencias «No entregado» frenan las de logística
+
+- **Cada instalación puede dejar afuera del bloqueo algunas incidencias «No entregado»** con el setting `ISSUE_NOT_DELIVERED_BLOCK_FILTER`; sin él, todo sigue igual (CRM-102)
+- Deployment: no se requieren migraciones; quien lo quiera usar define el setting
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-43 Ajustes para poder subir de versión de Django
 
 - **El botón «Cerrar sesión» del panel de administración ahora cierra la sesión**; antes llevaba a una página que no existe (CRM-43)

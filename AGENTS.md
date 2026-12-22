@@ -48,6 +48,8 @@ router, Mailtrain, web-user sync: `updatewebuser`, signals), `invoicing` (billin
 - **ID document validation**: `CONTACT_ID_DOCUMENT_VALIDATOR`, dotted path of a callable
   `(id_document, id_document_type)` that raises `ValidationError`; `ContactAdminForm` and `ContactUpdateForm` call it on
   clean. Without it nothing is validated.
+- **Which open "not delivered" issues block logistics ones**: `ISSUE_NOT_DELIVERED_BLOCK_FILTER`, dotted path of a
+  callable that receives their queryset and returns the ones that block.
 - **Template blocks**: a package extends a base template and fills its empty blocks (contact detail tabs and actions,
   subscription card sections, seller console actions). Never copy the `content` block. The list is in
   [`docs/en/ui.md`](docs/en/ui.md).
