@@ -73,6 +73,10 @@
                         <dd class="col-sm-9">
                             {{ req.preview_detail.keep_email_before }}
                             <small class="text-muted">(subscriber {{ req.preview_detail.keep_subscriber_id }})</small>
+                            {% if req.keep_reason_display %}<small class="text-muted d-block">{{ req.keep_reason_display }}</small>{% endif %}
+                            {% if req.password_moved %}
+                                <small class="text-muted d-block">{% trans "It also gets the password of the account being deleted: the person signs in with the requested address and the password they already use." %}</small>
+                            {% endif %}
                         </dd>
                     {% endif %}
 
@@ -182,6 +186,55 @@
             <div class="card-body text-muted">{% trans "Nothing pending." %}</div>
         </div>
     {% endfor %}
+
+    {% if unmerged_duplicates %}
+        <div class="card card-outline card-warning">
+            <div class="card-header">
+                <h3 class="card-title">
+                    {% trans "Approved, with a duplicate contact still to merge" %}
+                    <span class="badge badge-warning">{{ unmerged_duplicates|length }}</span>
+                </h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    {% blocktrans %}Each of these takeovers left the duplicate contact with no web account: it is the same person entered twice in the CRM. Merge the duplicate into the contact that kept the account. The row disappears once it is merged.{% endblocktrans %}
+                </p>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Contact that stays" %}</th>
+                            <th>{% trans "Duplicate contact" %}</th>
+                            <th>{% trans "Email" %}</th>
+                            <th>{% trans "Approved by" %}</th>
+                            <th>{% trans "Date" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in unmerged_duplicates %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'contact_detail' req.contact_id %}">{{ req.contact.get_full_name }}</a>
+                                    <small class="text-muted">({{ req.contact_id }})</small>
+                                </td>
+                                <td>
+                                    <a href="{% url 'contact_detail' req.duplicate_contact.pk %}">{{ req.duplicate_contact.get_full_name }}</a>
+                                    <small class="text-muted">({{ req.duplicate_contact.pk }})</small>
+                                    {% if req.duplicate_contact.email %}
+                                        <small class="d-block text-muted">{{ req.duplicate_contact.email }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ req.requested_email }}</td>
+                                <td>{{ req.resolved_by|default:"—" }}</td>
+                                <td>{{ req.resolved_at|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
 
     {% if resolved_requests %}
         <div class="card collapsed-card">

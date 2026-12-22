@@ -16,6 +16,7 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from core.groups import sync_groups
 from core.models import SubscriptionProduct
 from logistics.models import Route
 from tests.factories.core_factories import AddressFactory, ContactFactory, ProductFactory, SubscriptionFactory
@@ -33,10 +34,9 @@ def user_in(username, *groups):
 
 @override_settings(WEB_UPDATE_USER_ENABLED=False, EXCLUDE_ROUTES_FROM_BILLING_LIST=[EXCLUDED_ROUTE])
 class RoutesAccessTest(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.logistics = user_in("logistica", "Logistics")
         cls.admin = user_in("admin", "Admins")
         cls.gdc_manager = user_in("gdc_admin", "Administradores GDC", "Support")

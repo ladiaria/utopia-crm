@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from core.choices import ACTIVITY_STATUS, CAMPAIGN_STATUS, CLOSED_CAMPAIGN_RESOLUTIONS
+from core.groups import sync_groups
 from core.models import Activity, ContactCampaignStatus, ContactProductHistory, SubscriptionProduct
 from support.models import Issue, IssueStatus, SalesRecord, Seller
 from support.services.seller_offboarding import offboard_seller, seller_offboarding_preview
@@ -20,10 +21,9 @@ from tests.factories import (
 
 
 class SellerOffboardingServiceTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.admin_user = User.objects.create_user(username="offboard-admin", password="x", is_staff=True)
         cls.admin_user.groups.add(Group.objects.get(name="Admins"))
         cls.seller_user = User.objects.create_user(username="seller-leaving", password="x", is_staff=True)
@@ -211,10 +211,9 @@ class SellerOffboardingServiceTestCase(TestCase):
 
 
 class SellerOffboardingViewsTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.admin = User.objects.create_user(username="view-admin", password="x", is_staff=True)
         cls.admin.groups.add(Group.objects.get(name="Admins"))
         cls.manager = User.objects.create_user(username="view-manager", password="x", is_staff=True)

@@ -4294,6 +4294,27 @@ class EmailTakeoverRequest(models.Model):
         """
         return (self.preview_detail or {}).get("released_contact_id")
 
+    # Why the CMS keeps the account it keeps (`keep_reason` in the preview, CRM-69). Older requests have no reason.
+    KEEP_REASONS = {
+        "email": _("It is the account that has the requested address."),
+        "subscription": _("It is the account with the active subscription."),
+        "edited_contact": _(
+            "Neither account has an active subscription, so the one of the contact being edited stays."
+        ),
+    }
+
+    @property
+    def keep_reason_display(self):
+        """Why this web account is the one that stays, in words for the reviewer, or "" when the CMS did not say."""
+        return self.KEEP_REASONS.get((self.preview_detail or {}).get("keep_reason"), "")
+
+    @property
+    def password_moved(self):
+        """True when the kept account also gets the password of the deleted one. It happens when the kept account
+        is the contact's own: the person signs in with the requested address and the password they had for it,
+        which belonged to the deleted account. Before CRM-69 they lost it and had to reset it."""
+        return bool((self.preview_detail or {}).get("password_moved"))
+
     @property
     def orphan_contact_id(self):
         """Which contact owns the web account holding the requested address, when the CMS knows.

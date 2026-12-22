@@ -9640,6 +9640,31 @@ msgstr "Cuenta web que se conserva"
 msgid "Web account deleted"
 msgstr "Cuenta web que se borra"
 
+#: core/models.py
+msgid "It is the account that has the requested address."
+msgstr "Es la cuenta que tiene el email pedido."
+
+#: core/models.py
+msgid "It is the account with the active subscription."
+msgstr "Es la cuenta con la suscripción activa."
+
+#: core/models.py
+msgid ""
+"Neither account has an active subscription, so the one of the contact being "
+"edited stays."
+msgstr ""
+"Ninguna de las dos tiene suscripción activa: queda la del contacto que se "
+"está editando."
+
+#: support/templates/email_takeovers/on_demand.html
+#: support/templates/email_takeovers/queue.html
+msgid ""
+"It also gets the password of the account being deleted: the person signs in "
+"with the requested address and the password they already use."
+msgstr ""
+"Recibe también la contraseña de la cuenta que se borra: la persona entra con "
+"el email pedido y la contraseña que ya usa."
+
 #: support/templates/email_takeovers/on_demand.html:41
 #: support/templates/email_takeovers/queue.html:86
 msgid "Newsletters moved over"
@@ -14793,3 +14818,23 @@ msgstr "Si el cambio es para hoy, la dirección cambia al guardar. Si es para m�
 #: support/templates/new_scheduled_task_partial_pause.html
 msgid "Select at least one product to pause."
 msgstr "Seleccioná al menos un producto para pausar."
+
+#: support/templates/email_takeovers/queue.html
+msgid "Approved, with a duplicate contact still to merge"
+msgstr "Aprobados con contacto duplicado sin fusionar"
+
+#: support/templates/email_takeovers/queue.html
+msgid "Each of these takeovers left the duplicate contact with no web account: it is the same person entered twice in the CRM. Merge the duplicate into the contact that kept the account. The row disappears once it is merged."
+msgstr "Cada uno de estos takeovers dejó al contacto duplicado sin cuenta web: es la misma persona cargada dos veces en el CRM. Fusioná el duplicado dentro del contacto que se quedó con la cuenta. La fila desaparece cuando se fusiona."
+
+#: support/templates/email_takeovers/queue.html
+msgid "Contact that stays"
+msgstr "Contacto que queda"
+
+#: support/templates/email_takeovers/queue.html
+msgid "Duplicate contact"
+msgstr "Contacto duplicado"
+
+#: support/templates/email_takeovers/queue.html
+msgid "Approved by"
+msgstr "Aprobado por"
