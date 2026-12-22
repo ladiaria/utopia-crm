@@ -7,7 +7,7 @@
 {% block stylesheets %}
   {{ block.super }}
   <link rel="stylesheet"
-        href="{% static '/admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}" />
+        href="{% static 'admin-lte/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css' %}" />
   <link rel="stylesheet" href="{% static 'css/chosen/chosen.min.css' %}" />
 {% endblock %}
 
@@ -18,8 +18,8 @@
 
 {% block extra_js %}
   <script type="text/javascript"
-          src="{% static '/admin-lte/plugins/datatables/jquery.dataTables.min.js' %}"></script>
-  <script src="{% static '/admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+          src="{% static 'admin-lte/plugins/datatables/jquery.dataTables.min.js' %}"></script>
+  <script src="{% static 'admin-lte/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
   <script src="{% static 'js/chosen.jquery.min.js' %}"></script>
   <script>
   $(function() {

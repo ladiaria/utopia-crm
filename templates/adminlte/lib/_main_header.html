@@ -178,8 +178,12 @@
                     <div class="dropdown-footer">
                       <a href="{% block change_password_url %}{% url 'admin:password_change' %}{% endblock %}
                        " class="btn btn-primary btn-sm">{% trans "Change password" %}</a>
-                      <a href="{% block logout_url %}{% logout_url %}{% endblock %}
-                       " class="btn btn-danger btn-sm">{% trans "Sign out" %}</a>
+                      <form method="post"
+                            action="{% block logout_url %}{% url "logout" %}{% endblock %}"
+                            class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">{% trans "Sign out" %}</button>
+                      </form>
                     </div>
                   </div>
                 </li>

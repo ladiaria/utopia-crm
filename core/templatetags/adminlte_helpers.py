@@ -2,16 +2,10 @@
 from hashlib import md5
 
 from django import template
-from django.conf import settings
 from django.urls import reverse
 
 
 register = template.Library()
-
-
-@register.simple_tag()
-def logout_url():
-    return getattr(settings, 'LOGOUT_URL', '/logout/')
 
 
 @register.simple_tag(takes_context=True)

@@ -1,7 +1,6 @@
 django-autoslug
 django-cors-headers==4.9.0
-# 6.x fails on templates with a leading slash in {% static %} until those are fixed; development only
-django-debug-toolbar==5.0.1
+django-debug-toolbar==6.3.0
 django-extensions==4.1
 django-filter==25.1
 django-geojson==4.2.0

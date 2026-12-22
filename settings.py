@@ -20,6 +20,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Local time zone for this installation. All choices can be found here:
 # http://www.postgresql.org/docs/current/static/datetime-keywords.html#DATETIME-TIMEZONE-SET-TABLE
 TIME_ZONE = "America/Montevideo"
+# Dates are stored and handled as local time. Explicit because the default is True since Django 5.0, and turning it on
+# changes how every datetime is stored.
+USE_TZ = False
 DATE_FORMAT = "Y-m-d"
 
 # Language code for this installation. All choices can be found here:

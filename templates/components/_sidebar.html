@@ -137,10 +137,12 @@
                   </li>
                 {% endif %}
                 <li class="nav-item">
-                  <a href="{% url "logout" %}" class="nav-link">
+                  <form id="sidebar-logout-form" method="post" action="{% url "logout" %}">{% csrf_token %}</form>
+                  {# Outside the form: the menu styles only apply to a direct child of nav-item #}
+                  <button type="submit" form="sidebar-logout-form" class="nav-link w-100 text-left border-0">
                     <i class="nav-icon fas fa-sign-out-alt"></i>
                     <p>{% trans "Logout" %}</p>
-                  </a>
+                  </button>
                 </li>
               {% endblock nav_links %}
             {% endblock nav_links_outer %}
