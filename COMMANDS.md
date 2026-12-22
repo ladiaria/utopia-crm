@@ -29,6 +29,7 @@ which run on a schedule, and which are one-shot scripts that can be archived.
 | `fix_duplicate_subscriptionproducts` | `unknown` | Detects and removes duplicate SubscriptionProducts. Likely one-shot tied to a specific bug — verify |
 | `populate_seller_console_actions` | `bootstrap` | Creates/updates SellerConsoleAction records from hardcoded definitions; idempotent |
 | `populate_subscriptionproduct_original_date` | `one-shot` | Backfills `original_datetime` on SubscriptionProduct; traces subscription chains. Likely already done in production |
+| `sync_groups` | `bootstrap` | Creates the default groups and adds the permissions they lack, from each app's `group_permissions.py`; idempotent. Also run by hand after `migrate` when a deploy adds a permission to a group. Supports `--dry-run` and `--strict` |
 | `synchronize_contact_filters_mailtrain` | `scheduled` | Syncs active DynamicContactFilter objects with Mailtrain |
 
 ## invoicing
@@ -70,7 +71,7 @@ _(none yet)_
 
 Commands to run in order on a new database, after `migrate`:
 
-1. `python manage.py loaddata default_groups` — creates auth groups with base permissions (no `utopia_crm_ladiaria` permissions). If running a ladiaria install, skip this and run `loaddata ladiaria_groups` instead — it covers all groups in full.
+1. `python manage.py sync_groups` — creates the groups and gives them their permissions, including the ones declared by an installed customization package
 2. `python manage.py populate_seller_console_actions` — creates SellerConsoleAction records
 
 > All other bootstrap data (products, price rules, issue statuses, routes, etc.) lives in fixtures

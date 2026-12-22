@@ -28,8 +28,12 @@ production — an edge case that doesn't exist in the catalogue, a deliberately 
 product with a price chosen to make an assertion readable. That is a real exception, not an excuse:
 if fixture data would do, use the fixture.
 
-Fixtures shipped with this repo live in `fixtures/`: `default_groups`, `email_replacements`. A customization package
-may ship the catalogue ones (products, price rules, routes).
+Fixtures shipped with this repo live in `fixtures/`: `email_replacements`. A customization package may ship the
+catalogue ones (products, price rules, routes).
+
+**Groups with their real permissions** don't come from a fixture: call `sync_groups(app_labels=["core"])` (from
+`core.groups`) in `setUpTestData`. `app_labels` leaves out what an installed customization package adds. See
+[`groups.md`](groups.md).
 
 ### Fixtures for the catalogue, factories for the case
 

@@ -2,16 +2,16 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
+from core.groups import sync_groups
 from support.models import Issue, IssueStatus, IssueSubcategory
 from support.services.issue_history import issue_history_entries
 from tests.factories import ContactFactory
 
 
 class IssueHistoryTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         cls.admin_user = User.objects.create_user(username="history-admin", password="x", is_staff=True)
         cls.admin_user.groups.add(Group.objects.get(name="Admins"))
         cls.plain_user = User.objects.create_user(username="history-plain", password="x", is_staff=True)

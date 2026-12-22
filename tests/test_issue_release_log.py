@@ -5,16 +5,16 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
+from core.groups import sync_groups
 from support.models import Issue, IssueReleaseLog, IssueStatus, IssueSubcategory
 from support.services.community_issues import release_user_issues
 from tests.factories import ContactFactory
 
 
 class IssueReleaseLogTestCase(TestCase):
-    fixtures = ["default_groups"]
-
     @classmethod
     def setUpTestData(cls):
+        sync_groups(app_labels=["core"])
         admins_group = Group.objects.get(name="Admins")
         gdc_managers_group = Group.objects.get(name="Administradores GDC")
 
