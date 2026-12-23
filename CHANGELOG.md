@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-121 Asignar contactos a vendedores: más rápido y sin la casilla que no hacía nada
+
+- **Se saca la casilla «Priorizar contactos con facturas vencidas o próximas a vencerse»**, que no cambiaba el reparto (CRM-121)
+- **Repartir muchos contactos es bastante más rápido**; el reparto es el mismo de siempre, de a uno por vendedor
+- Si algo falla en el medio, no se reparte ninguno, en vez de quedar el reparto por la mitad
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — it/utopia-crm-ladiaria#168 Contactos que están en varias campañas
 
 - **Pantalla nueva en Gestión de campañas, «Contactos en varias campañas»**, para que Managers y Admins elijan en qué campaña activa queda un contacto que está en más de una (it/utopia-crm-ladiaria#168)

@@ -15,6 +15,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.mixins import PermissionRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db import transaction
 from django.db.models import (
     Count,
     Exists,
@@ -24,8 +25,6 @@ from django.db.models import (
     Q,
     Subquery,
     Sum,
-    Case,
-    When,
     Prefetch,
 )
 from django.db.models.functions import Coalesce
@@ -294,21 +293,11 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
     Shows a list of sellers to assign contacts to with round-robin distribution.
 
     This view handles the assignment of ContactCampaignStatus objects to Seller objects.
-    The key feature is the round-robin distribution algorithm that ensures equal
-    distribution of contacts among sellers, especially important when prioritization
-    is enabled.
-
-    Assignment Behavior:
-    - OLD: Sequential assignment (50 to seller1, then 50 to seller2, then 50 to seller3)
-    - NEW: Round-robin assignment (1 to seller1, 1 to seller2, 1 to seller3, repeat)
-
-    This ensures that when contacts are prioritized (e.g., by subscription end date),
-    the highest priority contacts are distributed equally among all sellers rather
-    than all going to the first seller in the list.
+    Contacts are handed out one by one to each seller in rotation (1 to seller1, 1 to seller2, 1 to seller3, repeat),
+    so that no seller gets a whole block of consecutive contacts.
 
     Features:
     - Supports different shifts (morning, afternoon, regular)
-    - Optional prioritization by subscription end date
     - Round-robin distribution for equal contact allocation
     - Validation to prevent over-assignment
     - Contacts also open in another active campaign are shown apart and left out unless "include_shared" is checked
@@ -329,7 +318,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
         self.campaign_id = self.kwargs.get('campaign_id')
         self.campaign = Campaign.objects.get(pk=self.campaign_id)
         self.shift = self.request.GET.get("shift", None)
-        self.prioritize_by_end_date = self.request.GET.get("prioritize_by_end_date") == "on"
 
         # Contacts that are also open in another active campaign are only distributed when asked for
         self.include_shared = "include_shared" in request.POST
@@ -354,29 +342,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
         if not self.include_shared:
             self.ccs_qs = self.ccs_qs.exclude(open_in_another_campaign())
 
-        # Apply prioritization if requested
-        if self.prioritize_by_end_date:
-            # We need to order the queryset by the contact's last subscription end date
-            # First, get all contact IDs from the queryset
-            contact_ids = self.ccs_qs.values_list('contact_id', flat=True)
-
-            # Create a dictionary mapping contact IDs to their last subscription end dates
-            contact_end_dates = {}
-            for contact_id in contact_ids:
-                try:
-                    contact = Contact.objects.get(id=contact_id)
-                    end_date = contact.get_last_subscription_end_date()
-                    contact_end_dates[contact_id] = end_date or date.max
-                except Contact.DoesNotExist:
-                    continue
-
-            # Sort the queryset based on end dates (oldest first, None/null last)
-            sorted_contact_ids = sorted(contact_end_dates.keys(), key=lambda x: contact_end_dates[x] or date.max)
-
-            # Create a Case/When expression for ordering
-            preserved_order = Case(*[When(contact_id=pk, then=pos) for pos, pk in enumerate(sorted_contact_ids)])
-            self.ccs_qs = self.ccs_qs.filter(contact_id__in=sorted_contact_ids).order_by(preserved_order)
-
         self.campaign.count = self.ccs_qs.count()
         return super().dispatch(request, *args, **kwargs)
 
@@ -384,11 +349,15 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
         context = super().get_context_data(**kwargs)
 
         # Get sellers and their contact counts
-        sellers = Seller.objects.filter(internal=True)
-        seller_list = []
-        for seller in sellers:
-            seller.contacts = ContactCampaignStatus.objects.filter(seller=seller, campaign=self.campaign).count()
-            seller_list.append(seller)
+        contacts_by_seller = dict(
+            ContactCampaignStatus.objects.filter(campaign=self.campaign, seller__internal=True)
+            .order_by()
+            .values_list("seller")
+            .annotate(count=Count("id"))
+        )
+        seller_list = list(Seller.objects.filter(internal=True))
+        for seller in seller_list:
+            seller.contacts = contacts_by_seller.get(seller.pk, 0)
 
         # Add data to context
         context.update(
@@ -397,7 +366,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
                 "campaign": self.campaign,
                 "message": "",
                 "shift": self.shift,
-                "prioritize_by_end_date": self.prioritize_by_end_date,
                 "regular_count": self.ccs_qs_regular.count(),
                 "morning_count": self.ccs_qs_morning.count(),
                 "afternoon_count": self.ccs_qs_afternoon.count(),
@@ -445,10 +413,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             If we have 3 sellers each getting 50 contacts:
             - Old behavior: [1,1,1,...(50 times), 2,2,2,...(50 times), 3,3,3,...(50 times)]
             - New behavior: [1,2,3,1,2,3,1,2,3,...] repeated until all 150 contacts assigned
-
-            This ensures that when prioritization is enabled (contacts ordered by end date),
-            the highest priority contacts are distributed equally among all sellers rather
-            than all going to the first seller.
         """
         assignment_queue = []
 
@@ -488,33 +452,6 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
         return assignment_queue
 
     def post(self, request, *args, **kwargs):
-        # Update prioritize_by_end_date based on POST data
-        self.prioritize_by_end_date = "prioritize_by_end_date" in request.POST
-
-        # If prioritization has changed, we need to update the queryset
-        if self.prioritize_by_end_date != (self.request.GET.get("prioritize_by_end_date") == "on"):
-            # Re-run the prioritization logic from dispatch
-            if self.prioritize_by_end_date:
-                # Get all contact IDs from the queryset
-                contact_ids = self.ccs_qs.values_list('contact_id', flat=True)
-
-                # Create a dictionary mapping contact IDs to their last subscription end dates
-                contact_end_dates = {}
-                for contact_id in contact_ids:
-                    try:
-                        contact = Contact.objects.get(id=contact_id)
-                        end_date = contact.get_last_subscription_end_date()
-                        contact_end_dates[contact_id] = end_date or date.max
-                    except Contact.DoesNotExist:
-                        continue
-
-                # Sort the queryset based on end dates (oldest first, None/null last)
-                sorted_contact_ids = sorted(contact_end_dates.keys(), key=lambda x: contact_end_dates[x] or date.max)
-
-                # Create a Case/When expression for ordering
-                preserved_order = Case(*[When(contact_id=pk, then=pos) for pos, pk in enumerate(sorted_contact_ids)])
-                self.ccs_qs = self.ccs_qs.filter(contact_id__in=sorted_contact_ids).order_by(preserved_order)
-
         seller_list = []
         for name, value in list(request.POST.items()):
             if name.startswith("seller"):
@@ -550,33 +487,23 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             assigned_total = sum(amount for _, amount in active_sellers)
 
             # Create a round-robin assignment list
-            # This ensures equal distribution when prioritization is enabled
             assignment_queue = self._create_round_robin_assignment_queue(active_sellers)
 
-            # Get the contacts to assign (respecting prioritization order if enabled)
-            contacts_to_assign = list(self.ccs_qs[:assigned_total])
+            # One update per seller instead of one save per contact: a distribution can have thousands of contacts
+            ids_by_seller = defaultdict(list)
+            for seller_id, ccs_id in zip(assignment_queue, self.ccs_qs.values_list("pk", flat=True)[:assigned_total]):
+                ids_by_seller[seller_id].append(ccs_id)
 
-            # Assign contacts using round-robin distribution
-            for i, contact_status in enumerate(contacts_to_assign):
-                if i < len(assignment_queue):
-                    seller_id = assignment_queue[i]
-                    contact_status.seller = Seller.objects.get(pk=seller_id)
-                    contact_status.date_assigned = date.today()
-                    if contact_status.status in (6, 7):
-                        contact_status.status = 1
-                    try:
-                        contact_status.save()
-                    except Exception as e:
-                        messages.error(request, e)
-                        return HttpResponseRedirect(reverse("assign_sellers"))
+            today = date.today()
+            with transaction.atomic():
+                for seller_id, ccs_ids in ids_by_seller.items():
+                    # update() skips auto_now, so last_action_date is set by hand
+                    assigned = ContactCampaignStatus.objects.filter(pk__in=ccs_ids)
+                    assigned.update(seller=seller_id, date_assigned=today, last_action_date=today)
+                    assigned.filter(status__in=(6, 7)).update(status=1)
 
         messages.success(request, f"{assigned_total} contactos fueron repartidos con éxito.")
 
-        # Include prioritization in the redirect if it's enabled
-        if self.prioritize_by_end_date:
-            return HttpResponseRedirect(
-                f"{reverse('assign_sellers', args=[self.campaign_id])}?prioritize_by_end_date=on"
-            )
         return HttpResponseRedirect(reverse("assign_sellers", args=[self.campaign_id]))
 
 

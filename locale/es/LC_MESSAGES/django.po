@@ -7252,19 +7252,6 @@ msgstr "Asignar contactos en campañas a vendedores"
 msgid "Contacts available"
 msgstr "Contactos disponibles"
 
-#: support/templates/assign_sellers.html:30
-msgid "Prioritize contacts with expired or soon-to-expire subscriptions"
-msgstr "Priorizar contactos con facturas vencidas o próximas a vencerse"
-
-#: support/templates/assign_sellers.html:32
-msgid ""
-"This will order contacts based on their last subscription end date, giving "
-"priority to those with older expiration dates"
-msgstr ""
-"Esto ordenará a los contactos basados en la fecha de fin de su última "
-"suscripción, dando prioridad a aquellos con fechas de vencimiento más "
-"antiguas"
-
 #: support/templates/assign_sellers.html:40
 #: support/templates/community_manager_assign.html:140
 #: support/templates/community_manager_assign.html:200

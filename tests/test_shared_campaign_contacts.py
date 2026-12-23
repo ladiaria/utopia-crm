@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib.admin.models import CHANGE, DELETION, LogEntry
 from django.db import connection
 from django.test import TestCase
@@ -207,6 +209,58 @@ class AssignSellersNoticeTestCase(SharedCampaignContactsTestCase):
         self.add(self.first, ContactFactory(), status=CAMPAIGN_STATUS.ENDED_WITHOUT_CONTACT, campaign_resolution="CW")
 
         self.assertEqual(self.client.get(self.assign_url).context["regular_count"], 2)
+
+
+class AssignSellersDistributionTestCase(SharedCampaignContactsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.other_seller = SellerFactory(internal=True)
+        self.assign_url = reverse("assign_sellers", args=[self.first.pk])
+
+    def assign(self, amount, other_amount, shift=""):
+        data = {f"seller-{self.seller.pk}": amount, f"seller-{self.other_seller.pk}": other_amount}
+        return self.client.post(f"{self.assign_url}{shift}", data)
+
+    def test_hands_out_one_by_one_in_order(self):
+        added = [self.add(self.first, ContactFactory()) for _ in range(5)]
+        ContactCampaignStatus.objects.update(last_action_date=date(2026, 1, 1))
+
+        self.assign(1, 3)
+
+        for ccs in added:
+            ccs.refresh_from_db()
+        self.assertEqual(
+            [ccs.seller for ccs in added],
+            [self.seller, self.other_seller, self.other_seller, self.other_seller, None],
+        )
+        for ccs in added[:4]:
+            self.assertEqual((ccs.date_assigned, ccs.last_action_date), (date.today(), date.today()))
+        self.assertEqual((added[4].date_assigned, added[4].last_action_date), (None, date(2026, 1, 1)))
+
+        sellers = self.client.get(self.assign_url).context["seller_list"]
+        self.assertEqual({s.pk: s.contacts for s in sellers}, {self.seller.pk: 1, self.other_seller.pk: 3})
+
+    def test_only_a_shift_change_goes_back_to_not_yet_contacted(self):
+        morning = self.add(self.first, ContactFactory(), status=CAMPAIGN_STATUS.SWITCH_TO_MORNING)
+        called = self.add(self.first, ContactFactory(), status=CAMPAIGN_STATUS.CALLED_COULD_NOT_CONTACT)
+
+        self.assign(1, 0, shift="?shift=mo")
+        self.assign(1, 0)
+
+        morning.refresh_from_db()
+        called.refresh_from_db()
+        self.assertEqual((morning.seller, morning.status), (self.seller, CAMPAIGN_STATUS.NOT_YET_CONTACTED))
+        self.assertEqual((called.seller, called.status), (self.seller, CAMPAIGN_STATUS.CALLED_COULD_NOT_CONTACT))
+
+    def test_queries_do_not_grow_with_the_contacts(self):
+        queries = []
+        for amount in (1, 10):
+            for _ in range(amount * 2):
+                self.add(self.first, ContactFactory())
+            with CaptureQueriesContext(connection) as captured:
+                self.assign(amount, amount)
+            queries.append(len(captured))
+        self.assertEqual(queries[0], queries[1])
 
 
 class SamePriorityConsoleTestCase(SharedCampaignContactsTestCase):
