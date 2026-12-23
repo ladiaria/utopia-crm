@@ -2,6 +2,7 @@
 {% url 'import_contacts' as import_contacts %}
 {% url 'tag_contacts' as tag_contacts %}
 {% url 'assign_campaigns' as assign_campaigns %}
+{% url 'add_contacts_to_campaign' as add_contacts_to_campaign %}
 {% url 'assign_to_seller' as assign_to_seller %}
 {% url 'shared_campaign_contacts' as shared_campaign_contacts %}
 {% url 'core_campaign_add' as core_campaign_add %}
@@ -50,6 +51,13 @@
          class="nav-link {% if request.path == assign_campaigns %}active{% endif %}">
         <i class="nav-icon fas fa-user-plus"></i>
         <p>{% trans "Assign contacts by tag" %}</p>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ add_contacts_to_campaign }}"
+         class="nav-link {% if request.path == add_contacts_to_campaign %}active{% endif %}">
+        <i class="nav-icon fas fa-file-csv"></i>
+        <p>{% trans "Assign contacts with a CSV" %}</p>
       </a>
     </li>
     <li class="nav-item">

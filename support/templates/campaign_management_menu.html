@@ -184,6 +184,19 @@ $(function() {
                         <div class="col-lg-4 col-6 campaign-card-col">
                             <div class="card">
                                 <div class="card-header">
+                                    <h3 class="card-title">{% trans "Assign contacts with a CSV" %}</h3>
+                                </div>
+                                <div class="card-body">
+                                    <p>{% trans "Add a list of contacts that are already in the CRM to a campaign, tagging them in the same step." %}</p>
+                                    <div class="text-right">
+                                        <a href="{% url 'add_contacts_to_campaign' %}" class="btn btn-default">{% trans "Go to assignment" %}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-6 campaign-card-col">
+                            <div class="card">
+                                <div class="card-header">
                                     <h3 class="card-title">{% trans "Assign contacts to sellers" %}</h3>
                                 </div>
                                 <div class="card-body">

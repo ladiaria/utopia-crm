@@ -29,7 +29,7 @@ from core.models import (
 from core.forms import EmailValidationForm
 from core.choices import ADDRESS_TYPE_CHOICES, get_activity_types
 from core.signals import alphanumeric
-from core.utils import logistics_is_installed
+from core.utils import logistics_is_installed, read_uploaded_csv_rows
 
 from .models import Seller, Issue, IssueStatus, IssueSubcategory, SalesRecord
 from .choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE, get_issue_categories
@@ -1199,6 +1199,58 @@ class BulkDeleteCampaignStatusForm(forms.Form):
         file = self.cleaned_data['csv_file']
         if not file.name.endswith('.csv'):
             raise forms.ValidationError(_('File must be a CSV file'))
+        return file
+
+
+class AddContactsToCampaignForm(forms.Form):
+    """Adds to a campaign the contacts of a CSV, by contact ID, and tags them. The IDs are read into `contact_ids`."""
+
+    MAX_CONTACT_ID = 2**31 - 1
+
+    csv_file = forms.FileField(
+        label=_("CSV File"),
+        widget=forms.FileInput(attrs={"accept": ".csv,.txt", "class": "form-control"}),
+    )
+    campaign = forms.ModelChoiceField(
+        label=_("Campaign"),
+        queryset=Campaign.objects.filter(active=True).order_by("-id"),
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+    tag = forms.CharField(
+        label=_("Tag for these contacts"),
+        max_length=100,
+        help_text=_("It is added to the contacts that end up in the campaign. It is saved in lowercase."),
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
+    )
+    ignore_in_active_campaign = forms.BooleanField(
+        label=_("Leave out the ones that are in another active campaign"),
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+    ignore_debtors = forms.BooleanField(
+        label=_("Leave out debtors (people with any expired invoice)"),
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
+    def clean_tag(self):
+        tag = self.cleaned_data["tag"].lower()
+        if "," in tag:
+            raise forms.ValidationError(_("Write only one tag, without commas."))
+        return tag
+
+    def clean_csv_file(self):
+        file = self.cleaned_data["csv_file"]
+        self.contact_ids, self.unreadable_rows = [], 0
+        rows = (row for row in read_uploaded_csv_rows(file) if any(value.strip() for value in row))
+        for number, row in enumerate(rows):
+            value = row[0].strip()
+            if value.isdecimal() and int(value) <= self.MAX_CONTACT_ID:
+                self.contact_ids.append(int(value))
+            elif number:  # the first row can be a header
+                self.unreadable_rows += 1
+        if not self.contact_ids:
+            raise forms.ValidationError(_("No valid contact IDs found in the CSV file."))
         return file
 
 
