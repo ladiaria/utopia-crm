@@ -176,14 +176,6 @@ def create_subtype(name):
     return Subtype.objects.get(pk=subtype.pk)
 
 
-def create_dynamiccontactfilter(description, mode=1):
-    from core.models import DynamicContactFilter
-
-    dcf = DynamicContactFilter.objects.create(description=description, mode=mode)
-
-    return DynamicContactFilter.objects.get(pk=dcf.pk)
-
-
 def create_pricerule(products_pool, mode, add_wildcard, resulting_product=None, products_not_pool=[], priority=None):
     from core.models import PriceRule
 
