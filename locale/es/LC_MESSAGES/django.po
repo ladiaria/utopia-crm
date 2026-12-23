@@ -7244,6 +7244,93 @@ msgstr "Usar contacto con las siguientes etiquetas"
 msgid "Select campaign"
 msgstr "Seleccionar campaña"
 
+#: support/forms.py
+msgid "Tag for these contacts"
+msgstr "Etiqueta para estos contactos"
+
+#: support/forms.py
+msgid "It is added to the contacts that end up in the campaign. It is saved in lowercase."
+msgstr "Se les agrega a los contactos que quedan en la campaña. Se guarda en minúsculas."
+
+#: support/forms.py
+msgid "Leave out the ones that are in another active campaign"
+msgstr "Ignorar los que están en otra campaña activa"
+
+#: support/forms.py
+msgid "Leave out debtors (people with any expired invoice)"
+msgstr "Ignorar deudores (personas con cualquier factura vencida)"
+
+#: support/forms.py
+msgid "Write only one tag, without commas."
+msgstr "Escribí una sola etiqueta, sin comas."
+
+#: support/services/campaign_contacts.py
+#, python-format
+msgid "Contacts added to %(campaign)s: %(count)d"
+msgstr "Contactos agregados a %(campaign)s: %(count)d"
+
+#: support/services/campaign_contacts.py
+#, python-format
+msgid "Already in the campaign: %(count)d"
+msgstr "Ya estaban en la campaña: %(count)d"
+
+#: support/services/campaign_contacts.py
+#, python-format
+msgid "Left out because they are in another active campaign: %(count)d"
+msgstr "Ignorados porque están en otra campaña activa: %(count)d"
+
+#: support/services/campaign_contacts.py
+#, python-format
+msgid "Left out because they are debtors: %(count)d"
+msgstr "Ignorados porque son deudores: %(count)d"
+
+#: support/services/campaign_contacts.py
+#, python-format
+msgid "Contact IDs that don't exist: %(count)d (%(ids)s)"
+msgstr "Ids de contacto que no existen: %(count)d (%(ids)s)"
+
+#: support/views/all_views.py
+msgid "Enter at least one tag."
+msgstr "Escribí al menos una etiqueta."
+
+#: support/views/campaign_management.py
+#, python-format
+msgid "Rows without a valid contact ID, skipped: %(count)d"
+msgstr "Filas sin un id de contacto válido, salteadas: %(count)d"
+
+#: support/templates/campaign_management/add_contacts_to_campaign.html
+msgid "For contacts that are already in the CRM. You don't need to tag them first: they get tagged as they are added to the campaign."
+msgstr "Para contactos que ya están en el CRM. No hace falta etiquetarlos antes: se etiquetan a medida que se agregan a la campaña."
+
+#: support/templates/campaign_management/add_contacts_to_campaign.html
+#, python-format
+msgid "It is not for new contacts: load them with <a href=\"%(import_url)s\">Import contacts</a>, giving them a tag, and then add them to the campaign with <a href=\"%(by_tag_url)s\">Assign contacts by tag</a>."
+msgstr "No sirve para contactos nuevos: cargalos con <a href=\"%(import_url)s\">Importar contactos</a>, poniéndoles una etiqueta, y después agregalos a la campaña con <a href=\"%(by_tag_url)s\">Asignar contactos por etiqueta</a>."
+
+#: support/templates/campaign_management/add_contacts_to_campaign.html
+msgid "Upload a CSV file with the contact IDs in the first column, one per row. It can have a header, and the other columns are ignored."
+msgstr "Subí un archivo CSV con los ids de los contactos en la primera columna, uno por fila. Puede tener encabezado, y las demás columnas se ignoran."
+
+#: support/templates/campaign_management/add_contacts_to_campaign.html
+msgid "Contacts are added in the order of the file: when they are assigned to sellers, the first ones are handed out first."
+msgstr "Los contactos se agregan en el orden del archivo: al asignarlos a vendedores, los primeros se reparten primero."
+
+#: support/templates/campaign_management_menu.html
+msgid "Assign contacts with a CSV"
+msgstr "Asignar contactos con un CSV"
+
+#: support/templates/campaign_management_menu.html
+msgid "Add a list of contacts that are already in the CRM to a campaign, tagging them in the same step."
+msgstr "Agregar a una campaña una lista de contactos que ya están en el CRM, etiquetándolos en el mismo paso."
+
+#: support/templates/assign_campaigns.html
+msgid "If you have a list of contact IDs, you don't need to tag them first:"
+msgstr "Si tenés una lista de ids de contactos, no hace falta etiquetarlos antes:"
+
+#: support/templates/assign_campaigns.html
+msgid "add them with a CSV"
+msgstr "agregalos con un CSV"
+
 #: support/templates/assign_sellers.html:4
 msgid "Assign contacts in campaigns to sellers"
 msgstr "Asignar contactos en campañas a vendedores"
@@ -7251,19 +7338,6 @@ msgstr "Asignar contactos en campañas a vendedores"
 #: support/templates/assign_sellers.html:22
 msgid "Contacts available"
 msgstr "Contactos disponibles"
-
-#: support/templates/assign_sellers.html:30
-msgid "Prioritize contacts with expired or soon-to-expire subscriptions"
-msgstr "Priorizar contactos con facturas vencidas o próximas a vencerse"
-
-#: support/templates/assign_sellers.html:32
-msgid ""
-"This will order contacts based on their last subscription end date, giving "
-"priority to those with older expiration dates"
-msgstr ""
-"Esto ordenará a los contactos basados en la fecha de fin de su última "
-"suscripción, dando prioridad a aquellos con fechas de vencimiento más "
-"antiguas"
 
 #: support/templates/assign_sellers.html:40
 #: support/templates/community_manager_assign.html:140

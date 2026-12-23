@@ -15,6 +15,10 @@
     <h3 class="card-title">{% trans "Add contacts to campaign" %}</h3>
   </div>
   <div class="card-body">
+    <p>
+      {% trans "If you have a list of contact IDs, you don't need to tag them first:" %}
+      <a href="{% url 'add_contacts_to_campaign' %}">{% trans "add them with a CSV" %}</a>.
+    </p>
     <form action="" method="post" enctype="multipart/form-data">
       {% csrf_token %}
         <div class="form-group">

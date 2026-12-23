@@ -19,7 +19,8 @@ from core.mixins import BreadcrumbsMixin
 from core.models import ContactCampaignStatus
 from core.utils import read_uploaded_csv
 from support.choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE as SCOPE
-from support.forms import BulkDeleteCampaignStatusConfirmForm, BulkDeleteCampaignStatusForm
+from support.forms import AddContactsToCampaignForm, BulkDeleteCampaignStatusConfirmForm, BulkDeleteCampaignStatusForm
+from support.services.campaign_contacts import add_contacts_to_campaign, show_result
 from support.services.campaign_statuses import NOT_WORKED_Q, open_campaign_activities
 
 
@@ -44,6 +45,45 @@ class CampaignManagementMenuView(UserPassesTestMixin, TemplateView):
 
 
 campaign_management_menu = login_required(CampaignManagementMenuView.as_view())
+
+
+class AddContactsToCampaignView(BreadcrumbsMixin, UserPassesTestMixin, FormView):
+    """
+    Adds the contacts of a CSV of contact IDs to a campaign, and tags them in the same step (CRM-122).
+
+    Access: the same as the campaign management menu, where its link is.
+    """
+
+    template_name = "campaign_management/add_contacts_to_campaign.html"
+    form_class = AddContactsToCampaignForm
+    success_url = reverse_lazy("add_contacts_to_campaign")
+
+    def test_func(self):
+        user = self.request.user
+        return user.is_superuser or user.groups.filter(name__in=["Managers", "Admins"]).exists()
+
+    def breadcrumbs(self):
+        return [
+            {"url": reverse("home"), "label": _("Home")},
+            {"url": reverse("campaign_management"), "label": _("Campaign Management")},
+            {"url": reverse("add_contacts_to_campaign"), "label": _("Assign contacts with a CSV")},
+        ]
+
+    def form_valid(self, form):
+        campaign = form.cleaned_data["campaign"]
+        result = add_contacts_to_campaign(
+            form.contact_ids,
+            campaign,
+            tag_name=form.cleaned_data["tag"],
+            ignore_in_active_campaign=form.cleaned_data["ignore_in_active_campaign"],
+            ignore_debtors=form.cleaned_data["ignore_debtors"],
+        )
+        show_result(self.request, result, campaign)
+        if form.unreadable_rows:
+            messages.warning(
+                self.request, _("Rows without a valid contact ID, skipped: %(count)d") % {"count": form.unreadable_rows}
+            )
+        return super().form_valid(form)
 
 
 class BulkDeleteCampaignStatusView(BreadcrumbsMixin, UserPassesTestMixin, FormView):

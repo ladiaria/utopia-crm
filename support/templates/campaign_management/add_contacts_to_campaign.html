@@ -1,0 +1,59 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Assign contacts with a CSV" %}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Campaign Management" %}</h1>
+{% endblock no_heading %}
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{% trans "Assign contacts with a CSV" %}</h3>
+    </div>
+    <div class="card-body">
+      <p>
+        <strong>{% trans "For contacts that are already in the CRM. You don't need to tag them first: they get tagged as they are added to the campaign." %}</strong>
+      </p>
+      <p>
+        {% url 'import_contacts' as import_url %}
+        {% url 'assign_campaigns' as by_tag_url %}
+        {% blocktrans trimmed %}
+          It is not for new contacts: load them with <a href="{{ import_url }}">Import contacts</a>, giving them a tag, and
+          then add them to the campaign with <a href="{{ by_tag_url }}">Assign contacts by tag</a>.
+        {% endblocktrans %}
+      </p>
+      <p>
+        {% trans "Upload a CSV file with the contact IDs in the first column, one per row. It can have a header, and the other columns are ignored." %}
+      </p>
+      <p>
+        {% trans "Contacts are added in the order of the file: when they are assigned to sellers, the first ones are handed out first." %}
+      </p>
+      <form action="" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form.visible_fields %}
+          {% if field.field.widget.input_type == "checkbox" %}
+            <div class="form-group">
+              <div class="form-check">
+                {{ field }}
+                <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+              </div>
+            </div>
+          {% else %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<small class="form-text text-danger">{{ error }}</small>{% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+        <div class="form-group text-right">
+          <input type="submit"
+                 value="{% trans "Add contacts to campaign" %}"
+                 class="btn bg-gradient-primary">
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock content %}
