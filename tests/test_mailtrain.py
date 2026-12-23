@@ -32,36 +32,31 @@ class MailtrainTimeoutTests(SimpleTestCase):
             self.assertEqual(get_mailtrain_lists("a@example.com"), [])
 
 
-def batch(total, *subscriptions):
-    """An answer of Mailtrain's subscriptions API with these (email, status) pairs."""
+def batch(*subscriptions):
+    """An answer of Mailtrain's subscriptions API with these (email, status) pairs. The total is null in production."""
     rows = [{"email": email, "status": status} for email, status in subscriptions]
-    return Mock(**{"json.return_value": {"data": {"total": total, "subscriptions": rows}}})
+    return Mock(**{"json.return_value": {"data": {"total": None, "subscriptions": rows}}})
 
 
 @override_settings(MAILTRAIN_API_URL="https://mailtrain.example.com/api/", MAILTRAIN_API_KEY="test")
 @patch("core.utils.MAILTRAIN_LIST_BATCH_SIZE", 2)
 class MailtrainListEmailsTests(SimpleTestCase):
     def test_reads_every_batch_and_filters_by_status(self):
-        answers = [batch(3, ("c@example.com", 1), ("b@example.com", 2)), batch(3, ("a@example.com", 1))]
+        answers = [batch(("c@example.com", 1), ("b@example.com", 2)), batch(("a@example.com", 1)), batch()]
         with patch("core.utils.requests.get", side_effect=answers) as mock_get:
             self.assertEqual(get_emails_from_mailtrain_list("abc", 1), ["c@example.com", "a@example.com"])
         # start and limit have to go in the URL: Mailtrain ignores the body of a GET
         sent = [(c.kwargs["params"]["start"], c.kwargs["params"]["limit"]) for c in mock_get.call_args_list]
-        self.assertEqual(sent, [(0, 2), (2, 2)])
+        self.assertEqual(sent, [(0, 2), (2, 2), (3, 2)])
         self.assertEqual(mock_get.call_args.kwargs["params"]["access_token"], "test")
         self.assertEqual(mock_get.call_args.kwargs["timeout"], MAILTRAIN_LIST_TIMEOUT)
 
     def test_an_empty_list_is_not_an_error(self):
-        with patch("core.utils.requests.get", side_effect=[batch(0)]):
+        with patch("core.utils.requests.get", side_effect=[batch()]):
             self.assertEqual(get_emails_from_mailtrain_list("abc", 1), [])
 
-    def test_stops_if_the_list_shrinks_while_it_is_read(self):
-        answers = [batch(3, ("c@example.com", 1), ("b@example.com", 1)), batch(3)]
-        with patch("core.utils.requests.get", side_effect=answers):
-            self.assertEqual(get_emails_from_mailtrain_list("abc", 1), ["c@example.com", "b@example.com"])
-
     def test_an_error_in_the_second_batch_does_not_return_a_partial_list(self):
-        answers = [batch(3, ("c@example.com", 1), ("b@example.com", 1)), requests.Timeout]
+        answers = [batch(("c@example.com", 1), ("b@example.com", 1)), requests.Timeout]
         with patch("core.utils.requests.get", side_effect=answers):
             self.assertRaises(MailtrainError, get_emails_from_mailtrain_list, "abc", 1)
 
@@ -79,7 +74,7 @@ class MailtrainListAPITests(TestCase):
         self.client = APIClient(HTTP_AUTHORIZATION=f"Api-Key {key}", HTTP_X_API_KEY=key)
 
     def test_returns_the_subscribed_emails(self):
-        with patch("core.utils.requests.get", side_effect=[batch(1, ("a@example.com", 1))]):
+        with patch("core.utils.requests.get", side_effect=[batch(("a@example.com", 1)), batch()]):
             response = self.client.get("/api/mailtrain_subscribers/list/abc/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"subscribed_emails": ["a@example.com"]})

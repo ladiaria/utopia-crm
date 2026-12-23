@@ -86,7 +86,8 @@ def get_mailtrain_lists(email):
 def get_emails_from_mailtrain_list(mailtrain_list_id, status=None):
     """
     Returns the emails of a Mailtrain list, only the ones with the given status if there is one. The list is read in
-    batches. Raises MailtrainError if any of them fails: a partial list would pass for the complete one.
+    batches until an empty one, because Mailtrain may not report the total. Raises MailtrainError if any of them fails:
+    a partial list would pass for the complete one.
     """
     emails, start = [], 0
     while True:
@@ -98,8 +99,7 @@ def get_emails_from_mailtrain_list(mailtrain_list_id, status=None):
         if response is None:
             raise MailtrainError(f"Could not read the list {mailtrain_list_id} from {start}")
         try:
-            data = response.json()['data']
-            subscriptions, total = data['subscriptions'], data['total']
+            subscriptions = response.json()['data']['subscriptions']
             emails += [
                 subscription['email']
                 for subscription in subscriptions
@@ -107,9 +107,9 @@ def get_emails_from_mailtrain_list(mailtrain_list_id, status=None):
             ]
         except (ValueError, KeyError, TypeError) as e:
             raise MailtrainError(f"Unexpected answer for the list {mailtrain_list_id} from {start}") from e
-        start += len(subscriptions)
-        if not subscriptions or start >= total:
+        if not subscriptions:
             return emails
+        start += len(subscriptions)
 
 
 dnames = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday')
