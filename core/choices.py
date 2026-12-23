@@ -265,20 +265,9 @@ PRICERULE_WILDCARD_MODE_CHOICES = (
 
 PRICERULE_AMOUNT_TO_PICK_CONDITION_CHOICES = (("eq", _("Exactly")), ("gt", _("More than")))
 
-DYNAMIC_CONTACT_FILTER_MODES = [
-    (1, _("At least one of the products")),
-    (2, _("All products")),
-    (3, "Newsletters"),
-]
-
 ENVELOPE_CHOICES = (
     (1, _("Paid envelope")),
     (2, _("Free envelope")),
-)
-
-DEBTOR_CONCACTS_CHOICES = (
-    (1, _("Exclude debtors")),
-    (2, _("Only debtors")),
 )
 
 EMAIL_REPLACEMENT_STATUS_CHOICES = (

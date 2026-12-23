@@ -36,7 +36,6 @@ from .models import (
     PriceRule,
     SubscriptionProduct,
     SubscriptionNewsletter,
-    DynamicContactFilter,
     ProductBundle,
     DoNotCallNumber,
     EmailReplacement,
@@ -790,7 +789,6 @@ class ActivityResponseAdmin(admin.ModelAdmin):
     search_fields = ("name", "topic__name")
 
 
-admin.site.register(DynamicContactFilter)
 admin.site.register(ProductBundle)
 admin.site.register(DoNotCallNumber)
 admin.site.register(MailtrainList)
