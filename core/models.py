@@ -3978,7 +3978,10 @@ def update_customer(cust, newmail, field, value):
                         value = IdDocumentType.objects.get(id=value)
                     except IdDocumentType.DoesNotExist:
                         value = None
-                setattr(cust, mfield, eval(value) if type(getattr(cust, mfield)) is bool else value)
+                if type(getattr(cust, mfield)) is bool:
+                    # "True" / "False" as sent by the web; anything that is not a boolean raises ValidationError
+                    value = cust._meta.get_field(mfield).to_python(value)
+                setattr(cust, mfield, value)
                 cust.save()
     else:
         cust.email = newmail or None

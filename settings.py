@@ -296,9 +296,10 @@ WEB_CREATE_USER_POST_WHITELIST = []
 GEOREF_SERVICES = False
 # Timeout (segundos) para las llamadas HTTP a los servicios de georreferenciación (Uruguay).
 GEOREF_TIMEOUT = 5
-# Fallos consecutivos de los servicios de georref a partir de los cuales se apaga sola la
-# Variable "georef_services_enabled" (ver util/location_utils.py) hasta que alguien la reactive.
+# Fallos consecutivos de los servicios de georref a partir de los cuales el CRM los deja en pausa, y minutos que dura
+# la pausa antes de volver a probarlos (ver util/location_utils.py). Al empezar y al terminar avisa a MANAGERS.
 GEOREF_MAX_FALLOS_CONSECUTIVOS = 3
+GEOREF_MINUTOS_PAUSA = 10
 
 # Error reporting recipients. ADMINS receive uncaught-exception emails (Django default
 # behaviour via the mail_admins logging handler). Populate these in local_settings.py.

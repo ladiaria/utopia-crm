@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework_api_key.permissions import HasAPIKey
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import (
     JsonResponse,
@@ -137,9 +138,13 @@ def contact_api(request):
             except (Contact.MultipleObjectsReturned, IntegrityError) as m_ie_exc:
                 # TODO Notificar por mail a los managers
                 return HttpResponseBadRequest(m_ie_exc)
+            except ValidationError:
+                return HttpResponseBadRequest("Invalid value")
     except IntegrityError as ie_exc:
         # TODO Notificar por mail a los managers
         return HttpResponseBadRequest(ie_exc)
+    except ValidationError:
+        return HttpResponseBadRequest("Invalid value")
     return JsonResponse({"contact_id": id_contact})
 
 
