@@ -19,7 +19,7 @@
   <div class="card-body">
     <div class="mb-4">
     <h3>{{ campaign.name }} {% if shift == "mo" %}- Pasar a turno de la mañana{% elif shift == "af" %}- Pasar a turno de la tarde{% endif %}</h3>
-    <p>{% trans "Contacts available" %}: <b>{{ campaign.count }}</b></p>
+    <p>{% trans "Contacts available" %}: <b>{{ campaign.count }}</b>{% if shared_count %} <span class="text-muted">({% blocktrans count counter=shared_count %}plus {{ counter }} that is in another campaign{% plural %}plus {{ counter }} that are in another campaign{% endblocktrans %})</span>{% endif %}</p>
     {% autoescape off %}
     {% if message %}<br/>{{ message }}{% endif %}
     {% endautoescape %}
@@ -33,6 +33,7 @@
     </div>
       <form action="" method="post">
         {% csrf_token %}
+        {% if shared_count %}{% include "campaign_management/_shared_contacts_notice.html" %}{% endif %}
         <table class="table table-bordered table-striped">
             <tr>
                 <th width="auto">{% trans "Seller" %}</th>

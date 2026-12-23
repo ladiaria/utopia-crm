@@ -65,6 +65,7 @@ from support.views.seller_offboarding import (
     SellerOffboardingConfirmView,
     SellerOffboardingListView,
 )
+from support.views.shared_campaign_contacts import SharedCampaignContactsView
 
 from django.urls import path, re_path
 
@@ -223,6 +224,11 @@ urlpatterns = [
     path("upload_do_not_call_numbers/", upload_do_not_call_numbers, name="upload_do_not_call_numbers"),
     path("tag_contacts/", tag_contacts, name="tag_contacts"),
     path("bulk_delete_campaign_status/", bulk_delete_campaign_status, name="bulk_delete_campaign_status"),
+    path(
+        "contacts_in_several_campaigns/",
+        SharedCampaignContactsView.as_view(),
+        name="shared_campaign_contacts",
+    ),
     path("not_contacted_campaign/<int:campaign_id>/", not_contacted_campaign, name="not_contacted_campaign"),
     path(
         "campaign_status/<int:pk>/edit/",

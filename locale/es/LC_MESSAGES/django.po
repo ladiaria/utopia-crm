@@ -14838,3 +14838,199 @@ msgstr "Contacto duplicado"
 #: support/templates/email_takeovers/queue.html
 msgid "Approved by"
 msgstr "Aprobado por"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Contacts in several campaigns"
+msgstr "Contactos en varias campañas"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Contacts still to be worked in more than one active campaign. Choose which one each stays in, and it leaves the others."
+msgstr "Contactos sin terminar de trabajar en más de una campaña activa. Elegí en cuál queda cada uno, y sale de las demás."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "No contact is in more than one active campaign"
+msgstr "Ningún contacto está en más de una campaña activa"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Back to Campaign Management"
+msgstr "Volver a Gestión de campañas"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Campaigns that share the most contacts"
+msgstr "Campañas que comparten más contactos"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "What happens in the campaigns it leaves"
+msgstr "Qué pasa en las campañas de las que sale"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "If nobody called the contact there, it is removed from the campaign."
+msgstr "Si nadie lo llamó ahí, se borra de la campaña."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "If it was already called there, it is closed without contact, so the call is not lost from the statistics."
+msgstr "Si ya lo llamaron ahí, queda cerrado sin contacto, para no perder la llamada en las estadísticas."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Its pending activities in that campaign are deleted."
+msgstr "Se borran sus actividades pendientes en esa campaña."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "In the campaign it stays in, nothing changes."
+msgstr "En la campaña donde queda, no cambia nada."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Show the contacts that are in"
+msgstr "Mostrar los contactos que están en"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Apply filter"
+msgstr "Filtrar"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "View all"
+msgstr "Ver todos"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "There are no contacts left to decide here."
+msgstr "Acá no quedan contactos para decidir."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Mark all the contacts of this page to stay in:"
+msgstr "Marcar a todos los de esta página para que queden en:"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Clear the marks"
+msgstr "Sacar las marcas"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Stays in"
+msgstr "Queda en"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Pending activity"
+msgstr "Actividad pendiente"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "priority"
+msgstr "prioridad"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "The contacts without a mark stay as they are."
+msgstr "Los contactos sin marcar quedan como están."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Confirm the changes"
+msgstr "Confirmá los cambios"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Contacts that stay in a single campaign:"
+msgstr "Contactos que quedan en una sola campaña:"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "Contacts that lose a pending activity in a campaign they leave:"
+msgstr "Contactos que pierden una actividad pendiente en la campaña de la que salen:"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+msgid "This can't be undone."
+msgstr "No se puede deshacer."
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+#, python-format
+msgid "Any campaign (%(total)s)"
+msgstr "Cualquier campaña (%(total)s)"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+#, python-format
+msgid "Page %(number)s of %(pages)s"
+msgstr "Página %(number)s de %(pages)s"
+
+#: support/templates/campaign_management/shared_campaign_contacts.html
+#, python-format
+msgid "%(counter)s contact"
+msgid_plural "%(counter)s contacts"
+msgstr[0] "%(counter)s contacto"
+msgstr[1] "%(counter)s contactos"
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+msgid "They are not assigned unless you check the option below, so that two sellers don't call the same person."
+msgstr "No se reparten salvo que marques la opción de abajo, para que dos vendedores no llamen a la misma persona."
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+msgid "Choose which campaign each one stays in"
+msgstr "Elegir en qué campaña queda cada uno"
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+msgid "See who they are and which campaign they are in"
+msgstr "Ver quiénes son y en qué campaña están"
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+msgid "Other campaign"
+msgstr "Otra campaña"
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+#, python-format
+msgid "The first %(shown)s are shown."
+msgstr "Se muestran los primeros %(shown)s."
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+#, python-format
+msgid "%(counter)s contact is already in another active campaign"
+msgid_plural "%(counter)s contacts are already in another active campaign"
+msgstr[0] "%(counter)s contacto ya está en otra campaña activa"
+msgstr[1] "%(counter)s contactos ya están en otra campaña activa"
+
+#: support/templates/campaign_management/_shared_contacts_notice.html
+#, python-format
+msgid "Assign it anyway"
+msgid_plural "Assign these %(counter)s contacts anyway"
+msgstr[0] "Repartirlo igual"
+msgstr[1] "Repartir igual a estos %(counter)s contactos"
+
+#: support/templates/assign_sellers.html
+#, python-format
+msgid "plus %(counter)s that is in another campaign"
+msgid_plural "plus %(counter)s that are in another campaign"
+msgstr[0] "y %(counter)s más que está en otra campaña"
+msgstr[1] "y %(counter)s más que están en otra campaña"
+
+#: support/templates/campaign_management_menu.html
+msgid "Choose which campaign a contact stays in when it is in more than one."
+msgstr "Elegir en qué campaña queda un contacto que está en más de una."
+
+#: support/templates/campaign_management_menu.html
+msgid "Go to choose"
+msgstr "Ir a elegir"
+
+#: support/views/shared_campaign_contacts.py
+msgid "No contact had a campaign chosen: nothing was changed."
+msgstr "No marcaste ninguna campaña: no se cambió nada."
+
+#: support/views/shared_campaign_contacts.py
+#, python-format
+msgid "%(count)d contact was left in a single campaign."
+msgid_plural "%(count)d contacts were left in a single campaign."
+msgstr[0] "%(count)d contacto quedó en una sola campaña."
+msgstr[1] "%(count)d contactos quedaron en una sola campaña."
+
+#: support/views/shared_campaign_contacts.py
+#, python-format
+msgid "%(count)d pending activity of the other campaigns was deleted."
+msgid_plural "%(count)d pending activities of the other campaigns were deleted."
+msgstr[0] "Se borró %(count)d actividad pendiente de las otras campañas."
+msgstr[1] "Se borraron %(count)d actividades pendientes de las otras campañas."
+
+#: support/views/shared_campaign_contacts.py
+#, python-format
+msgid "These contacts were not changed, because someone worked them or moved them in the meantime: %(contacts)s."
+msgstr "Estos contactos no se cambiaron, porque alguien los trabajó o los movió mientras tanto: %(contacts)s."
+
+#: support/services/campaign_statuses.py
+#, python-brace-format
+msgid "Taken out of campaign {campaign} (ID {campaign_id}) to stay in {kept} (ID {kept_id}), contact ID: {contact_id}"
+msgstr "Sacado de la campaña {campaign} (ID {campaign_id}) para quedar en {kept} (ID {kept_id}), ID de contacto: {contact_id}"
+
+#: support/views/all_views.py
+#, python-format
+msgid "There are only %(count)d contacts to assign without counting the ones that are in another active campaign. To assign those too, check the option above the sellers."
+msgstr "Hay sólo %(count)d contactos para repartir sin contar los que están en otra campaña activa. Para repartir también a ésos, marcá la opción que está arriba de los vendedores."

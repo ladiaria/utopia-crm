@@ -3,6 +3,7 @@
 {% url 'tag_contacts' as tag_contacts %}
 {% url 'assign_campaigns' as assign_campaigns %}
 {% url 'assign_to_seller' as assign_to_seller %}
+{% url 'shared_campaign_contacts' as shared_campaign_contacts %}
 {% url 'core_campaign_add' as core_campaign_add %}
 {% url 'campaign_statistics_list' as campaign_statistics_list %}
 {% url 'all_campaigns_status_export' as all_campaigns_status_export %}
@@ -56,6 +57,13 @@
          class="nav-link {% if request.path == assign_to_seller %}active{% endif %}">
         <i class="nav-icon fas fa-user-plus"></i>
         <p>{% trans "Assign contacts to sellers" %}</p>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="{{ shared_campaign_contacts }}"
+         class="nav-link {% if request.path == shared_campaign_contacts %}active{% endif %}">
+        <i class="nav-icon fas fa-random"></i>
+        <p>{% trans "Contacts in several campaigns" %}</p>
       </a>
     </li>
     <li class="nav-item">

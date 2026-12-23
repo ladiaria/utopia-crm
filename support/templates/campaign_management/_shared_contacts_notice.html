@@ -1,0 +1,77 @@
+{% load i18n %}
+<div class="card card-outline card-warning" id="shared-contacts">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="fas fa-exclamation-triangle text-warning"></i>
+      {% blocktrans count counter=shared_count %}{{ counter }} contact is already in another active campaign{% plural %}{{ counter }} contacts are already in another active campaign{% endblocktrans %}
+    </h3>
+  </div>
+  <div class="card-body">
+    <p>
+      {% trans "They are not assigned unless you check the option below, so that two sellers don't call the same person." %}
+      {% if can_decide_shared %}
+        <a href="{% url 'shared_campaign_contacts' %}?campaigns={{ campaign.pk }}">{% trans "Choose which campaign each one stays in" %}</a>.
+      {% endif %}
+    </p>
+    <div class="custom-control custom-checkbox mb-3">
+      <input type="checkbox"
+             class="custom-control-input"
+             id="include_shared"
+             name="include_shared">
+      <label class="custom-control-label" for="include_shared">
+        {% blocktrans count counter=shared_count %}Assign it anyway{% plural %}Assign these {{ counter }} contacts anyway{% endblocktrans %}
+      </label>
+    </div>
+    <details>
+      <summary>{% trans "See who they are and which campaign they are in" %}</summary>
+      <div class="table-responsive mt-2">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "Contact" %}</th>
+              <th>{% trans "Other campaign" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th>{% trans "Seller" %}</th>
+              <th>{% trans "Pending activity" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in shared_contacts %}
+              {% for ccs in item.statuses %}
+                <tr>
+                  <td>
+                    {% if forloop.first %}
+                      <a href="{% url 'contact_detail' item.contact.pk %}" target="_blank">{{ item.contact.get_full_name }}</a>
+                      <small class="text-muted">{{ item.contact.pk }}</small>
+                    {% endif %}
+                  </td>
+                  <td>{{ ccs.campaign.name }}</td>
+                  <td>{{ ccs.get_status }}</td>
+                  <td>
+                    {% if ccs.seller %}
+                      {{ ccs.seller.name }}
+                    {% else %}
+                      <span class="text-muted">{% trans "Not assigned" %}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if ccs.pending_activity %}
+                      {{ ccs.pending_activity.datetime|date:"d/m/Y H:i" }}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if shared_count > shared_contacts|length %}
+        <small class="text-muted">
+          {% blocktrans with shown=shared_contacts|length %}The first {{ shown }} are shown.{% endblocktrans %}
+        </small>
+      {% endif %}
+    </details>
+  </div>
+</div>

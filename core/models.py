@@ -3199,61 +3199,31 @@ class Campaign(models.Model):
 
     def get_not_contacted(self, seller_id):
         """
-        Returns the ContactCampaignStatus objects for all Contacts that have not been called yet (status=1)
+        Returns the ContactCampaignStatus objects of the contacts the seller still has to call in this campaign: not
+        contacted yet (1) or called without an answer (3), except the ones that:
 
-        lower_priority_contacts are those that have a campaign with a priority lower than the current one
+        - are not contacted yet (1) in another active campaign with a higher priority (a lower number), which reserves
+          them even if they have no seller there
 
-        same_priority_contacts are those that have a campaign with the same priority as the current one
+        - have a pending activity in any active campaign
 
-        contacts_with_current_activities are those that have an activity with a campaign that is active and has a
-        status of "P" (Pending)
-
-        contacts_with_lower_priority_activities are those that have an activity with a campaign that is active and has
-        a priority lower than the current one
-
-        contacts_with_same_priority_activities are those that have an activity with a campaign that is active and has
-        the same priority as the current one
-
-        All of those are excluded from the final queryset
+        Campaigns with the same priority don't reserve contacts from each other: a manager chooses where each contact
+        stays in the "Contacts in several campaigns" screen.
         """
-        lower_priority_contacts = Contact.objects.filter(
+        higher_priority_contacts = Contact.objects.filter(
             contactcampaignstatus__campaign__priority__lt=self.priority,
             contactcampaignstatus__campaign__active=True,
             contactcampaignstatus__status=1,
         )
-        same_priority_contacts = Contact.objects.filter(
-            contactcampaignstatus__campaign__pk__lt=self.pk,
-            contactcampaignstatus__campaign__priority=self.priority,
-            contactcampaignstatus__campaign__active=True,
-            contactcampaignstatus__status=1,
-        ).exclude(contactcampaignstatus__campaign__pk=self.pk)
         contacts_with_current_activities = Contact.objects.filter(
             activity__campaign__isnull=False,
             activity__campaign__active=True,
             activity__status="P",
         )
-        """
-        # TODO: remove or explain why not used
-        contacts_with_lower_priority_activities = Contact.objects.filter(
-            activity__campaign=self,
-            activity__campaign__priority__lt=self.priority,
-            activity__campaign__active=True,
-        )
-        contacts_with_same_priority_activities = Contact.objects.filter(
-            activity__campaign=self,
-            activity__campaign__priority=self.priority,
-            activity__campaign__active=True,
-        ).exclude(activity__campaign__pk=self.pk)
-        """
-
         return (
             self.contactcampaignstatus_set.filter(seller_id=seller_id, status__in=[1, 3])
-            .exclude(contact__id__in=lower_priority_contacts.values('pk'))
-            .exclude(contact__id__in=same_priority_contacts.values('pk'))
+            .exclude(contact__id__in=higher_priority_contacts.values('pk'))
             .exclude(contact__id__in=contacts_with_current_activities.values('pk'))
-            # TODO: @ prev TODO
-            # .exclude(contact__id__in=contacts_with_lower_priority_activities.values('pk'))
-            # .exclude(contact__id__in=contacts_with_same_priority_activities.values('pk'))
             .order_by(F('date_assigned').asc(nulls_last=True), 'contact__id')
         )
 

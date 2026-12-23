@@ -1,6 +1,7 @@
 import calendar
 import csv
 import io
+from collections import defaultdict
 from itertools import islice
 import json
 from datetime import date, datetime, timedelta
@@ -61,6 +62,7 @@ from core.models import (
     Subscription,
     SubscriptionProduct,
 )
+from core.templatetags.core_tags import in_group
 from core.utils import (
     calc_price_from_products,
     logistics_is_installed,
@@ -107,6 +109,11 @@ from support.models import (
     ATTENDANCE_STATUS_ABSENT,
     ATTENDANCE_STATUS_PRESENT,
 )
+from support.services.campaign_statuses import (
+    open_campaign_statuses,
+    open_in_another_campaign,
+    pending_activities_by_contact_and_campaign,
+)
 from support.services.community_issues import (
     build_user_issues_breakdown,
     get_gdc_users,
@@ -114,6 +121,7 @@ from support.services.community_issues import (
     open_issues_assigned_to,
     outside_team_open_issues,
 )
+from support.services.seller_offboarding import open_resolution_q
 
 now = datetime.now()
 
@@ -303,9 +311,11 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
     - Optional prioritization by subscription end date
     - Round-robin distribution for equal contact allocation
     - Validation to prevent over-assignment
+    - Contacts also open in another active campaign are shown apart and left out unless "include_shared" is checked
     """
 
     template_name = "assign_sellers.html"
+    shared_contacts_shown = 20
 
     def breadcrumbs(self):
         return [
@@ -315,15 +325,20 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             {"label": _("Assign sellers"), "url": reverse("assign_sellers", args=[self.kwargs['campaign_id']])},
         ]
 
-    def dispatch(self, *args, **kwargs):
+    def dispatch(self, request, *args, **kwargs):
         self.campaign_id = self.kwargs.get('campaign_id')
         self.campaign = Campaign.objects.get(pk=self.campaign_id)
         self.shift = self.request.GET.get("shift", None)
         self.prioritize_by_end_date = self.request.GET.get("prioritize_by_end_date") == "on"
 
-        # Set up querysets based on shift
-        self.ccs_qs_regular = ContactCampaignStatus.objects.filter(campaign=self.campaign, seller=None).exclude(
-            status__in=[6, 7]
+        # Contacts that are also open in another active campaign are only distributed when asked for
+        self.include_shared = "include_shared" in request.POST
+
+        # Set up querysets based on shift. The ones already closed in the campaign are not to be distributed.
+        self.ccs_qs_regular = (
+            ContactCampaignStatus.objects.filter(campaign=self.campaign, seller=None)
+            .filter(open_resolution_q(), status__in=core_choices.RELEASABLE_CAMPAIGN_STATUSES)
+            .exclude(status__in=[6, 7])
         )
         self.ccs_qs_morning = ContactCampaignStatus.objects.filter(campaign=self.campaign, seller=None, status=6)
         self.ccs_qs_afternoon = ContactCampaignStatus.objects.filter(campaign=self.campaign, seller=None, status=7)
@@ -334,6 +349,10 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             self.ccs_qs = self.ccs_qs_morning
         elif self.shift == "af":
             self.ccs_qs = self.ccs_qs_afternoon
+
+        self.shared_qs = self.ccs_qs.filter(open_in_another_campaign())
+        if not self.include_shared:
+            self.ccs_qs = self.ccs_qs.exclude(open_in_another_campaign())
 
         # Apply prioritization if requested
         if self.prioritize_by_end_date:
@@ -359,7 +378,7 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             self.ccs_qs = self.ccs_qs.filter(contact_id__in=sorted_contact_ids).order_by(preserved_order)
 
         self.campaign.count = self.ccs_qs.count()
-        return super().dispatch(*args, **kwargs)
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -382,9 +401,29 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
                 "regular_count": self.ccs_qs_regular.count(),
                 "morning_count": self.ccs_qs_morning.count(),
                 "afternoon_count": self.ccs_qs_afternoon.count(),
+                "shared_count": self.shared_qs.count(),
+                "shared_contacts": self.get_shared_contacts(),
+                "can_decide_shared": in_group(self.request.user, "Managers"),
             }
         )
         return context
+
+    def get_shared_contacts(self):
+        """The first contacts to distribute that are also open in another active campaign, with where and with whom."""
+        contacts = [ccs.contact for ccs in self.shared_qs.select_related("contact")[: self.shared_contacts_shown]]
+        contact_ids = [contact.pk for contact in contacts]
+        activities = pending_activities_by_contact_and_campaign(contact_ids)
+        others = defaultdict(list)
+        for ccs in (
+            open_campaign_statuses()
+            .filter(contact_id__in=contact_ids)
+            .exclude(campaign=self.campaign)
+            .select_related("campaign", "seller")
+            .order_by("campaign__priority", "campaign__name")
+        ):
+            ccs.pending_activity = activities.get((ccs.contact_id, ccs.campaign_id))
+            others[ccs.contact_id].append(ccs)
+        return [{"contact": contact, "statuses": others[contact.pk]} for contact in contacts]
 
     def _create_round_robin_assignment_queue(self, active_sellers):
         """
@@ -487,8 +526,18 @@ class AssignSellerView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
             total += int(amount)
 
         if total > self.campaign.count:
-            messages.error(request, "Cantidad de clientes superior a la que hay.")
-            return HttpResponseRedirect(reverse("assign_sellers", args=[self.campaign_id]))
+            if self.include_shared or not self.shared_qs.exists():
+                messages.error(request, "Cantidad de clientes superior a la que hay.")
+            else:
+                messages.error(
+                    request,
+                    _(
+                        "There are only %(count)d contacts to assign without counting the ones that are in another "
+                        "active campaign. To assign those too, check the option above the sellers."
+                    )
+                    % {"count": self.campaign.count},
+                )
+            return HttpResponseRedirect(request.get_full_path())
 
         # Assign contacts to sellers using round-robin distribution
         assigned_total = 0
