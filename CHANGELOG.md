@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-122 Asignar contactos a una campaña con un CSV, sin etiquetarlos antes
+
+- **Pantalla nueva en Gestión de campañas, «Asignar contactos con un CSV»**: para asignar a una campaña una lista de contactos que ya están en el CRM, sin tener que etiquetarlos antes (CRM-122)
+- No es para contactos nuevos: esos se siguen cargando con «Importar contactos» y se asignan por etiqueta
+- Los contactos se etiquetan a medida que se agregan: la etiqueta es obligatoria y no se les pone a los que se ignoran
+- **Asignar contactos por etiqueta es mucho más rápido**, y un contacto con dos de las etiquetas elegidas ya no se cuenta dos veces
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-121 Asignar contactos a vendedores: más rápido y sin la casilla que no hacía nada
 
 - **Se saca la casilla «Priorizar contactos con facturas vencidas o próximas a vencerse»**, que no cambiaba el reparto (CRM-121)

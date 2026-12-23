@@ -55,7 +55,11 @@ from support.views.all_views import (
     SellerAttendanceFilterView,
     SellerAttendanceView,
 )
-from support.views.campaign_management import bulk_delete_campaign_status, campaign_management_menu
+from support.views.campaign_management import (
+    AddContactsToCampaignView,
+    bulk_delete_campaign_status,
+    campaign_management_menu,
+)
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
 from support.views.community_manager_release import CommunityManagerReleaseIssuesView
 from support.views.issue_history import IssueHistoryView
@@ -72,6 +76,7 @@ from django.urls import path, re_path
 
 urlpatterns = [
     path("assign_campaigns/", assign_campaigns, name="assign_campaigns"),
+    path("add_contacts_to_campaign/", AddContactsToCampaignView.as_view(), name="add_contacts_to_campaign"),
     path("assign_sellers/", list_campaigns_with_no_seller, name="assign_to_seller"),
     path("assign_sellers/<int:campaign_id>/", assign_seller, name="assign_sellers"),
     path(

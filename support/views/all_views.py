@@ -108,6 +108,7 @@ from support.models import (
     ATTENDANCE_STATUS_ABSENT,
     ATTENDANCE_STATUS_PRESENT,
 )
+from support.services.campaign_contacts import add_contacts_to_campaign, show_result
 from support.services.campaign_statuses import (
     open_campaign_statuses,
     open_in_another_campaign,
@@ -170,7 +171,7 @@ def edit_address(request, contact_id, address_id=None):
 
 class AssignCampaignsView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
     """
-    Allows a manager to add contacts to campaigns, using tags or a csv file.
+    Adds to a campaign the contacts that have a tag. With a CSV of contact IDs: AddContactsToCampaignView.
     """
 
     template_name = "assign_campaigns.html"
@@ -192,48 +193,26 @@ class AssignCampaignsView(LoginRequiredMixin, BreadcrumbsMixin, TemplateView):
         return super().dispatch(*args, **kwargs)
 
     def post(self, request):
-        count, errors, in_campaign, debtors = 0, 0, 0, 0
-
-        if request.POST.get("tags"):
-            campaign = request.POST.get("campaign")
-            tags = request.POST.get("tags")
-            tag_list = tags.split(",")
-
-            # Validate tags
-            for tag in tag_list:
-                try:
-                    Tag.objects.get(name=tag)
-                except Tag.DoesNotExist:
-                    messages.error(request, f"El tag {tag} no existe.")
-                    return HttpResponseRedirect(reverse("assign_campaigns"))
-
-            # Process contacts
-            contacts = Contact.objects.filter(tags__name__in=tag_list)
-            for contact in contacts.iterator():
-                try:
-                    if request.POST.get("ignore_in_active_campaign", False):
-                        if contact.contactcampaignstatus_set.filter(campaign__active=True).exists():
-                            in_campaign += 1
-                            continue
-                    if request.POST.get("ignore_debtors", False):
-                        if contact.is_debtor():
-                            debtors += 1
-                            continue
-                    contact.add_to_campaign(campaign)
-                    count += 1
-                except Exception:
-                    errors += 1
-
-            # Set messages
-            messages.success(request, f"{count} contactos fueron agregados a la campaña con éxito.")
-            if errors:
-                messages.error(request, f"{errors} contactos ya pertenecían a esta campaña.")
-            if in_campaign:
-                messages.error(request, f"{in_campaign} contactos ya están en campañas activas.")
-            if debtors:
-                messages.error(request, f"{debtors} contactos son deudores y no pudieron ser agregados.")
-
+        campaign = get_object_or_404(self.campaigns, pk=request.POST.get("campaign"))
+        tag_list = [tag.strip() for tag in request.POST.get("tags", "").split(",") if tag.strip()]
+        if not tag_list:
+            messages.error(request, _("Enter at least one tag."))
             return HttpResponseRedirect(reverse("assign_campaigns"))
+
+        existing_tags = set(Tag.objects.filter(name__in=tag_list).values_list("name", flat=True))
+        for tag in tag_list:
+            if tag not in existing_tags:
+                messages.error(request, f"El tag {tag} no existe.")
+                return HttpResponseRedirect(reverse("assign_campaigns"))
+
+        result = add_contacts_to_campaign(
+            Contact.objects.filter(tags__name__in=tag_list).values_list("pk", flat=True),
+            campaign,
+            ignore_in_active_campaign="ignore_in_active_campaign" in request.POST,
+            ignore_debtors="ignore_debtors" in request.POST,
+        )
+        show_result(request, result, campaign)
+        return HttpResponseRedirect(reverse("assign_campaigns"))
 
 
 assign_campaigns = AssignCampaignsView.as_view()
