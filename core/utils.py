@@ -61,13 +61,6 @@ def subscribe_email_to_mailtrain_list(email, mailtrain_list_id):
     return response.json() if response else None
 
 
-def unsubscribe_email_from_mailtrain_list(email, mailtrain_list_id):
-    if settings.DEBUG:
-        logger.debug(f"Unsubscribing email {email} from list {mailtrain_list_id}")
-    response = mailtrain_api_call(f'unsubscribe/{mailtrain_list_id}', method='post', data={'EMAIL': email})
-    return response.json() if response else None
-
-
 def delete_email_from_mailtrain_list(email, mailtrain_list_id):
     if settings.DEBUG:
         logger.debug(f"Deleting email {email} from list {mailtrain_list_id}")
@@ -95,18 +88,6 @@ def get_emails_from_mailtrain_list(mailtrain_list_id, status=None, limit=None):
         subscription['email']
         for subscription in data['data']['subscriptions']
         if not status or subscription["status"] == status
-    ]
-
-
-def user_mailtrain_lists(email):
-    response = mailtrain_api_call(f'lists/{email}')
-    if not response:
-        return []
-
-    json_response = response.json()
-    return [
-        {'name': item.get('name'), 'status': item.get('status'), 'cid': item.get('cid')}
-        for item in json_response["data"]
     ]
 
 
