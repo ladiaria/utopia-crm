@@ -2,6 +2,12 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-116 La edición de contacto no queda esperando a Mailtrain
+
+- **Si Mailtrain no contesta en 5 segundos, la pantalla de editar contacto abre igual**, sin las listas de Mailtrain marcadas; antes quedaba esperando sin límite (CRM-116)
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-114 Preferencias de contacto que llegan desde la web
 
 - **Cuando la web le avisa al CRM que alguien cambió «acepta encuestas» o «acepta promociones», el CRM espera un sí o un no** y rechaza el aviso si llega otra cosa (CRM-114)

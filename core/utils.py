@@ -32,6 +32,8 @@ logger = logging.getLogger(__name__)
 MIN_PHONE_SEARCH_DIGITS = 7
 # Only digits and the symbols people use to write a phone number
 PHONE_LIKE_RE = re.compile(r"[\d\s+().\-/]*")
+# Seconds. The contact edit page waits for Mailtrain every time it is opened
+MAILTRAIN_TIMEOUT = 5
 
 
 def mailtrain_api_call(endpoint, method='get', data=None):
@@ -42,9 +44,9 @@ def mailtrain_api_call(endpoint, method='get', data=None):
         url = f"{settings.MAILTRAIN_API_URL}{endpoint}"
         params = {'access_token': settings.MAILTRAIN_API_KEY}
         if method == 'get':
-            response = requests.get(url, params=params)
+            response = requests.get(url, params=params, timeout=MAILTRAIN_TIMEOUT)
         elif method == 'post':
-            response = requests.post(url, params=params, data=data)
+            response = requests.post(url, params=params, data=data, timeout=MAILTRAIN_TIMEOUT)
         response.raise_for_status()
         return response
     except (AssertionError, requests.RequestException) as e:
