@@ -31,7 +31,7 @@ SERVICIO_CAIDO = (
 @staff_member_required
 def normalizar_direccion(request, contact_id, address_id):
     if not georef_habilitado():
-        messages.error(request, "Servicio de georeferenciación no configurado.")
+        messages.error(request, "El servicio de georreferenciación no está disponible. Probá de nuevo en un rato.")
         return HttpResponseRedirect(reverse("contact_detail", args=[contact_id]))
     address_obj = get_object_or_404(Address, pk=address_id)
     contact_obj = get_object_or_404(Contact, pk=contact_id)
@@ -220,7 +220,7 @@ def agregar_direccion(request, contact_id):
                 lat, lng = j["latitud"], j["longitud"]
             q_sugerencia = j["direccion"]
     if not georef_activated:
-        messages.warning(request, "El servicio de georeferenciación está desactivado. Usar direcciones manuales.")
+        messages.warning(request, "El servicio de georreferenciación no está disponible. Cargá la dirección a mano.")
 
     breadcrumbs = [
         {"label": _("Home"), "url": reverse("home")},

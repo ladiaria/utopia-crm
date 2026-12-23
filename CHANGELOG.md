@@ -2,6 +2,16 @@
 
 ## v0.5.1
 
+## 2026-12-23 — La búsqueda de direcciones se recupera sola (it/utopia-crm-ladiaria#46)
+
+- **Cuando el servicio de direcciones falla tres veces seguidas, el CRM lo deja en pausa 10 minutos y después lo vuelve a probar**; antes quedaba apagado hasta que alguien lo prendía en el admin
+- Mientras dura la pausa, las direcciones se cargan a mano, como hasta ahora
+- Los managers reciben un mail cuando el servicio deja de responder y otro cuando se recupera
+- Si el servicio contesta algo que no se puede leer, la pantalla avisa que no respondió en vez de dar un error
+- La Variable `georef_services_enabled` queda sólo como interruptor manual: en "0", sigue apagado hasta que alguien lo prenda
+- Deployment: no se requieren migraciones; si `georef_services_enabled` quedó en "0", ponerla en "1" una vez. La duración de la pausa se cambia con `GEOREF_MINUTOS_PAUSA`
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-22 — CRM-102 Elegir qué incidencias «No entregado» frenan las de logística
 
 - **Cada instalación puede dejar afuera del bloqueo algunas incidencias «No entregado»** con el setting `ISSUE_NOT_DELIVERED_BLOCK_FILTER`; sin él, todo sigue igual (CRM-102)

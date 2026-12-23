@@ -1,7 +1,9 @@
 import math
+from datetime import datetime, timedelta
 
 import requests
 from django.conf import settings
+from django.core.mail import mail_managers
 import re
 import pandas as pd
 from django.contrib.gis.geos import Point
@@ -13,14 +15,17 @@ logger = logging.getLogger(__name__)
 
 GEOREF_ENABLED_VARIABLE = "georef_services_enabled"
 GEOREF_FALLOS_VARIABLE = "georef_fallos_consecutivos"
+GEOREF_PAUSA_VARIABLE = "georef_pausada_hasta"
 
 
 def georef_habilitado():
     """
-    True si georef está prendido tanto en settings (GEOREF_SERVICES) como en la Variable
-    "georef_services_enabled" (valor "0" o ausente/None = desactivado, cualquier otro valor
-    activado). La Variable permite apagarlo desde el admin sin deploy, y además la apaga
-    automáticamente _registrar_fallo_georef tras GEOREF_MAX_FALLOS_CONSECUTIVOS seguidos.
+    True si georef está prendido en settings (GEOREF_SERVICES) y en la Variable "georef_services_enabled" (valor "0" o
+    vacío = apagado), y no está en pausa.
+
+    La Variable es el interruptor manual: se apaga y se prende desde el admin, sin deploy, y el código nunca la cambia.
+    La pausa es automática: la pone _registrar_fallo_georef cuando el servicio falla varias veces seguidas y se vence
+    sola, así que el próximo pedido vuelve a probar el servicio.
     """
     if not getattr(settings, "GEOREF_SERVICES", False):
         return False
@@ -29,10 +34,28 @@ def georef_habilitado():
     var, _created = Variable.objects.get_or_create(
         name=GEOREF_ENABLED_VARIABLE, defaults={"value": "1"}
     )
-    return var.value not in (None, "", "0")
+    return var.value not in (None, "", "0") and not _georef_en_pausa()
+
+
+def _georef_en_pausa():
+    from core.models import Variable
+
+    hasta = Variable.objects.filter(name=GEOREF_PAUSA_VARIABLE).values_list("value", flat=True).first()
+    if not hasta:
+        return False
+    try:
+        return timezone.now() < datetime.fromisoformat(hasta)
+    except (TypeError, ValueError):
+        # Editada a mano, o guardada con otro USE_TZ: ante la duda se prueba el servicio
+        return False
 
 
 def _registrar_fallo_georef():
+    """
+    Cuenta el fallo y, desde GEOREF_MAX_FALLOS_CONSECUTIVOS seguidos, pausa georef GEOREF_MINUTOS_PAUSA minutos. El
+    contador sólo vuelve a cero con un éxito: si al vencer la pausa el servicio sigue caído, un fallo alcanza para
+    renovarla. Se avisa una vez por corte, no en cada renovación.
+    """
     from core.models import Variable
 
     var, _created = Variable.objects.get_or_create(name=GEOREF_FALLOS_VARIABLE, defaults={"value": "0"})
@@ -43,18 +66,37 @@ def _registrar_fallo_georef():
     fallos += 1
     var.value = str(fallos)
     var.save(update_fields=["value"])
-    max_fallos = getattr(settings, "GEOREF_MAX_FALLOS_CONSECUTIVOS", 3)
-    if fallos >= max_fallos:
-        Variable.objects.update_or_create(name=GEOREF_ENABLED_VARIABLE, defaults={"value": "0"})
-        logger.error(
-            f"GEOREF: {fallos} fallos consecutivos, se desactivó la Variable '{GEOREF_ENABLED_VARIABLE}'"
+    if fallos < getattr(settings, "GEOREF_MAX_FALLOS_CONSECUTIVOS", 3):
+        return
+    minutos = getattr(settings, "GEOREF_MINUTOS_PAUSA", 10)
+    hasta = (timezone.now() + timedelta(minutes=minutos)).isoformat()
+    Variable.objects.get_or_create(name=GEOREF_PAUSA_VARIABLE, defaults={"value": ""})
+    # El filtro por valor vacío hace que, con varios pedidos fallando a la vez, avise uno solo
+    if Variable.objects.filter(name=GEOREF_PAUSA_VARIABLE, value="").update(value=hasta):
+        logger.error(f"GEOREF: {fallos} fallos consecutivos, en pausa; se vuelve a probar cada {minutos} minutos")
+        mail_managers(
+            "El servicio de direcciones no responde",
+            f"El servicio de georreferenciación falló {fallos} veces seguidas. Mientras tanto, en el CRM las "
+            "direcciones se cargan a mano, sin sugerencias.\n\n"
+            f"No hay que hacer nada: el CRM lo vuelve a probar cada {minutos} minutos, cuando alguien carga una "
+            "dirección, y avisa cuando se recupera.",
+            fail_silently=True,
         )
+    else:
+        Variable.objects.filter(name=GEOREF_PAUSA_VARIABLE).update(value=hasta)
 
 
 def _registrar_exito_georef():
     from core.models import Variable
 
-    Variable.objects.filter(name=GEOREF_FALLOS_VARIABLE).update(value="0")
+    Variable.objects.filter(name=GEOREF_FALLOS_VARIABLE).exclude(value="0").update(value="0")
+    if Variable.objects.filter(name=GEOREF_PAUSA_VARIABLE).exclude(value="").update(value=""):
+        logger.warning("GEOREF: el servicio volvió a responder, se terminó la pausa")
+        mail_managers(
+            "El servicio de direcciones volvió a funcionar",
+            "El servicio de georreferenciación volvió a responder: el CRM ya sugiere direcciones de nuevo.",
+            fail_silently=True,
+        )
 
 
 def _georef_get(url, params):
@@ -74,8 +116,14 @@ def _georef_get(url, params):
         logger.warning(f"Servicio de georreferenciación respondió {response.status_code}: {url}")
         _registrar_fallo_georef()
         return None
+    try:
+        datos = response.json()
+    except ValueError:
+        logger.warning(f"Servicio de georreferenciación respondió algo que no es JSON: {url}")
+        _registrar_fallo_georef()
+        return None
     _registrar_exito_georef()
-    return response.json()
+    return datos
 
 
 def buscar_localidades(state):
