@@ -24,13 +24,6 @@
     {% if message %}<br/>{{ message }}{% endif %}
     {% endautoescape %}
     </div>
-    <div class="form-group mb-4">
-      <div class="form-check">
-        <input type="checkbox" class="form-check-input" name="prioritize_by_end_date" id="prioritize_by_end_date" {% if prioritize_by_end_date %}checked{% endif %}>
-        <label for="prioritize_by_end_date" class="form-check-label">{% trans "Prioritize contacts with expired or soon-to-expire subscriptions" %}</label>
-      </div>
-      <small class="form-text text-muted">{% trans "This will order contacts based on their last subscription end date, giving priority to those with older expiration dates" %}</small>
-    </div>
       <form action="" method="post">
         {% csrf_token %}
         {% if shared_count %}{% include "campaign_management/_shared_contacts_notice.html" %}{% endif %}
