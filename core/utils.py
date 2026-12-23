@@ -34,19 +34,27 @@ MIN_PHONE_SEARCH_DIGITS = 7
 PHONE_LIKE_RE = re.compile(r"[\d\s+().\-/]*")
 # Seconds. The contact edit page waits for Mailtrain every time it is opened
 MAILTRAIN_TIMEOUT = 5
+# Reading a whole list is the heaviest query, and the one who waits is another system, not a person
+MAILTRAIN_LIST_TIMEOUT = 30
+# Mailtrain returns this many subscriptions per request when it is not told otherwise
+MAILTRAIN_LIST_BATCH_SIZE = 10000
 
 
-def mailtrain_api_call(endpoint, method='get', data=None):
+class MailtrainError(Exception):
+    """Mailtrain did not answer, or its answer is not the expected one."""
+
+
+def mailtrain_api_call(endpoint, method='get', data=None, params=None, timeout=MAILTRAIN_TIMEOUT):
     try:
         assert getattr(settings, "MAILTRAIN_API_URL", None) and getattr(
             settings, "MAILTRAIN_API_KEY", None
         ), "Mailtrain API URL or API Key is not configured properly."
         url = f"{settings.MAILTRAIN_API_URL}{endpoint}"
-        params = {'access_token': settings.MAILTRAIN_API_KEY}
+        params = {**(params or {}), 'access_token': settings.MAILTRAIN_API_KEY}
         if method == 'get':
-            response = requests.get(url, params=params, timeout=MAILTRAIN_TIMEOUT)
+            response = requests.get(url, params=params, timeout=timeout)
         elif method == 'post':
-            response = requests.post(url, params=params, data=data, timeout=MAILTRAIN_TIMEOUT)
+            response = requests.post(url, params=params, data=data, timeout=timeout)
         response.raise_for_status()
         return response
     except (AssertionError, requests.RequestException) as e:
@@ -75,20 +83,33 @@ def get_mailtrain_lists(email):
     return []
 
 
-def get_emails_from_mailtrain_list(mailtrain_list_id, status=None, limit=None):
-    params = {}
-    if limit:
-        params['limit'] = limit
-    response = mailtrain_api_call(f'subscriptions/{mailtrain_list_id}', data=params)
-    if not response:
-        return []
-
-    data = response.json()
-    return [
-        subscription['email']
-        for subscription in data['data']['subscriptions']
-        if not status or subscription["status"] == status
-    ]
+def get_emails_from_mailtrain_list(mailtrain_list_id, status=None):
+    """
+    Returns the emails of a Mailtrain list, only the ones with the given status if there is one. The list is read in
+    batches. Raises MailtrainError if any of them fails: a partial list would pass for the complete one.
+    """
+    emails, start = [], 0
+    while True:
+        response = mailtrain_api_call(
+            f'subscriptions/{mailtrain_list_id}',
+            params={'start': start, 'limit': MAILTRAIN_LIST_BATCH_SIZE},
+            timeout=MAILTRAIN_LIST_TIMEOUT,
+        )
+        if response is None:
+            raise MailtrainError(f"Could not read the list {mailtrain_list_id} from {start}")
+        try:
+            data = response.json()['data']
+            subscriptions, total = data['subscriptions'], data['total']
+            emails += [
+                subscription['email']
+                for subscription in subscriptions
+                if not status or subscription['status'] == status
+            ]
+        except (ValueError, KeyError, TypeError) as e:
+            raise MailtrainError(f"Unexpected answer for the list {mailtrain_list_id} from {start}") from e
+        start += len(subscriptions)
+        if not subscriptions or start >= total:
+            return emails
 
 
 dnames = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday')
