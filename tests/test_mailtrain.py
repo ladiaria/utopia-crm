@@ -32,6 +32,47 @@ class MailtrainTimeoutTests(SimpleTestCase):
             self.assertEqual(get_mailtrain_lists("a@example.com"), [])
 
 
+@override_settings(MAILTRAIN_API_URL="https://mailtrain.example.com/api/", MAILTRAIN_API_KEY="s3cret-key")
+class MailtrainErrorLogTests(SimpleTestCase):
+    """The errors of requests include the URL, which has the API key and sometimes the email."""
+
+    def get_log(self, send, endpoint="lists/a@example.com", **kwargs):
+        # Patched below requests.get, so that requests builds the real URL and the real text of the error
+        with patch("requests.adapters.HTTPAdapter.send", autospec=True, side_effect=send):
+            with self.assertLogs("core.utils", "ERROR") as logs:
+                self.assertIsNone(mailtrain_api_call(endpoint, **kwargs))
+        output = "\n".join(logs.output)
+        for private in ("s3cret-key", "access_token", "a@example.com", "a%40example.com"):
+            self.assertNotIn(private, output)
+        return output
+
+    @staticmethod
+    def http_error(adapter, request, **kwargs):
+        response = requests.Response()
+        response.status_code, response.url, response.request = 403, request.url, request
+        return response
+
+    @staticmethod
+    def connection_error(adapter, request, **kwargs):
+        raise requests.ConnectionError(f"Max retries exceeded with url: {request.url}", request=request)
+
+    def test_http_error(self):
+        self.assertIn("HTTPError in lists, status 403", self.get_log(self.http_error))
+
+    def test_connection_error(self):
+        self.assertIn("ConnectionError in lists", self.get_log(self.connection_error))
+
+    def test_the_list_is_logged_when_there_is_no_email_in_the_endpoint(self):
+        output = self.get_log(self.http_error, "subscribe/abc", method="post", data={"EMAIL": "a@example.com"})
+        self.assertIn("HTTPError in subscribe/abc, status 403", output)
+
+    @override_settings(MAILTRAIN_API_KEY=None)
+    def test_missing_configuration_is_still_explained(self):
+        with self.assertLogs("core.utils", "ERROR") as logs:
+            self.assertIsNone(mailtrain_api_call("lists/a@example.com"))
+        self.assertIn("not configured properly", logs.output[0])
+
+
 def batch(*subscriptions):
     """An answer of Mailtrain's subscriptions API with these (email, status) pairs. The total is null in production."""
     rows = [{"email": email, "status": status} for email, status in subscriptions]

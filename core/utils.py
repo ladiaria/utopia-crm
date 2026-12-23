@@ -45,6 +45,10 @@ class MailtrainError(Exception):
 
 
 def mailtrain_api_call(endpoint, method='get', data=None, params=None, timeout=MAILTRAIN_TIMEOUT):
+    """
+    Calls the Mailtrain API and returns the response, or None if it fails. The text of the errors of requests is never
+    logged: it includes the URL, with the API key and, in some endpoints, the email of the person.
+    """
     try:
         assert getattr(settings, "MAILTRAIN_API_URL", None) and getattr(
             settings, "MAILTRAIN_API_KEY", None
@@ -57,9 +61,13 @@ def mailtrain_api_call(endpoint, method='get', data=None, params=None, timeout=M
             response = requests.post(url, params=params, data=data, timeout=timeout)
         response.raise_for_status()
         return response
-    except (AssertionError, requests.RequestException) as e:
-        logger.error(f"Mailtrain API error: {str(e)}")
-        return None
+    except AssertionError as e:
+        logger.error(f"Mailtrain API error: {e}")
+    except requests.RequestException as e:
+        safe_endpoint = endpoint.split("/")[0] if "@" in endpoint else endpoint
+        status = f", status {e.response.status_code}" if e.response is not None else ""
+        logger.error(f"Mailtrain API error: {type(e).__name__} in {safe_endpoint}{status}")
+    return None
 
 
 def subscribe_email_to_mailtrain_list(email, mailtrain_list_id):
