@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-114 Preferencias de contacto que llegan desde la web
+
+- **Cuando la web le avisa al CRM que alguien cambió «acepta encuestas» o «acepta promociones», el CRM espera un sí o un no** y rechaza el aviso si llega otra cosa (CRM-114)
+- No cambia nada para quien usa el CRM ni para quien edita su perfil en la web
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — La búsqueda de direcciones se recupera sola (it/utopia-crm-ladiaria#46)
 
 - **Cuando el servicio de direcciones falla tres veces seguidas, el CRM lo deja en pausa 10 minutos y después lo vuelve a probar**; antes quedaba apagado hasta que alguien lo prendía en el admin
