@@ -32,6 +32,8 @@ logger = logging.getLogger(__name__)
 MIN_PHONE_SEARCH_DIGITS = 7
 # Only digits and the symbols people use to write a phone number
 PHONE_LIKE_RE = re.compile(r"[\d\s+().\-/]*")
+# Seconds. The contact edit page waits for Mailtrain every time it is opened
+MAILTRAIN_TIMEOUT = 5
 
 
 def mailtrain_api_call(endpoint, method='get', data=None):
@@ -42,9 +44,9 @@ def mailtrain_api_call(endpoint, method='get', data=None):
         url = f"{settings.MAILTRAIN_API_URL}{endpoint}"
         params = {'access_token': settings.MAILTRAIN_API_KEY}
         if method == 'get':
-            response = requests.get(url, params=params)
+            response = requests.get(url, params=params, timeout=MAILTRAIN_TIMEOUT)
         elif method == 'post':
-            response = requests.post(url, params=params, data=data)
+            response = requests.post(url, params=params, data=data, timeout=MAILTRAIN_TIMEOUT)
         response.raise_for_status()
         return response
     except (AssertionError, requests.RequestException) as e:
@@ -56,13 +58,6 @@ def subscribe_email_to_mailtrain_list(email, mailtrain_list_id):
     if settings.DEBUG:
         logger.debug(f"Sending email {email} to list {mailtrain_list_id}")
     response = mailtrain_api_call(f'subscribe/{mailtrain_list_id}', method='post', data={'EMAIL': email})
-    return response.json() if response else None
-
-
-def unsubscribe_email_from_mailtrain_list(email, mailtrain_list_id):
-    if settings.DEBUG:
-        logger.debug(f"Unsubscribing email {email} from list {mailtrain_list_id}")
-    response = mailtrain_api_call(f'unsubscribe/{mailtrain_list_id}', method='post', data={'EMAIL': email})
     return response.json() if response else None
 
 
@@ -93,18 +88,6 @@ def get_emails_from_mailtrain_list(mailtrain_list_id, status=None, limit=None):
         subscription['email']
         for subscription in data['data']['subscriptions']
         if not status or subscription["status"] == status
-    ]
-
-
-def user_mailtrain_lists(email):
-    response = mailtrain_api_call(f'lists/{email}')
-    if not response:
-        return []
-
-    json_response = response.json()
-    return [
-        {'name': item.get('name'), 'status': item.get('status'), 'cid': item.get('cid')}
-        for item in json_response["data"]
     ]
 
 

@@ -2,6 +2,20 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-118 Se borran los filtros dinámicos de contactos
+
+- **Se borran los «Filtros de contactos» viejos**, que sólo se veían en el administrador; sus pantallas ya se habían sacado en noviembre (CRM-118)
+- Para filtrar contactos se usan los filtros actuales, que no cambian
+- Las listas de Mailtrain de la ficha del contacto y del perfil de la web siguen igual
+- Deployment: requiere migraciones, que borran los filtros guardados; si se quieren conservar, guardar antes una copia con `dumpdata core.dynamiccontactfilter`
+- **Author:** Tanya Tree + Claude Opus 5.6
+
+## 2026-12-23 — CRM-116 La edición de contacto no queda esperando a Mailtrain
+
+- **Si Mailtrain no contesta en 5 segundos, la pantalla de editar contacto abre igual**, sin las listas de Mailtrain marcadas; antes quedaba esperando sin límite (CRM-116)
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-114 Preferencias de contacto que llegan desde la web
 
 - **Cuando la web le avisa al CRM que alguien cambió «acepta encuestas» o «acepta promociones», el CRM espera un sí o un no** y rechaza el aviso si llega otra cosa (CRM-114)

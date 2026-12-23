@@ -10,7 +10,7 @@ from django.contrib.gis.geos import Point
 from django.conf import settings
 from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 from django.db import connection, models, transaction
-from django.db.models import F, Q, Sum, Count, Max, Prefetch
+from django.db.models import F, Q, Sum, Max, Prefetch
 from django.db.utils import IntegrityError
 from django.forms import ValidationError
 from django.utils.translation import gettext_lazy as _, gettext
@@ -39,8 +39,6 @@ from .choices import (
     CAMPAIGN_RESOLUTION_CHOICES,
     CAMPAIGN_RESOLUTION_REASONS_CHOICES,
     CAMPAIGN_STATUS,
-    DEBTOR_CONCACTS_CHOICES,
-    DYNAMIC_CONTACT_FILTER_MODES,
     EDUCATION_CHOICES,
     ENVELOPE_CHOICES,
     FREQUENCY_CHOICES,
@@ -67,9 +65,6 @@ from .choices import (
     get_activity_types,
 )
 from .utils import (
-    delete_email_from_mailtrain_list,
-    subscribe_email_to_mailtrain_list,
-    get_emails_from_mailtrain_list,
     validateEmailOnWeb,
     emailTakeoverOnWeb,
     updatewebuser,
@@ -3699,131 +3694,6 @@ class PriceRule(models.Model):
     class Meta:
         verbose_name = _("Price Rule")
         verbose_name_plural = _("Price Rules")
-        ordering = ["id"]
-
-
-class DynamicContactFilter(models.Model):
-    """
-    Class to save contacts to be exported to a list or to dynamically tag for easier campaign management. More
-    filtering options will be added in the future.
-
-    Optionally you can synchronize these contacts to a mailtrain list by id
-    """
-
-    description = models.CharField(max_length=150, unique=True)
-
-    products = models.ManyToManyField(
-        Product,
-        limit_choices_to={"offerable": True},
-        related_name="products",
-        blank=True,
-    )
-    newsletters = models.ManyToManyField(
-        Product, limit_choices_to={"type": "N"}, related_name="newsletters", blank=True
-    )
-    allow_promotions = models.BooleanField(default=False)
-    allow_polls = models.BooleanField(default=False)
-    mode = models.PositiveSmallIntegerField(choices=DYNAMIC_CONTACT_FILTER_MODES)
-    autosync = models.BooleanField(default=False, help_text=_("Automatically sync with Mailtrain"))
-    mailtrain_id = models.CharField(max_length=9, blank=True)
-    last_time_synced = models.DateTimeField(null=True, blank=True)
-    debtor_contacts = models.PositiveSmallIntegerField(null=True, blank=True, choices=DEBTOR_CONCACTS_CHOICES)
-
-    def __str__(self):
-        return self.description
-
-    def get_subscriptions(self):
-        if self.mode == 1:  # At least one product must match
-            products = self.products.all()
-            subscriptions = Subscription.objects.filter(active=True, products__in=products)
-        elif self.mode == 2:  # All products must match
-            products = self.products.all()
-            subscriptions = Subscription.objects.annotate(count=Count("products")).filter(
-                active=True, count=products.count()
-            )
-            for product in products:
-                subscriptions = subscriptions.filter(products=product)
-        elif self.mode == 3:  # Newsletters
-            subscriptions = SubscriptionNewsletter.objects.all()
-            for newsletter in self.newsletters.all():
-                subscriptions = subscriptions.filter(product=newsletter)
-        if self.allow_promotions:
-            subscriptions = subscriptions.filter(contact__allow_promotions=True)
-        if self.allow_polls:
-            subscriptions = subscriptions.filter(contact__allow_polls=True)
-        if self.debtor_contacts:
-            only_debtors = subscriptions.filter(
-                contact__invoice__expiration_date__lt=date.today(),
-                contact__invoice__paid=False,
-                contact__invoice__debited=False,
-                contact__invoice__canceled=False,
-                contact__invoice__uncollectible=False,
-            ).prefetch_related("contact__invoice_set")
-            if self.debtor_contacts == 1:
-                subscriptions = subscriptions.exclude(pk__in=only_debtors.values('pk'))
-            elif self.debtor_contacts == 2:
-                subscriptions = only_debtors
-        if self.mode == 1:
-            subscriptions = subscriptions.filter(contact__email__isnull=False).distinct("contact")
-        else:
-            subscriptions = subscriptions.filter(contact__email__isnull=False)
-
-        return subscriptions
-
-    def get_email_count(self):
-        return self.get_subscriptions().count()
-
-    def get_contacts(self):
-        if self.mode == 1:
-            return Contact.objects.filter(subscriptions__in=self.get_subscriptions()).distinct()
-        else:
-            return Contact.objects.filter(subscriptions__in=self.get_subscriptions())
-
-    def get_emails(self):
-        emails = []
-        for subscription in self.get_subscriptions():
-            if subscription.contact.email:
-                emails.append(subscription.contact.email)
-        return emails
-
-    def sync_with_mailtrain_list(self):
-        # We get all the lists first
-        emails_in_filter = self.get_emails()
-        emails_in_mailtrain = get_emails_from_mailtrain_list(self.mailtrain_id)
-
-        if settings.DEBUG:
-            print(f"DEBUG: synchronizing DCF {self.id} with list {self.mailtrain_id}")
-
-        # First we're going to delete the ones that don't belong to the list
-        for email_in_mailtrain in emails_in_mailtrain:
-            if email_in_mailtrain not in emails_in_filter:
-                delete_email_from_mailtrain_list(email_in_mailtrain, self.mailtrain_id)
-
-        # Then we're going to add the ones that aren't in the list
-        for email_in_filter in emails_in_filter:
-            if email_in_filter not in emails_in_mailtrain:
-                subscribe_email_to_mailtrain_list(email_in_filter, self.mailtrain_id)
-
-        # Finally we'll add "now" as last time synced
-        self.last_time_synced = datetime.now()
-        self.save()
-
-    def get_mode(self):
-        modes = dict(DYNAMIC_CONTACT_FILTER_MODES)
-        return modes.get(self.mode, "N/A")
-
-    def get_products(self):
-        if self.mode == 3:
-            return self.newsletters.all()
-        else:
-            return self.products.all()
-
-    def get_autosync(self):
-        return _("Active") if self.autosync else _("Inactive")
-
-    class Meta:
-        verbose_name = _("Dynamic Contact Filter")
-        verbose_name_plural = _("Dynamic Contact Filters")
         ordering = ["id"]
 
 

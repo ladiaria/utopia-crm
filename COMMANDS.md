@@ -30,7 +30,6 @@ which run on a schedule, and which are one-shot scripts that can be archived.
 | `populate_seller_console_actions` | `bootstrap` | Creates/updates SellerConsoleAction records from hardcoded definitions; idempotent |
 | `populate_subscriptionproduct_original_date` | `one-shot` | Backfills `original_datetime` on SubscriptionProduct; traces subscription chains. Likely already done in production |
 | `sync_groups` | `bootstrap` | Creates the default groups and adds the permissions they lack, from each app's `group_permissions.py`; idempotent. Also run by hand after `migrate` when a deploy adds a permission to a group. Supports `--dry-run` and `--strict` |
-| `synchronize_contact_filters_mailtrain` | `scheduled` | Syncs active DynamicContactFilter objects with Mailtrain |
 
 ## invoicing
 
@@ -54,8 +53,6 @@ which run on a schedule, and which are one-shot scripts that can be archived.
 | `detect_duplicate_seller_users` | `on-demand` | Reports users assigned to more than one seller; diagnostic only |
 | `generate_invoicing_issues` | `scheduled` | Creates follow-up issues for contacts with overdue invoices |
 | `run_scheduled_tasks` | `scheduled` | Executes pending ScheduledTask records due today |
-| `sync_all_filters` | `scheduled` | Syncs all autosync-enabled DynamicContactFilter objects with Mailtrain |
-| `sync_one_filter` | `on-demand` | Syncs a single DynamicContactFilter with Mailtrain by ID |
 
 ---
 
