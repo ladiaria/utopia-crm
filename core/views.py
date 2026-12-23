@@ -26,6 +26,7 @@ from .models import Contact, MailtrainList, update_customer, TermsAndConditions
 from .admin import contact_is_safe_to_delete
 from .filters import apply_main_filter
 from .utils import (
+    MailtrainError,
     get_emails_from_mailtrain_list,
     get_mailtrain_lists,
     subscribe_email_to_mailtrain_list,
@@ -199,7 +200,7 @@ def search_contacts_htmx(request, name="contact"):
 def get_mailtrain_list_subscribed_emails(request, list_id):
     """
     Returns a JSON object containing the email addresses of all subscribers in a Mailtrain list having status set to
-    "Subscribed".
+    "Subscribed". If Mailtrain fails it answers 424, never an empty or partial list.
 
     Returns:
         dict: A JSON object with a list of email addresses.
@@ -213,7 +214,12 @@ def get_mailtrain_list_subscribed_emails(request, list_id):
             ]
         }
     """
-    return JsonResponse({"subscribed_emails": get_emails_from_mailtrain_list(list_id, 1)})
+    try:
+        return JsonResponse({"subscribed_emails": get_emails_from_mailtrain_list(list_id, 1)})
+    except MailtrainError as e:
+        # Not a 5xx: Django mails each one to the admins, and while a newsletter is being sent the web retries this for
+        # every recipient
+        return JsonResponse({"status": "error", "message": str(e)}, status=424)
 
 
 @api_view(['POST'])

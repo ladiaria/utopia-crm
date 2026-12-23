@@ -2,6 +2,21 @@
 
 ## v0.5.1
 
+## 2026-12-23 — CRM-119 La clave de Mailtrain no queda escrita en el log
+
+- **Cuando falla una llamada a Mailtrain, el log ya no guarda la clave de la API ni el email de la persona**: queda el tipo de error, el código de respuesta y qué se estaba consultando (CRM-119)
+- No cambia nada en las pantallas del CRM
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
+## 2026-12-23 — CRM-117 La lista completa de suscriptos para la newsletter de Beneficios
+
+- **El CRM le informa a la web todos los suscriptos de una lista de Mailtrain**; antes informaba sólo los primeros 10.000, y quien pagaba y quedaba afuera recibía la newsletter de Beneficios como si no pagara (CRM-117)
+- Si Mailtrain falla, el CRM le avisa a la web que hubo un error, en vez de pasarle una lista vacía
+- No cambia nada en las pantallas del CRM
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-118 Se borran los filtros dinámicos de contactos
 
 - **Se borran los «Filtros de contactos» viejos**, que sólo se veían en el administrador; sus pantallas ya se habían sacado en noviembre (CRM-118)
