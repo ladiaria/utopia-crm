@@ -1,0 +1,302 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Contacts in several campaigns" %}
+{% endblock title %}
+{% block no_heading %}
+  <h1>{% trans "Contacts in several campaigns" %}</h1>
+  <p class="text-muted">
+    {% trans "Contacts still to be worked in more than one active campaign. Choose which one each stays in, and it leaves the others." %}
+  </p>
+{% endblock no_heading %}
+{% block content %}
+  {% if not total %}
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+        <h4>{% trans "No contact is in more than one active campaign" %}</h4>
+        <a href="{% url 'campaign_management' %}"
+           class="btn btn-outline-secondary mt-2">{% trans "Back to Campaign Management" %}</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card card-outline card-info">
+          <div class="card-header">
+            <h3 class="card-title">{% trans "Campaigns that share the most contacts" %}</h3>
+          </div>
+          <div class="card-body p-0 table-responsive">
+            <table class="table table-sm mb-0" id="combinations">
+              <tbody>
+                {% for combination in combinations %}
+                  <tr {% if combination.selected %}class="table-active"{% endif %}>
+                    <td class="pl-3 align-middle">
+                      {% for campaign in combination.campaigns %}
+                        {% if not forloop.first %}<span class="text-muted">+</span>{% endif %}
+                        {{ campaign.name }}
+                      {% endfor %}
+                    </td>
+                    <td class="text-right align-middle text-nowrap">
+                      {% blocktrans count counter=combination.count %}{{ counter }} contact{% plural %}{{ counter }} contacts{% endblocktrans %}
+                    </td>
+                    <td class="text-right pr-3">
+                      <a href="?campaigns={{ combination.key }}"
+                         class="btn btn-xs btn-outline-primary">{% trans "View" %}</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card card-outline card-secondary">
+          <div class="card-header">
+            <h3 class="card-title">{% trans "What happens in the campaigns it leaves" %}</h3>
+          </div>
+          <div class="card-body">
+            <ul class="pl-3 mb-0">
+              <li>{% trans "If nobody called the contact there, it is removed from the campaign." %}</li>
+              <li>
+                {% trans "If it was already called there, it is closed without contact, so the call is not lost from the statistics." %}
+              </li>
+              <li>{% trans "Its pending activities in that campaign are deleted." %}</li>
+              <li>{% trans "In the campaign it stays in, nothing changes." %}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <form method="get" class="form-inline" id="campaign-filter">
+          <label for="campaigns" class="mr-2">{% trans "Show the contacts that are in" %}</label>
+          <select name="campaigns"
+                  id="campaigns"
+                  class="form-control form-control-sm mr-2">
+            <option value="">{% blocktrans %}Any campaign ({{ total }}){% endblocktrans %}</option>
+            {% if selected_campaigns|length > 1 %}
+              <option value="{{ selected_key }}" selected>
+                {% for campaign in selected_campaigns %}
+                  {% if not forloop.first %}+{% endif %}
+                  {{ campaign.name }}
+                {% endfor %}
+                ({{ filtered_total }})
+              </option>
+            {% endif %}
+            {% for option in campaign_options %}
+              <option value="{{ option.campaign.pk }}"
+                      {% if selected_campaigns|length == 1 and selected_campaigns.0.pk == option.campaign.pk %}selected{% endif %}>
+                {{ option.campaign.name }} ({{ option.count }})
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm btn-default">{% trans "Apply filter" %}</button>
+          {% if selected_campaigns %}
+            <a href="{% url 'shared_campaign_contacts' %}"
+               class="btn btn-sm btn-link">{% trans "View all" %}</a>
+          {% endif %}
+        </form>
+      </div>
+      {% if not contacts %}
+        <div class="card-body text-center py-4">
+          <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+          <p class="mb-0">{% trans "There are no contacts left to decide here." %}</p>
+        </div>
+      {% else %}
+        <form method="post" id="decide-form">
+          {% csrf_token %}
+          <div class="card-body border-bottom">
+            <strong class="mr-2">{% trans "Mark all the contacts of this page to stay in:" %}</strong>
+            {% for campaign in campaigns_in_page %}
+              <button type="button"
+                      class="btn btn-sm btn-outline-primary mb-1 mark-all"
+                      data-campaign="{{ campaign.pk }}">{{ campaign.name }}</button>
+            {% endfor %}
+            <button type="button" class="btn btn-sm btn-link mb-1" id="clear-all">{% trans "Clear the marks" %}</button>
+          </div>
+          <div class="card-body table-responsive">
+            <table class="table mb-0" id="contacts">
+              <thead>
+                <tr>
+                  <th>{% trans "Contact" %}</th>
+                  <th>{% trans "Stays in" %}</th>
+                  <th>{% trans "Status" %}</th>
+                  <th>{% trans "Seller" %}</th>
+                  <th>{% trans "Pending activity" %}</th>
+                </tr>
+              </thead>
+              {% for item in contacts %}
+                <tbody class="contact-group">
+                  {% for ccs in item.statuses %}
+                    <tr>
+                      {% if forloop.first %}
+                        <td rowspan="{{ item.statuses|length }}">
+                          <a href="{% url 'contact_detail' item.contact.pk %}" target="_blank">{{ item.contact.get_full_name }}</a>
+                          <br>
+                          <small class="text-muted">{{ item.contact.pk }}</small>
+                          <input type="hidden"
+                                 name="shown-{{ item.contact.pk }}"
+                                 value="{{ item.campaign_ids }}">
+                        </td>
+                      {% endif %}
+                      <td>
+                        <div class="custom-control custom-radio">
+                          <input type="radio"
+                                 class="custom-control-input keep"
+                                 id="keep-{{ item.contact.pk }}-{{ ccs.campaign_id }}"
+                                 name="keep-{{ item.contact.pk }}"
+                                 value="{{ ccs.campaign_id }}"
+                                 data-activity="{% if ccs.pending_activity %}1{% endif %}">
+                          <label class="custom-control-label font-weight-normal"
+                                 for="keep-{{ item.contact.pk }}-{{ ccs.campaign_id }}">
+                            {{ ccs.campaign.name }}
+                            <small class="text-muted">({% trans "priority" %} {{ ccs.campaign.priority }})</small>
+                          </label>
+                        </div>
+                      </td>
+                      <td>{{ ccs.get_status }}</td>
+                      <td>
+                        {% if ccs.seller %}
+                          {{ ccs.seller.name }}
+                        {% else %}
+                          <span class="text-muted">{% trans "Not assigned" %}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if ccs.pending_activity %}
+                          <span class="badge badge-warning">
+                            <i class="far fa-calendar-alt"></i>
+                            {{ ccs.pending_activity.datetime|date:"d/m/Y H:i" }}
+                          </span>
+                          {% if ccs.pending_activity.seller and ccs.pending_activity.seller_id != ccs.seller_id %}
+                            <small>{{ ccs.pending_activity.seller.name }}</small>
+                          {% endif %}
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              {% endfor %}
+            </table>
+          </div>
+          <div class="card-footer">
+            <span class="text-muted">{% trans "The contacts without a mark stay as they are." %}</span>
+            <button type="submit" class="btn btn-primary float-right" id="save-decisions">
+              {% trans "Save" %} (<span id="marked-count">0</span>)
+            </button>
+          </div>
+        </form>
+        {% if page_obj.has_other_pages %}
+          <div class="card-footer">
+            <span>
+              {% blocktrans with number=page_obj.number pages=page_obj.paginator.num_pages %}Page {{ number }} of {{ pages }}{% endblocktrans %}
+            </span>
+            <div class="float-right">
+              {% if page_obj.has_previous %}
+                <a class="btn btn-sm btn-default"
+                   href="?campaigns={{ selected_key|urlencode }}&p={{ page_obj.previous_page_number }}">{% trans "Previous" %}</a>
+              {% endif %}
+              {% if page_obj.has_next %}
+                <a class="btn btn-sm btn-default"
+                   href="?campaigns={{ selected_key|urlencode }}&p={{ page_obj.next_page_number }}">{% trans "Next" %}</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+        <div class="modal fade"
+             id="confirm-modal"
+             tabindex="-1"
+             role="dialog"
+             aria-labelledby="confirm-title">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="confirm-title">{% trans "Confirm the changes" %}</h5>
+              </div>
+              <div class="modal-body">
+                <p>
+                  {% trans "Contacts that stay in a single campaign:" %} <strong id="confirm-contacts"></strong>
+                </p>
+                <ul id="confirm-campaigns">
+                </ul>
+                <p class="text-danger d-none" id="confirm-activities-row">
+                  <i class="fas fa-exclamation-triangle"></i>
+                  {% trans "Contacts that lose a pending activity in a campaign they leave:" %}
+                  <strong id="confirm-activities"></strong>
+                </p>
+                <p class="mb-0">{% trans "This can't be undone." %}</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">{% trans "Back" %}</button>
+                <button type="button" class="btn btn-primary" id="confirm-save">{% trans "Save" %}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock content %}
+{% block extra_js %}
+  {{ block.super }}
+  <script>
+    $(function() {
+      var $form = $('#decide-form');
+      var confirmed = false;
+
+      function marked() {
+        return $form.find('.keep:checked');
+      }
+
+      function update() {
+        $('#marked-count').text(marked().length);
+        $('#save-decisions').prop('disabled', marked().length === 0);
+      }
+
+      $form.on('change', '.keep', update);
+      $('.mark-all').on('click', function() {
+        $form.find('.keep[value="' + $(this).data('campaign') + '"]').prop('checked', true);
+        update();
+      });
+      $('#clear-all').on('click', function() {
+        $form.find('.keep').prop('checked', false);
+        update();
+      });
+
+      $form.on('submit', function(event) {
+        if (confirmed) {
+          return;
+        }
+        event.preventDefault();
+        var perCampaign = {};
+        var losingActivities = 0;
+        marked().each(function() {
+          var name = $('label[for="' + this.id + '"]').contents().first().text().trim();
+          perCampaign[name] = (perCampaign[name] || 0) + 1;
+          if ($(this).closest('.contact-group').find('.keep').not(this).filter('[data-activity="1"]').length) {
+            losingActivities += 1;
+          }
+        });
+        $('#confirm-contacts').text(marked().length);
+        $('#confirm-campaigns').empty();
+        $.each(perCampaign, function(name, count) {
+          $('<li>').text(name + ': ' + count).appendTo('#confirm-campaigns');
+        });
+        $('#confirm-activities').text(losingActivities);
+        $('#confirm-activities-row').toggleClass('d-none', losingActivities === 0);
+        $('#confirm-modal').modal('show');
+      });
+      $('#confirm-save').on('click', function() {
+        confirmed = true;
+        $(this).prop('disabled', true);
+        $form.trigger('submit');
+      });
+      update();
+    });
+  </script>
+{% endblock extra_js %}

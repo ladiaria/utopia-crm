@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-23 — it/utopia-crm-ladiaria#168 Contactos que están en varias campañas
+
+- **Pantalla nueva en Gestión de campañas, «Contactos en varias campañas»**, para que Managers y Admins elijan en qué campaña activa queda un contacto que está en más de una (it/utopia-crm-ladiaria#168)
+- El contacto sale de las otras campañas: si nadie lo llamó ahí, se borra; si ya lo llamaron, queda cerrado sin contacto; sus actividades pendientes en esas campañas se borran
+- **Al asignar contactos a vendedores, la pantalla avisa cuáles ya están en otra campaña activa** y no los reparte, salvo que se marque «Repartir igual»
+- Los contactos ya cerrados en una campaña no se cuentan ni se reparten al asignar
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-119 La clave de Mailtrain no queda escrita en el log
 
 - **Cuando falla una llamada a Mailtrain, el log ya no guarda la clave de la API ni el email de la persona**: queda el tipo de error, el código de respuesta y qué se estaba consultando (CRM-119)

@@ -14,18 +14,15 @@ from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, TemplateView
 
-from core.choices import ACTIVITY_STATUS, CAMPAIGN_STATUS, SALE_RESOLUTIONS
+from core.choices import SALE_RESOLUTIONS
 from core.mixins import BreadcrumbsMixin
-from core.models import Activity, ContactCampaignStatus
+from core.models import ContactCampaignStatus
 from core.utils import read_uploaded_csv
 from support.choices import BULK_DELETE_CAMPAIGN_STATUS_SCOPE as SCOPE
 from support.forms import BulkDeleteCampaignStatusConfirmForm, BulkDeleteCampaignStatusForm
+from support.services.campaign_statuses import NOT_WORKED_Q, open_campaign_activities
 
 
-# A contact not worked yet in the campaign: nobody called it nor closed it.
-NOT_WORKED_Q = Q(status=CAMPAIGN_STATUS.NOT_YET_CONTACTED) & (
-    Q(campaign_resolution__isnull=True) | Q(campaign_resolution="")
-)
 SUCCESSFUL_Q = Q(campaign_resolution__in=SALE_RESOLUTIONS)
 
 
@@ -36,14 +33,6 @@ def campaign_statuses_in_scope(statuses, scope):
     if scope == SCOPE.NOT_SUCCESSFUL:
         return statuses.exclude(SUCCESSFUL_Q)
     return statuses
-
-
-def open_campaign_activities(contact_ids, campaign):
-    return Activity.objects.filter(
-        contact_id__in=contact_ids,
-        campaign=campaign,
-        status__in=[ACTIVITY_STATUS.PENDING, ACTIVITY_STATUS.DELAYED],
-    )
 
 
 class CampaignManagementMenuView(UserPassesTestMixin, TemplateView):
