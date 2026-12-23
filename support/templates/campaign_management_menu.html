@@ -197,6 +197,19 @@ $(function() {
                         <div class="col-lg-4 col-6 campaign-card-col">
                             <div class="card">
                                 <div class="card-header">
+                                    <h3 class="card-title">{% trans "Contacts in several campaigns" %}</h3>
+                                </div>
+                                <div class="card-body">
+                                    <p>{% trans "Choose which campaign a contact stays in when it is in more than one." %}</p>
+                                    <div class="text-right">
+                                        <a href="{% url 'shared_campaign_contacts' %}" class="btn btn-default">{% trans "Go to choose" %}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-6 campaign-card-col">
+                            <div class="card">
+                                <div class="card-header">
                                     <h3 class="card-title">{% trans "New campaign" %}</h3>
                                 </div>
                                 <div class="card-body">
