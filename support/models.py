@@ -132,10 +132,12 @@ class Seller(models.Model):
         return seller_campaigns
 
     def upcoming_activity(self):
+        """The next scheduled call. Overdue ones are left out: total_pending_activities_count() counts those."""
         return (
             self.activity_set.filter(
                 status="P",
                 activity_type="C",
+                datetime__gt=timezone.now(),
             )
             .order_by("datetime", "id")
             .first()

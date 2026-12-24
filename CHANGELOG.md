@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-24 — CRM-129 Consola de vendedores: la siguiente actividad es la próxima
+
+- **«Siguiente actividad» muestra la próxima agenda**; antes mostraba la más vieja sin hacer, aunque estuviera vencida (CRM-129)
+- Si el vendedor no tiene próximas agendas, la consola lo dice en vez de mostrar los datos vacíos
+- Se saca la columna «Demorado» de «Actividades para hacer», que estaba siempre vacía: las agendas vencidas son las de «Pendiente»
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-23 — CRM-122 Asignar contactos a una campaña con un CSV, sin etiquetarlos antes
 
 - **Pantalla nueva en Gestión de campañas, «Asignar contactos con un CSV»**: para asignar a una campaña una lista de contactos que ya están en el CRM, sin tener que etiquetarlos antes (CRM-122)
