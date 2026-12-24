@@ -11121,6 +11121,10 @@ msgstr "¡Felicitaciones! Todo aparenta estar terminado."
 msgid "Next upcoming activity"
 msgstr "Siguiente actividad"
 
+#: support/templates/seller_console_list_campaigns.html:164
+msgid "There are no upcoming activities"
+msgstr "No hay próximas actividades agendadas"
+
 #: support/templates/seller_console_list_campaigns.html:165
 msgid "List all pending and scheduled activities"
 msgstr "Listar todas las actividades pendientes y agendadas"
