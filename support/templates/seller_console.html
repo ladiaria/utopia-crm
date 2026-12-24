@@ -82,7 +82,7 @@
   {% if pending_activities_count > 0 %}
     <div class="alert alert-warning" role="alert">
       Tenés {{ pending_activities_count }} actividades pendientes -
-      Siguiente actividad: {{ upcoming_activity.datetime }} -
+      {% if upcoming_activity %}Siguiente actividad: {{ upcoming_activity.datetime }} -{% endif %}
       <a class="text-danger" href='{% url "scheduled_activities" %}?status=P'>Ir a la lista</a>
     </div>
   {% endif %}
