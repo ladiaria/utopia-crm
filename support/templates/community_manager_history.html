@@ -1,0 +1,106 @@
+{% extends "adminlte/base.html" %}
+{% load i18n %}
+{% block title %}
+  {% trans "Closed issues history" %}
+{% endblock title %}
+{% block no_heading %}
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h1>{% trans "Closed issues history" %}</h1>
+      <p class="text-muted">
+        {% trans "What each operator did on the issues assigned to them, from the day they got them until they were closed." %}
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'community_manager_dashboard' %}"
+         class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> {% trans "Back to dashboard" %}
+      </a>
+    </div>
+  </div>
+{% endblock no_heading %}
+{% block content %}
+  {% include "community_manager_report_filters.html" %}
+  {% if totals.total %}
+    <div class="row">
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3>{{ totals.total }}</h3>
+            <p>{% trans "Closed issues with an operator" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3>
+              {{ totals.without_actions }} <small>({{ totals.without_actions_pct|floatformat:0 }}%)</small>
+            </h3>
+            <p>{% trans "Closed without any action" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-comment-slash"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-secondary">
+          <div class="inner">
+            <h3>{{ totals.median_days|floatformat:0|default:"—" }}</h3>
+            <p>{% trans "Median days until closed" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-calendar-day"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-light">
+          <div class="inner">
+            <h3>{{ unassigned_count }}</h3>
+            <p>{% trans "Closed with nobody assigned (not in the tables)" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-user-slash"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="text-muted">
+      {% trans "An action is an activity the operator loaded on the issue, or a change they made to its progress. If the issue closed by itself because the contact paid, it still counts for whoever had it." %}
+    </p>
+    <div class="card card-outline card-primary">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "By operator" %}</h3>
+      </div>
+      <div class="card-body p-0">
+        {% trans "Operator" as operator_column %}
+        {% include "community_manager_history_table.html" with groups=by_operator first_column=operator_column %}
+      </div>
+    </div>
+    <div class="card card-outline card-primary">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "By subcategory" %}</h3>
+      </div>
+      <div class="card-body p-0">
+        {% trans "Subcategory" as subcategory_column %}
+        {% include "community_manager_history_table.html" with groups=by_subcategory first_column=subcategory_column %}
+      </div>
+    </div>
+  {% elif form.is_valid %}
+    <div class="alert alert-info">
+      {% trans "No issues with an operator were closed with these filters." %}
+      {% if unassigned_count %}
+        {% blocktrans trimmed count counter=unassigned_count %}
+          {{ counter }} was closed with nobody assigned.
+        {% plural %}
+          {{ counter }} were closed with nobody assigned.
+        {% endblocktrans %}
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock content %}

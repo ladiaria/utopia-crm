@@ -15112,3 +15112,201 @@ msgstr "Sacado de la campaña {campaign} (ID {campaign_id}) para quedar en {kept
 #, python-format
 msgid "There are only %(count)d contacts to assign without counting the ones that are in another active campaign. To assign those too, check the option above the sellers."
 msgstr "Hay sólo %(count)d contactos para repartir sin contar los que están en otra campaña activa. Para repartir también a ésos, marcá la opción que está arriba de los vendedores."
+
+#: support/templates/community_manager_dashboard.html
+msgid "Closed issues history"
+msgstr "Historial de incidencias cerradas"
+
+#: support/templates/community_manager_dashboard.html
+msgid "Invoices paid late"
+msgstr "Facturas pagas con atraso"
+
+#: support/templates/community_manager_history.html
+msgid "What each operator did on the issues assigned to them, from the day they got them until they were closed."
+msgstr "Qué hizo cada operador en las incidencias que tenía asignadas, desde el día que se las asignaron hasta que se cerraron."
+
+#: support/templates/community_manager_history.html
+msgid "Closed issues with an operator"
+msgstr "Incidencias cerradas con operador"
+
+#: support/templates/community_manager_history.html
+msgid "Closed without any action"
+msgstr "Cerradas sin gestión"
+
+#: support/templates/community_manager_history.html
+msgid "Median days until closed"
+msgstr "Mediana de días hasta el cierre"
+
+#: support/templates/community_manager_history.html
+msgid "Closed with nobody assigned (not in the tables)"
+msgstr "Cerradas sin nadie asignado (no están en las tablas)"
+
+#: support/templates/community_manager_history.html
+msgid "An action is an activity the operator loaded on the issue, or a change they made to its progress. If the issue closed by itself because the contact paid, it still counts for whoever had it."
+msgstr "Una gestión es una actividad que el operador cargó en la incidencia, o un cambio que hizo en su progreso. Si la incidencia se cerró sola porque el contacto pagó, se le cuenta igual a quien la tenía."
+
+#: support/templates/community_manager_history.html
+msgid "By operator"
+msgstr "Por operador"
+
+#: support/templates/community_manager_history.html
+msgid "Operator"
+msgstr "Operador"
+
+#: support/templates/community_manager_history.html
+msgid "By subcategory"
+msgstr "Por subcategoría"
+
+#: support/templates/community_manager_history.html
+msgid "No issues with an operator were closed with these filters."
+msgstr "No se cerró ninguna incidencia con operador con estos filtros."
+
+#: support/templates/community_manager_history.html
+#, python-format
+msgid "%(counter)s was closed with nobody assigned."
+msgid_plural "%(counter)s were closed with nobody assigned."
+msgstr[0] "%(counter)s se cerró sin nadie asignado."
+msgstr[1] "%(counter)s se cerraron sin nadie asignado."
+
+#: support/templates/community_manager_history_table.html
+msgid "Final status"
+msgstr "Estado final"
+
+#: support/templates/community_manager_history_table.html
+msgid "Activities per issue"
+msgstr "Actividades por incidencia"
+
+#: support/templates/community_manager_history_table.html
+msgid "Progress notes per issue"
+msgstr "Notas de progreso por incidencia"
+
+#: support/templates/community_manager_history_table.html
+msgid "Average days"
+msgstr "Promedio de días"
+
+#: support/templates/community_manager_history_table.html
+msgid "Median days"
+msgstr "Mediana de días"
+
+#: support/views/community_manager_reports.py
+msgid "Assigned on"
+msgstr "Asignada el"
+
+#: support/views/community_manager_reports.py
+msgid "Days until closed"
+msgstr "Días hasta el cierre"
+
+#: support/views/community_manager_reports.py
+msgid "Issued on"
+msgstr "Fecha de emisión"
+
+#: support/views/community_manager_reports.py
+msgid "Days late"
+msgstr "Días de atraso"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Invoices paid after their expiration date, by days late and by how many actions there were before the payment."
+msgstr "Facturas que se pagaron después del vencimiento, según los días de atraso y cuántas gestiones hubo antes del pago."
+
+#: support/templates/community_manager_late_payments.html
+msgid "Paid late"
+msgstr "Pagas con atraso"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Paid without any action"
+msgstr "Pagas sin gestión"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Paid after one or more actions"
+msgstr "Pagas después de una o más gestiones"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Expired and still unpaid (not in the chart)"
+msgstr "Vencidas que siguen impagas (no están en el gráfico)"
+
+#: support/templates/community_manager_late_payments.html
+msgid "The actions are the ones on the contact's invoicing and collections issues, from the expiration date to the payment: activities, and changes made to the progress by whoever had the issue. If a contact had two late invoices at the same time, the actions count for both."
+msgstr "Las gestiones son las de las incidencias de facturación y cobranza del contacto, desde el vencimiento hasta el pago: actividades, y cambios en el progreso hechos por quien tenía la incidencia. Si un contacto tenía dos facturas atrasadas a la vez, las gestiones cuentan en las dos."
+
+#: support/templates/community_manager_late_payments.html
+msgid "Days late and actions"
+msgstr "Días de atraso y gestiones"
+
+#: support/templates/community_manager_late_payments.html
+msgid "The bigger the circle, the more invoices."
+msgstr "Cuanto más grande el círculo, más facturas."
+
+#: support/templates/community_manager_late_payments.html
+#, python-format
+msgid "%(counter)s invoice paid more than %(chart_max_days)s days late is not drawn; it is in the table and the CSV."
+msgid_plural "%(counter)s invoices paid more than %(chart_max_days)s days late are not drawn; they are in the table and the CSV."
+msgstr[0] "%(counter)s factura paga con más de %(chart_max_days)s días de atraso no se dibuja; está en la tabla y en el CSV."
+msgstr[1] "%(counter)s facturas pagas con más de %(chart_max_days)s días de atraso no se dibujan; están en la tabla y en el CSV."
+
+#: support/templates/community_manager_late_payments.html
+msgid "By days late"
+msgstr "Por días de atraso"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Without any action"
+msgstr "Sin gestión"
+
+#: support/templates/community_manager_late_payments.html
+msgid "With actions"
+msgstr "Con gestiones"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Actions per invoice"
+msgstr "Gestiones por factura"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Paid without any action by then"
+msgstr "Ya pagas a esa altura, sin gestión"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Last column: of the invoices that were paid without any action, how many had already been paid by that day. Where it stops growing, waiting longer no longer helps."
+msgstr "Última columna: de las facturas que se pagaron sin gestión, cuántas ya estaban pagas para ese día. Donde deja de crecer, esperar más ya no ayuda."
+
+#: support/templates/community_manager_late_payments.html
+msgid "No invoices were paid late with these filters."
+msgstr "No hay facturas pagas con atraso con estos filtros."
+
+#: support/templates/community_manager_late_payments.html
+msgid "Actions before the payment"
+msgstr "Gestiones antes del pago"
+
+#: support/templates/community_manager_late_payments.html
+msgid "Management actions"
+msgstr "Gestiones"
+
+#: support/forms.py
+msgid "The end date must not be before the start date."
+msgstr "La fecha hasta no puede ser anterior a la fecha desde."
+
+#: support/forms.py
+msgid "Closed from"
+msgstr "Cerradas desde"
+
+#: support/forms.py
+msgid "Closed to"
+msgstr "Cerradas hasta"
+
+#: support/forms.py
+msgid "Issued from"
+msgstr "Emitidas desde"
+
+#: support/forms.py
+msgid "Issued to"
+msgstr "Emitidas hasta"
+
+#: support/forms.py
+msgid "Paid from"
+msgstr "Pagas desde"
+
+#: support/forms.py
+msgid "Paid to"
+msgstr "Pagas hasta"
+
+#: support/forms.py
+msgid "Choose from which issue date or from which payment date."
+msgstr "Elegí desde qué fecha de emisión o desde qué fecha de pago."

@@ -1,0 +1,7 @@
+<td class="text-right">{{ totals.total }}</td>
+<td class="text-right">{{ totals.without_actions }}</td>
+<td class="text-right text-muted">{{ totals.without_actions_pct|floatformat:0 }}%</td>
+<td class="text-right">{{ totals.avg_activities|floatformat:1 }}</td>
+<td class="text-right">{{ totals.avg_progress_notes|floatformat:1 }}</td>
+<td class="text-right">{{ totals.avg_days|floatformat:0|default:"—" }}</td>
+<td class="text-right">{{ totals.median_days|floatformat:0|default:"—" }}</td>

@@ -2,6 +2,15 @@
 
 ## v0.5.1
 
+## 2026-12-28 — CRM-126 Panel de supervisión de comunidad: historial de gestiones y facturas pagas con atraso
+
+- **Pantalla nueva «Historial de incidencias cerradas»**: por operador y por subcategoría, separadas por estado final, con las gestiones por incidencia, cuántas se cerraron sin gestión y los días hasta el cierre (CRM-126)
+- **Pantalla nueva «Facturas pagas con atraso»**: un gráfico de días de atraso y gestiones antes del pago, y una tabla por tramos, con filtros por fechas de emisión y de pago
+- Una gestión es una actividad cargada en la incidencia o un cambio en su progreso
+- Las dos se abren desde el panel de supervisión, con el mismo permiso, y se pueden bajar en CSV
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-28 — CRM-113 Descuentos por algunos meses: las facturas anuladas no cuentan
 
 - **Una factura anulada ya no gasta un mes de una promoción**, como la de dos meses del plan digital (CRM-113)
