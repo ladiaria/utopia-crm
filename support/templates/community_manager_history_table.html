@@ -1,0 +1,40 @@
+{% load i18n %}
+<div class="table-responsive">
+  <table class="table table-sm table-hover mb-0">
+    <thead>
+      <tr>
+        <th>{{ first_column }}</th>
+        <th>{% trans "Final status" %}</th>
+        <th class="text-right">{% trans "Issues" %}</th>
+        <th class="text-right" colspan="2">{% trans "Closed without any action" %}</th>
+        <th class="text-right">{% trans "Activities per issue" %}</th>
+        <th class="text-right">{% trans "Progress notes per issue" %}</th>
+        <th class="text-right">{% trans "Average days" %}</th>
+        <th class="text-right">{% trans "Median days" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for group in groups %}
+        <tr class="table-active font-weight-bold">
+          <td>
+            {% if group.url %}
+              <a href="{{ group.url }}">{{ group.label }}</a>
+            {% else %}
+              {{ group.label }}
+            {% endif %}
+            {% if group.detail %}<small class="text-muted">{{ group.detail }}</small>{% endif %}
+          </td>
+          <td>{% trans "All" %}</td>
+          {% include "community_manager_history_cells.html" with totals=group.totals %}
+        </tr>
+        {% for status_name, status_totals in group.statuses %}
+          <tr>
+            <td></td>
+            <td>{{ status_name }}</td>
+            {% include "community_manager_history_cells.html" with totals=status_totals %}
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

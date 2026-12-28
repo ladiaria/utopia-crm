@@ -63,6 +63,7 @@ from support.views.campaign_management import (
 )
 from support.views.bulk_reassign_status import bulk_reassign_issue_status
 from support.views.community_manager_release import CommunityManagerReleaseIssuesView
+from support.views.community_manager_reports import ClosedIssuesReportView, LatePaymentsReportView
 from support.views.issue_history import IssueHistoryView
 from support.views.issue_release_log import IssueReleaseLogDetailView, IssueReleaseLogListView
 from support.views.seller_offboarding import (
@@ -137,6 +138,8 @@ urlpatterns = [
         CommunityManagerReleaseIssuesView.as_view(),
         name="community_manager_release_issues",
     ),
+    path("community_manager/history/", ClosedIssuesReportView.as_view(), name="community_manager_history"),
+    path("community_manager/late_payments/", LatePaymentsReportView.as_view(), name="community_manager_late_payments"),
     path("community_manager/releases/", IssueReleaseLogListView.as_view(), name="issue_release_log_list"),
     path(
         "community_manager/releases/<int:release_log_id>/",

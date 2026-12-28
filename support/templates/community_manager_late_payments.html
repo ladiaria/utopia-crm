@@ -1,0 +1,202 @@
+{% extends "adminlte/base.html" %}
+{% load static i18n %}
+{% block title %}
+  {% trans "Invoices paid late" %}
+{% endblock title %}
+{% block stylesheets %}
+  {{ block.super }}
+  <style>.late-payments-chart { position: relative; height: 420px; }</style>
+{% endblock stylesheets %}
+{% block no_heading %}
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h1>{% trans "Invoices paid late" %}</h1>
+      <p class="text-muted">
+        {% trans "Invoices paid after their expiration date, by days late and by how many actions there were before the payment." %}
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'community_manager_dashboard' %}"
+         class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left mr-1"></i> {% trans "Back to dashboard" %}
+      </a>
+    </div>
+  </div>
+{% endblock no_heading %}
+{% block content %}
+  {% include "community_manager_report_filters.html" %}
+  {% if total %}
+    <div class="row">
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+          <div class="inner">
+            <h3>{{ total }}</h3>
+            <p>{% trans "Paid late" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-file-invoice-dollar"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+          <div class="inner">
+            <h3>{{ without_actions }}</h3>
+            <p>{% trans "Paid without any action" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-hand-holding-usd"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+          <div class="inner">
+            <h3>{{ with_actions }}</h3>
+            <p>{% trans "Paid after one or more actions" %}</p>
+          </div>
+          <div class="icon">
+            <i class="fas fa-headset"></i>
+          </div>
+        </div>
+      </div>
+      {% if unpaid_count is not None %}
+        <div class="col-lg-3 col-6">
+          <div class="small-box bg-light">
+            <div class="inner">
+              <h3>{{ unpaid_count }}</h3>
+              <p>{% trans "Expired and still unpaid (not in the chart)" %}</p>
+            </div>
+            <div class="icon">
+              <i class="fas fa-hourglass-half"></i>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <p class="text-muted">
+      {% trans "The actions are the ones on the contact's invoicing and collections issues, from the expiration date to the payment: activities, and changes made to the progress by whoever had the issue. If a contact had two late invoices at the same time, the actions count for both." %}
+    </p>
+    <div class="card card-outline card-primary">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "Days late and actions" %}</h3>
+      </div>
+      <div class="card-body">
+        <div class="late-payments-chart">
+          <canvas id="late-payments-chart"></canvas>
+        </div>
+        <small class="text-muted">
+          {% trans "The bigger the circle, the more invoices." %}
+          {% if outside_chart %}
+            {% blocktrans trimmed count counter=outside_chart %}
+              {{ counter }} invoice paid more than {{ chart_max_days }} days late is not drawn; it is in the table and the CSV.
+            {% plural %}
+              {{ counter }} invoices paid more than {{ chart_max_days }} days late are not drawn; they are in the table and the CSV.
+            {% endblocktrans %}
+          {% endif %}
+        </small>
+      </div>
+    </div>
+    <div class="card card-outline card-primary">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "By days late" %}</h3>
+      </div>
+      <div class="card-body p-0 table-responsive">
+        <table class="table table-sm table-striped mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "Days late" %}</th>
+              <th class="text-right">{% trans "Invoices" %}</th>
+              <th class="text-right">{% trans "Without any action" %}</th>
+              <th class="text-right">{% trans "With actions" %}</th>
+              <th class="text-right">{% trans "Actions per invoice" %}</th>
+              <th class="text-right">{% trans "Paid without any action by then" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bucket in buckets %}
+              <tr>
+                <td>
+                  {% if bucket.to %}
+                    {{ bucket.from }}–{{ bucket.to }}
+                  {% else %}
+                    {{ bucket.from }}+
+                  {% endif %}
+                </td>
+                <td class="text-right">{{ bucket.total }}</td>
+                <td class="text-right">{{ bucket.without_actions }}</td>
+                <td class="text-right">{{ bucket.with_actions }}</td>
+                <td class="text-right">{{ bucket.avg_actions|floatformat:1|default:"—" }}</td>
+                <td class="text-right">
+                  {% if bucket.cumulative_pct is not None %}
+                    {{ bucket.cumulative_pct|floatformat:0 }}%
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer text-muted">
+        {% trans "Last column: of the invoices that were paid without any action, how many had already been paid by that day. Where it stops growing, waiting longer no longer helps." %}
+      </div>
+    </div>
+  {% elif form.is_valid %}
+    <div class="alert alert-info">{% trans "No invoices were paid late with these filters." %}</div>
+  {% endif %}
+{% endblock content %}
+{% block extra_js %}
+  {{ block.super }}
+  {% if total %}
+    <script src="{% static 'admin-lte/plugins/chart.js/Chart.min.js' %}"></script>
+    {{ points|json_script:"late-payments-points" }}
+    <script>
+      $(function () {
+        var points = JSON.parse(document.getElementById('late-payments-points').textContent);
+        var biggest = Math.max.apply(null, points.map(function (point) { return point.count; }));
+        points.forEach(function (point) {
+          // The area, not the radius, is proportional to the number of invoices
+          point.r = Math.max(2, 22 * Math.sqrt(point.count / biggest));
+        });
+        new Chart(document.getElementById('late-payments-chart'), {
+          type: 'bubble',
+          data: {
+            datasets: [{
+              data: points,
+              backgroundColor: 'rgba(0, 123, 255, 0.35)',
+              borderColor: 'rgba(0, 123, 255, 0.8)'
+            }]
+          },
+          options: {
+            maintainAspectRatio: false,
+            legend: { display: false },
+            scales: {
+              xAxes: [{
+                ticks: { min: 0 },
+                scaleLabel: { display: true, labelString: '{% trans "Days late" as label %}{{ label|escapejs }}' }
+              }],
+              yAxes: [{
+                ticks: { min: -1, callback: function (value) { return value >= 0 && value % 1 === 0 ? value : ''; } },
+                scaleLabel: { display: true, labelString: '{% trans "Actions before the payment" as label %}{{ label|escapejs }}' }
+              }]
+            },
+            tooltips: {
+              callbacks: {
+                label: function (item) {
+                  var point = points[item.index];
+                  return [
+                    '{% trans "Invoices" as label %}{{ label|escapejs }}: ' + point.count,
+                    '{% trans "Days late" as label %}{{ label|escapejs }}: ' + point.x,
+                    '{% trans "Management actions" as label %}{{ label|escapejs }}: ' + point.y
+                  ];
+                }
+              }
+            }
+          }
+        });
+      });
+    </script>
+  {% endif %}
+{% endblock extra_js %}
