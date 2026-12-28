@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-28 — CRM-68 Takeovers de email: lugar para acciones en los contactos duplicados sin fusionar
+
+- **Cada fila de «Aprobados con contacto duplicado sin fusionar» puede llevar acciones** (CRM-68): las agrega cada instalación, por ejemplo un botón para combinar los dos contactos
+- Sin acciones agregadas, la pantalla queda igual
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-28 — CRM-126 Panel de supervisión de comunidad: historial de gestiones y facturas pagas con atraso
 
 - **Pantalla nueva «Historial de incidencias cerradas»**: por operador y por subcategoría, separadas por estado final, con las gestiones por incidencia, cuántas se cerraron sin gestión y los días hasta el cierre (CRM-126)
