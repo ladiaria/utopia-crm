@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-28 — CRM-113 Descuentos por algunos meses: las facturas anuladas no cuentan
+
+- **Una factura anulada ya no gasta un mes de una promoción**, como la de dos meses del plan digital (CRM-113)
+- Las suscripciones a las que ya se les sacó el descuento no cambian
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-24 — CRM-129 Consola de vendedores: la siguiente actividad es la próxima
 
 - **«Siguiente actividad» muestra la próxima agenda**; antes mostraba la más vieja sin hacer, aunque estuviera vencida (CRM-129)
