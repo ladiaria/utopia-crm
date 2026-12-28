@@ -1419,3 +1419,74 @@ class SellerOffboardingForm(forms.Form):
         field.queryset = Seller.objects.filter(internal=True).exclude(pk=seller.pk).order_by("name")
         field.required = require_agenda_seller
         field.empty_label = _("Select a seller...")
+
+
+def _report_date_field(label):
+    return forms.DateField(
+        label=label,
+        required=False,
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "class": "form-control"}),
+    )
+
+
+def _check_date_range(form, field_from, field_to):
+    date_from, date_to = form.cleaned_data.get(field_from), form.cleaned_data.get(field_to)
+    if date_from and date_to and date_from > date_to:
+        form.add_error(field_to, _("The end date must not be before the start date."))
+
+
+class ClosedIssuesReportForm(forms.Form):
+    """Filters of the community manager's report of closed issues."""
+
+    closed_from = _report_date_field(_("Closed from"))
+    closed_to = _report_date_field(_("Closed to"))
+    category = forms.ChoiceField(
+        label=_("Category"), required=False, widget=forms.Select(attrs={"class": "form-control"})
+    )
+    sub_category = forms.ModelChoiceField(
+        IssueSubcategory.objects.order_by("name"),
+        label=_("Subcategory"),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+    assigned_to = UserFullNameChoiceField(
+        User.objects.filter(is_staff=True).order_by("username"),
+        label=_("Operator"),
+        required=False,
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].choices = [("", "---------"), *get_issue_categories()]
+        self.fields["closed_from"].required = True
+        self.fields["closed_to"].required = True
+
+    def clean(self):
+        cleaned_data = super().clean()
+        _check_date_range(self, "closed_from", "closed_to")
+        return cleaned_data
+
+
+class LatePaymentsReportForm(forms.Form):
+    """Filters of the community manager's report of invoices paid after their expiration date."""
+
+    issued_from = _report_date_field(_("Issued from"))
+    issued_to = _report_date_field(_("Issued to"))
+    paid_from = _report_date_field(_("Paid from"))
+    paid_to = _report_date_field(_("Paid to"))
+    payment_type = forms.ChoiceField(
+        label=_("Payment method"), required=False, widget=forms.Select(attrs={"class": "form-control"})
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["payment_type"].choices = [("", "---------"), *settings.INVOICE_PAYMENT_METHODS]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        _check_date_range(self, "issued_from", "issued_to")
+        _check_date_range(self, "paid_from", "paid_to")
+        if not self.errors and not (cleaned_data.get("issued_from") or cleaned_data.get("paid_from")):
+            raise forms.ValidationError(_("Choose from which issue date or from which payment date."))
+        return cleaned_data

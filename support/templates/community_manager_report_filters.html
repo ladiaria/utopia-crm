@@ -1,0 +1,25 @@
+{% load i18n %}
+<div class="card">
+  <div class="card-body">
+    <form method="get" id="report-filters">
+      {% if form.non_field_errors %}<div class="alert alert-warning">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-row">
+        {% for field in form %}
+          <div class="form-group col-lg-2 col-md-4 col-6">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-search mr-1"></i> {% trans "Apply filters" %}
+      </button>
+      {% if csv_url %}
+        <a href="{{ csv_url }}" class="btn btn-outline-secondary">
+          <i class="fas fa-download mr-1"></i> {% trans "Download CSV" %}
+        </a>
+      {% endif %}
+    </form>
+  </div>
+</div>

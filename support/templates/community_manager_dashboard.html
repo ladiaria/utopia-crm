@@ -81,6 +81,12 @@
       <a href="{% url 'community_manager_overview' %}" class="btn btn-info">
         <i class="fas fa-chart-bar mr-1"></i> {% trans "Team overview" %}
       </a>
+      <a href="{% url 'community_manager_history' %}" class="btn btn-outline-info">
+        <i class="fas fa-history mr-1"></i> {% trans "Closed issues history" %}
+      </a>
+      <a href="{% url 'community_manager_late_payments' %}" class="btn btn-outline-info">
+        <i class="fas fa-file-invoice-dollar mr-1"></i> {% trans "Invoices paid late" %}
+      </a>
     </div>
   </div>
 {% endblock %}
