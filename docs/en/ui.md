@@ -45,3 +45,6 @@ A customization package extends a base template and fills its empty blocks; it n
   sits in a quarter-width column: use it only for a line or two.
 - **Extra seller console actions**: a package's `seller_console.html` (extending the base one) fills the empty
   `extra_sale_actions` block, under the sale buttons. It sits outside `consoleForm`, so it can hold its own forms.
+- **Extra takeover queue actions**: a package's `email_takeovers/queue.html` (extending the base one) fills the empty
+  `duplicate_actions` block, in the last column of each approved request whose duplicate contact is still to merge. It
+  is inside the loop: `req.contact_id` is the contact that stays and `req.duplicate_contact` the one to merge into it.
