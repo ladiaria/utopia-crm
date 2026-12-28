@@ -2959,8 +2959,12 @@ class Subscription(models.Model):
             return ""
 
     def months_in_invoices_with_product(self, product_slug):
+        """
+        How many months of this product the subscription was billed. Canceled invoices don't count: a temporary discount
+        in one of them was never enjoyed (CRM-113).
+        """
         months = 0
-        for invoice in self.invoice_set.filter(invoiceitem__product__slug=product_slug):
+        for invoice in self.invoice_set.filter(invoiceitem__product__slug=product_slug, canceled=False):
             m = diff_month(invoice.service_to, invoice.service_from)
             months += m
         return months
