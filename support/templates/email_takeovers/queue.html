@@ -209,6 +209,7 @@
                             <th>{% trans "Email" %}</th>
                             <th>{% trans "Approved by" %}</th>
                             <th>{% trans "Date" %}</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -228,6 +229,10 @@
                                 <td>{{ req.requested_email }}</td>
                                 <td>{{ req.resolved_by|default:"—" }}</td>
                                 <td>{{ req.resolved_at|default:"—" }}</td>
+                                <td class="text-right">
+                                    {% block duplicate_actions %}
+                                    {% endblock duplicate_actions %}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
