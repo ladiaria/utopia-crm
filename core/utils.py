@@ -667,7 +667,10 @@ def cms_rest_api_request(api_name, api_uri, post_data, method="POST"):
     except RequestException as req_ex:
         if settings.DEBUG:
             print(f"DEBUG: {api_name} {method} request error: {str(req_ex)}")
-        return "NOT FOUND" if method == "PATCH" and r.status_code == codes.NOT_FOUND else "ERROR"
+        # Without a response (connection refused, connect timeout) it is None; one with an error status is falsy
+        response = req_ex.response
+        not_found = response is not None and response.status_code == codes.NOT_FOUND
+        return "NOT FOUND" if method == "PATCH" and not_found else "ERROR"
     else:
         return {"msg": "OK"}
 
