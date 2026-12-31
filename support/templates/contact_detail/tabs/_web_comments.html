@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n core_tags %}
 
 <div class="row">
   <div class="card col-sm-12">
@@ -10,8 +10,13 @@
         <ul class="list-group mb-3">
           {% for comment in web_comments %}
             <li class="list-group-item">
-              <a href="{{ comment.story.url }}">{{ comment.story.metadata.title|default:comment.story.url }}</a><br>
-              <blockquote>{{ comment.body|safe }}</blockquote>
+              {% if comment.story.url|http_url %}
+                <a href="{{ comment.story.url }}">{{ comment.story.metadata.title|default:comment.story.url }}</a>
+              {% else %}
+                {{ comment.story.metadata.title|default:comment.story.url }}
+              {% endif %}
+              <br>
+              <blockquote>{{ comment.body|web_comment_body }}</blockquote>
             </li>
           {% endfor %}
         </ul>

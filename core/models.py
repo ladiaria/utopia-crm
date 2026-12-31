@@ -15,7 +15,7 @@ from django.db.utils import IntegrityError
 from django.forms import ValidationError
 from django.utils.translation import gettext_lazy as _, gettext
 from django_extensions.db.fields import AutoSlugField
-from django.utils.html import mark_safe
+from django.utils.html import format_html, format_html_join, mark_safe
 from django.utils.functional import cached_property
 from django.utils.text import format_lazy
 from django.urls import reverse
@@ -2324,16 +2324,20 @@ class Subscription(models.Model):
         Simple function that shows a link to edit the current subscription under a list of products.
         It's used to reduce clutter in the admin panel, only showing a small amount of information.
         """
-        text = '<table style="padding:5px;">'
-        subscription_products = SubscriptionProduct.objects.filter(subscription=self)
-        for sp in subscription_products:
-            text += (
-                '<tr style="padding:5px;"><td style="padding:5px;">{}</td><td style="padding:5px;">{} un.</td>'
-                '<td style="padding:5px;">{}</td></tr>'.format(sp.product.name, sp.copies, sp.address)
-            )
-        text += "</table>"
-        text += "<a href='/admin/core/subscription/{}/' target='_blank'>Edit</a>".format(self.id)
-        return mark_safe(text)
+        rows = format_html_join(
+            "",
+            '<tr style="padding:5px;"><td style="padding:5px;">{}</td><td style="padding:5px;">{} un.</td>'
+            '<td style="padding:5px;">{}</td></tr>',
+            (
+                (sp.product.name, sp.copies, sp.address)
+                for sp in SubscriptionProduct.objects.filter(subscription=self).select_related("product", "address")
+            ),
+        )
+        return format_html(
+            '<table style="padding:5px;">{}</table><a href="/admin/core/subscription/{}/" target="_blank">Edit</a>',
+            rows,
+            self.id,
+        )
 
     edit_products_field.allow_tags = True
     edit_products_field.short_description = "Products"
@@ -2868,32 +2872,22 @@ class Subscription(models.Model):
     def show_products_html(self, ul=False, br=True):
         """
         Renders all the products into a list of products.
+
+        The names are escaped and the result is safe to show in a template as it is. With br=False (and no ul) it
+        returns plain text, one product per line, for exports.
         """
-        output = ""
+        subscription_products = SubscriptionProduct.objects.filter(
+            subscription=self, product__offerable=True
+        ).select_related("product", "label_contact").order_by("product_id")
+        names = [
+            f"{sp.product.name} ({sp.label_contact.get_full_name()})" if sp.label_contact else sp.product.name
+            for sp in subscription_products
+        ]
         if ul:
-            output += "<ul>"
-        for sp in SubscriptionProduct.objects.filter(subscription=self, product__offerable=True).order_by(
-            "product_id"
-        ):
-            count = self.products.filter(offerable=True).count()
-            if ul:
-                if sp.label_contact:
-                    output += "<li>{} ({})</li>".format(sp.product.name, sp.label_contact.get_full_name())
-                else:
-                    output += "<li>{}</li>".format(sp.product.name)
-            else:
-                if sp.label_contact:
-                    output += "{} ({})".format(sp.product.name, sp.label_contact.get_full_name())
-                else:
-                    output += "{}".format(sp.product.name)
-                if count > 1:
-                    if br:
-                        output += "<br>"
-                    else:
-                        output += "\n"
-        if ul:
-            output += "</ul>"
-        return output
+            return format_html("<ul>{}</ul>", format_html_join("", "<li>{}</li>", ((name,) for name in names)))
+        if br:
+            return format_html_join(mark_safe("<br>"), "{}", ((name,) for name in names))
+        return "\n".join(names)
 
     def get_unsubscription_reason(self):
         """
