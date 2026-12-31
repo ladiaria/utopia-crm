@@ -9,6 +9,7 @@ from requests.auth import HTTPBasicAuth
 from requests.exceptions import ReadTimeout, RequestException
 from typing import Literal
 import csv
+import html
 import io
 import logging
 import re
@@ -20,6 +21,8 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.core.mail import mail_managers
 from django.db.models import Q
+from django.utils.html import linebreaks, strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from django.utils.text import format_lazy
@@ -667,6 +670,20 @@ def cms_rest_api_request(api_name, api_uri, post_data, method="POST"):
         return "NOT FOUND" if method == "PATCH" and r.status_code == codes.NOT_FOUND else "ERROR"
     else:
         return {"msg": "OK"}
+
+
+def web_comment_body(body):
+    """
+    Body of a web comment, ready to show in a template: only its text, in paragraphs. It is HTML written by the site's
+    readers and nothing guarantees that it was sanitized, so no tag of theirs gets to the CRM.
+    """
+    text = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|blockquote)\s*>", "\n", body or "")
+    return mark_safe(linebreaks(html.unescape(strip_tags(text)).strip(), autoescape=True))
+
+
+def http_url(url):
+    """The url if it is http(s), or an empty string: a link to «javascript:…» would run in the CRM when clicked."""
+    return url if re.match(r"https?://", url or "", re.IGNORECASE) else ""
 
 
 def updatewebuser(cid, email, newemail, name="", last_name="", fields_values={}, method="PUT"):
