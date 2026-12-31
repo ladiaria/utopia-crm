@@ -2,6 +2,13 @@
 
 ## v0.5.1
 
+## 2026-12-31 — CRM-115 Direcciones: si la web no responde, se guardan igual
+
+- **Guardar la dirección principal de un contacto ya no da error si la web está caída** (CRM-115)
+- La web no recibe ese cambio: le llega la próxima vez que se guarde la dirección
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-31 — CRM-111 Seguridad: lo que escriben otras personas se muestra siempre como texto
 
 - **Los comentarios de la web se muestran como texto, en párrafos** (CRM-111): sin negritas, imágenes ni enlaces adentro del comentario
