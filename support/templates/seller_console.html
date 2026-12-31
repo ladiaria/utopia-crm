@@ -512,11 +512,9 @@
                         <i>{{ s.campaign.name }}</i>
                       </dd>
                     {% endif %}
-                    {% autoescape off %}
-                      <dd>
-                        {{ s.show_products_html }}
-                      </dd>
-                    {% endautoescape %}
+                    <dd>
+                      {{ s.show_products_html }}
+                    </dd>
                     <dd>
                       <b>{% trans "Start" %}</b>: {{ s.start_date|date:"SHORT_DATE_FORMAT" }}
                     </dd>

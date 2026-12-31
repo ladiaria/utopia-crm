@@ -2,6 +2,14 @@
 
 ## v0.5.1
 
+## 2026-12-31 — CRM-111 Seguridad: lo que escriben otras personas se muestra siempre como texto
+
+- **Los comentarios de la web se muestran como texto, en párrafos** (CRM-111): sin negritas, imágenes ni enlaces adentro del comentario
+- El título de la nota sigue llevando a la nota, sólo si es una dirección web
+- Los nombres de los productos, de los contactos y las direcciones ya no se interpretan como código en la consola de vendedores, en los anunciantes ni en la lista de suscripciones del admin
+- Deployment: no se requieren migraciones
+- **Author:** Tanya Tree + Claude Opus 5.6
+
 ## 2026-12-28 — CRM-68 Takeovers de email: lugar para acciones en los contactos duplicados sin fusionar
 
 - **Cada fila de «Aprobados con contacto duplicado sin fusionar» puede llevar acciones** (CRM-68): las agrega cada instalación, por ejemplo un botón para combinar los dos contactos

@@ -13,9 +13,12 @@ from django.utils.safestring import mark_safe
 from django.utils import formats, timezone
 
 from core.models import SubscriptionProduct
+from core.utils import http_url, web_comment_body
 from util.currency import is_default_currency
 
 register = template.Library()
+register.filter("http_url", http_url)
+register.filter("web_comment_body", web_comment_body)
 
 
 @register.simple_tag
